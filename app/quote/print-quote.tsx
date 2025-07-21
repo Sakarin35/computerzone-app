@@ -160,6 +160,7 @@ export default function PrintQuote() {
             userName={user?.displayName || quoteData.userName || "비회원 고객님"}
             userEmail={user?.email || quoteData.userEmail}
             createdAt={createdAt}
+            isSaved={false}
           />
         </div>
       </div>
