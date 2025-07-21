@@ -1,9 +1,13 @@
 "use client"
 
-import { useState, useEffect, useMemo } from "react"
+import type React from "react"
+import { useState, useEffect, useMemo, useCallback } from "react"
 import { useRouter } from "next/navigation"
 import Image from "next/image"
 import { Card, CardContent } from "@/components/ui/card"
+import { ScrollArea } from "@/components/ui/scroll-area"
+import { Button } from "@/components/ui/button"
+import { ChevronRight, X, ShoppingCart, RotateCcw, CheckCircle } from "lucide-react"
 import {
   fetchComponentsWithEnhancedCache as fetchComponents,
   fetchComponentsByCategoryWithEnhancedCache as fetchComponentsByCategory,
@@ -23,8 +27,132 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination"
+import { componentNames, componentOrder, type ComponentType } from "@/app/data/components"
 
 const ITEMS_PER_PAGE = 20
+const QUOTE_PROGRESS_KEY = "quoteProgress"
+
+// 견적 진행상황 타입
+interface QuoteProgress {
+  selectedComponents: Record<string, any>
+  currentStep: string
+  timestamp: number
+}
+
+// 견적 진행상황 불러오기 - localStorage와 sessionStorage 모두 확인
+function loadQuoteProgress(): QuoteProgress | null {
+  try {
+    // 1. sessionStorage에서 먼저 확인
+    const sessionSaved = sessionStorage.getItem(QUOTE_PROGRESS_KEY)
+    if (sessionSaved) {
+      const sessionData = JSON.parse(sessionSaved)
+      console.log("📱 sessionStorage에서 견적 진행상황 로드:", sessionData)
+      return sessionData
+    }
+
+    // 2. localStorage의 pc_config도 확인
+    const localSaved = localStorage.getItem("pc_config")
+    if (localSaved) {
+      const localData = JSON.parse(localSaved)
+      console.log("💾 localStorage에서 pc_config 로드:", localData)
+
+      // pc_config 형식을 quoteProgress 형식으로 변환
+      const convertedData = {
+        selectedComponents: localData,
+        currentStep: "",
+        timestamp: Date.now(),
+      }
+
+      // sessionStorage에도 저장
+      sessionStorage.setItem(QUOTE_PROGRESS_KEY, JSON.stringify(convertedData))
+      return convertedData
+    }
+
+    console.log("⚠️ 저장된 견적 진행상황이 없습니다")
+    return null
+  } catch (error) {
+    console.error("견적 진행상황 불러오기 실패:", error)
+    return null
+  }
+}
+
+// 견적 진행상황 저장 - 양쪽 모두에 저장
+function saveQuoteProgress(components: Record<string, any>, currentStep: string) {
+  try {
+    const progressData = {
+      selectedComponents: components,
+      currentStep,
+      timestamp: Date.now(),
+    }
+
+    // sessionStorage에 저장
+    sessionStorage.setItem(QUOTE_PROGRESS_KEY, JSON.stringify(progressData))
+
+    // localStorage의 pc_config에도 저장
+    localStorage.setItem("pc_config", JSON.stringify(components))
+
+    console.log("💾 견적 진행상황 저장됨:", progressData)
+
+    // 커스텀 이벤트 발생으로 다른 컴포넌트에 알림
+    window.dispatchEvent(
+      new CustomEvent("quoteProgressUpdated", {
+        detail: progressData,
+      }),
+    )
+  } catch (error) {
+    console.error("견적 진행상황 저장 실패:", error)
+  }
+}
+
+// 견적 초기화
+function clearQuoteProgress() {
+  try {
+    sessionStorage.removeItem(QUOTE_PROGRESS_KEY)
+    localStorage.removeItem("pc_config")
+    console.log("🗑️ 견적 진행상황 초기화됨")
+
+    // 커스텀 이벤트 발생
+    window.dispatchEvent(
+      new CustomEvent("quoteProgressUpdated", {
+        detail: { selectedComponents: {}, currentStep: "", timestamp: Date.now() },
+      }),
+    )
+  } catch (error) {
+    console.error("견적 진행상황 초기화 실패:", error)
+  }
+}
+
+// Firebase 카테고리를 ComponentType으로 매핑하는 함수
+function mapFirebaseCategoryToComponentType(firebaseCategory: string): ComponentType {
+  const categoryMapping: Record<string, ComponentType> = {
+    Cpu: "cpu",
+    CPU: "cpu",
+    cpu: "cpu",
+    Vga: "vga",
+    VGA: "vga",
+    vga: "vga",
+    Memory: "memory",
+    MEMORY: "memory",
+    memory: "memory",
+    SSD: "ssd",
+    Ssd: "ssd",
+    ssd: "ssd",
+    "M.B": "mb",
+    MB: "mb",
+    mb: "mb",
+    Power: "power",
+    POWER: "power",
+    power: "power",
+    Case: "case",
+    CASE: "case",
+    case: "case",
+    Cooler: "cooler",
+    COOLER: "cooler",
+    cooler: "cooler",
+  }
+
+  return categoryMapping[firebaseCategory] || (firebaseCategory.toLowerCase() as ComponentType)
+}
 
 export default function PartsDB() {
   const router = useRouter()
@@ -44,6 +172,61 @@ export default function PartsDB() {
   const [performanceInfo, setPerformanceInfo] = useState<string>("")
   const [currentPage, setCurrentPage] = useState(1)
   const [hoveredComponent, setHoveredComponent] = useState<string | null>(null)
+  const [addedComponents, setAddedComponents] = useState<Set<string>>(new Set()) // 담기된 제품 추적
+
+  // 견적 진행상황 상태
+  const [quoteProgress, setQuoteProgress] = useState<QuoteProgress>({
+    selectedComponents: {},
+    currentStep: "",
+    timestamp: Date.now(),
+  })
+
+  // 견적 진행상황 불러오기 및 실시간 업데이트
+  const updateQuoteProgress = useCallback(() => {
+    const progress = loadQuoteProgress()
+    if (progress) {
+      console.log("🔄 견적 진행상황 업데이트:", progress)
+      setQuoteProgress(progress)
+    } else {
+      // 빈 상태로 초기화
+      setQuoteProgress({
+        selectedComponents: {},
+        currentStep: "",
+        timestamp: Date.now(),
+      })
+    }
+  }, [])
+
+  useEffect(() => {
+    // 초기 로드
+    updateQuoteProgress()
+
+    // 커스텀 이벤트 리스너 추가
+    const handleQuoteUpdate = (event: CustomEvent) => {
+      console.log("📡 견적 업데이트 이벤트 수신:", event.detail)
+      setQuoteProgress(event.detail)
+    }
+
+    // storage 이벤트 리스너 추가 (다른 탭에서의 변경사항 감지)
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === QUOTE_PROGRESS_KEY || event.key === "pc_config") {
+        console.log("🔄 Storage 변경 감지:", event.key)
+        updateQuoteProgress()
+      }
+    }
+
+    window.addEventListener("quoteProgressUpdated", handleQuoteUpdate as EventListener)
+    window.addEventListener("storage", handleStorageChange)
+
+    // 주기적으로 상태 확인 (fallback)
+    const interval = setInterval(updateQuoteProgress, 1000)
+
+    return () => {
+      window.removeEventListener("quoteProgressUpdated", handleQuoteUpdate as EventListener)
+      window.removeEventListener("storage", handleStorageChange)
+      clearInterval(interval)
+    }
+  }, [updateQuoteProgress])
 
   // 모든 컴포넌트 로드 함수 (강화된 캐시 적용)
   const loadAllComponents = async () => {
@@ -52,17 +235,12 @@ export default function PartsDB() {
       setError(null)
       setLoadingStage("캐시 확인 중...")
       setPerformanceInfo("")
-
       const startTime = performance.now()
-
       console.log("🚀 강화된 캐시 시스템으로 fetchComponents 호출...")
       const data = await fetchComponents()
-
       const loadTime = performance.now() - startTime
       setPerformanceInfo(`로딩 시간: ${loadTime.toFixed(2)}ms`)
-
       console.log("📦 로드된 카테고리들:", Object.keys(data))
-
       // Check if data is empty
       const hasData = Object.values(data).some((arr) => arr && arr.length > 0)
       if (!hasData) {
@@ -71,18 +249,14 @@ export default function PartsDB() {
         setLoading(false)
         return
       }
-
       setComponents(data)
-
       // Set categories and select first one
       const availableCategories = Object.keys(data).filter((cat) => data[cat]?.length > 0)
       console.log("Available categories:", availableCategories)
       setCategories(availableCategories)
-
       if (availableCategories.length > 0 && !selectedType) {
         setSelectedType(availableCategories[0])
       }
-
       setLoading(false)
       setLoadingStage("")
     } catch (error) {
@@ -102,14 +276,11 @@ export default function PartsDB() {
   useEffect(() => {
     const loadCategoryComponents = async () => {
       if (!selectedType) return
-
       try {
         setLoading(true)
         setError(null)
         setLoadingStage(`${selectedType} 카테고리 로딩 중...`)
-
         const startTime = performance.now()
-
         // Use cached data if available
         if (components[selectedType]) {
           console.log(`💾 메모리에서 즉시 로드: ${selectedType}`)
@@ -120,28 +291,21 @@ export default function PartsDB() {
           setPerformanceInfo(`메모리 로딩: ${loadTime.toFixed(2)}ms`)
           return
         }
-
         // Otherwise fetch with enhanced cache
         console.log(`🚀 강화된 캐시로 ${selectedType} 로딩...`)
         const categoryComponents = await fetchComponentsByCategory(selectedType)
-
         const loadTime = performance.now() - startTime
         setPerformanceInfo(`${selectedType} 로딩: ${loadTime.toFixed(2)}ms`)
-
         console.log(`📊 ${selectedType}: ${categoryComponents.length}개 부품 로드됨`)
-
         if (categoryComponents.length === 0) {
           console.warn(`No components found for category ${selectedType}`)
         }
-
         setCurrentComponents(categoryComponents)
-
         // Update the components state
         setComponents((prev) => ({
           ...prev,
           [selectedType]: categoryComponents,
         }))
-
         setLoading(false)
         setLoadingStage("")
       } catch (error) {
@@ -151,7 +315,6 @@ export default function PartsDB() {
         setLoadingStage("")
       }
     }
-
     loadCategoryComponents()
   }, [selectedType, components])
 
@@ -171,7 +334,6 @@ export default function PartsDB() {
   // Filter components based on search query
   const filteredComponents = useMemo(() => {
     if (!currentComponents) return []
-
     let filtered = [...currentComponents]
 
     // 필터 적용
@@ -206,7 +368,6 @@ export default function PartsDB() {
         filtered.sort((a, b) => (b.name || "").localeCompare(a.name || ""))
         break
     }
-
     return filtered
   }, [currentComponents, searchQuery, sortOption, filters, selectedType])
 
@@ -216,35 +377,102 @@ export default function PartsDB() {
   const endIndex = startIndex + ITEMS_PER_PAGE
   const currentPageComponents = filteredComponents.slice(startIndex, endIndex)
 
-  // Handle component selection
-  const handleComponentSelect = (component: FirebaseComponentData) => {
-    console.log(`Selected component: ${component.id} (${selectedType})`, component)
-    // Save selected component to local storage
-    try {
-      let currentConfig = {}
-      const configStr = localStorage.getItem("pc_config")
-      if (configStr) {
-        currentConfig = JSON.parse(configStr)
-      }
+  // Handle component selection - 선택한 부품 정보를 더 상세하게 저장하고 정확한 카테고리 매핑
+  const handleComponentSelect = useCallback(
+    (component: FirebaseComponentData) => {
+      console.log(`🎯 Selected component: ${component.id} (${selectedType})`, component)
 
-      const updatedConfig = {
-        ...currentConfig,
-        [selectedType]: {
+      // Firebase 카테고리를 ComponentType으로 정확히 매핑
+      const mappedCategory = mapFirebaseCategoryToComponentType(selectedType)
+      console.log(`🔄 카테고리 매핑: ${selectedType} → ${mappedCategory}`)
+
+      // 견적 진행상황 업데이트 - 더 상세한 정보 포함
+      const updatedComponents = {
+        ...quoteProgress.selectedComponents,
+        [mappedCategory]: {
           id: component.id,
           name: component.name,
           price: component.price,
           image: component.image || "/placeholder.svg",
+          category: mappedCategory, // 매핑된 카테고리 사용
+          description: component.description || component.specs || "상세 정보가 없습니다.",
+          specs: component.specs || component.description || "스펙 정보가 없습니다.",
         },
       }
 
-      localStorage.setItem("pc_config", JSON.stringify(updatedConfig))
-    } catch (e) {
-      console.error("Failed to save component to localStorage:", e)
-    }
+      // 견적 진행상황 저장
+      saveQuoteProgress(updatedComponents, mappedCategory)
 
-    // Navigate to select-type page
-    router.push(`/select-type?type=${selectedType}&id=${component.id}`)
-  }
+      console.log(`✅ 견적 진행상황 저장 완료: ${mappedCategory}`, updatedComponents[mappedCategory])
+
+      // custom 페이지로 직접 이동하고 정확한 카테고리로 설정
+      router.push(`/custom?category=${mappedCategory}&selected=${component.id}`)
+    },
+    [selectedType, quoteProgress.selectedComponents, router],
+  )
+
+  // 빠른 담기 기능 - 페이지 이동 없이 견적에 추가하고 시각적 피드백 제공
+  const handleQuickAdd = useCallback(
+    (component: FirebaseComponentData, event: React.MouseEvent) => {
+      event.stopPropagation() // 부모 클릭 이벤트 방지
+
+      console.log(`🛒 Quick add component: ${component.id} (${selectedType})`, component)
+
+      // Firebase 카테고리를 ComponentType으로 정확히 매핑
+      const mappedCategory = mapFirebaseCategoryToComponentType(selectedType)
+      console.log(`🔄 담기 카테고리 매핑: ${selectedType} → ${mappedCategory}`)
+
+      // 견적 진행상황 업데이트
+      const updatedComponents = {
+        ...quoteProgress.selectedComponents,
+        [mappedCategory]: {
+          id: component.id,
+          name: component.name,
+          price: component.price,
+          image: component.image || "/placeholder.svg",
+          category: mappedCategory, // 매핑된 카테고리 사용
+          description: component.description || component.specs || "상세 정보가 없습니다.",
+          specs: component.specs || component.description || "스펙 정보가 없습니다.",
+        },
+      }
+
+      // 견적 진행상황 저장
+      saveQuoteProgress(updatedComponents, mappedCategory)
+
+      // 담기된 제품 추적에 추가
+      setAddedComponents((prev) => new Set([...prev, component.id]))
+
+      // 3초 후 담기 표시 제거
+      setTimeout(() => {
+        setAddedComponents((prev) => {
+          const newSet = new Set(prev)
+          newSet.delete(component.id)
+          return newSet
+        })
+      }, 3000)
+
+      console.log("✅ 제품이 견적에 추가되었습니다!", mappedCategory)
+    },
+    [selectedType, quoteProgress.selectedComponents],
+  )
+
+  // 견적에서 컴포넌트 제거
+  const handleRemoveComponent = useCallback(
+    (category: string) => {
+      const updatedComponents = { ...quoteProgress.selectedComponents }
+      delete updatedComponents[category]
+
+      // 견적 진행상황 저장
+      saveQuoteProgress(updatedComponents, selectedType)
+    },
+    [selectedType, quoteProgress.selectedComponents],
+  )
+
+  // 견적 초기화
+  const handleResetQuote = useCallback(() => {
+    clearQuoteProgress()
+    setAddedComponents(new Set()) // 담기 표시도 초기화
+  }, [])
 
   const handleFilterChange = (newFilters: FilterState) => {
     setFilters(newFilters)
@@ -278,12 +506,6 @@ export default function PartsDB() {
     window.scrollTo({ top: 0, behavior: "smooth" })
   }
 
-  // 툴팁 위치 계산 함수
-  const getTooltipPosition = (index: number) => {
-    const isRightColumn = (index + 1) % 3 === 0 // 3열 기준으로 오른쪽 끝인지 확인
-    return isRightColumn ? "left" : "right"
-  }
-
   // Format category name for display
   const formatCategoryName = (category: string): string => {
     const categoryMap: Record<string, string> = {
@@ -307,9 +529,35 @@ export default function PartsDB() {
       Cooler: "쿨러",
       Power: "파워서플라이",
     }
-
     return categoryMap[category] || category?.toUpperCase() || ""
   }
+
+  // 툴팁 위치 계산 함수 - 오른쪽 제품의 경우 제품을 가리지 않도록 수정
+  const getTooltipPosition = (index: number) => {
+    const isRightColumn = index % 3 === 2 // 3열 그리드에서 오른쪽 끝
+    if (isRightColumn) {
+      // 오른쪽 끝 제품의 경우 툴팁을 왼쪽에 표시
+      return "right-full mr-4"
+    } else {
+      // 나머지 제품들은 오른쪽에 표시
+      return "left-full ml-4"
+    }
+  }
+
+  // 견적 진행상황으로 커스텀 페이지 이동
+  const goToCustomPage = () => {
+    router.push("/custom")
+  }
+
+  // 총 가격 계산
+  const totalPrice = useMemo(() => {
+    return Object.values(quoteProgress.selectedComponents).reduce((sum: number, comp: any) => {
+      return sum + (comp?.price || 0)
+    }, 0)
+  }, [quoteProgress.selectedComponents])
+
+  // 선택된 컴포넌트 개수
+  const selectedCount = Object.keys(quoteProgress.selectedComponents).length
 
   if (loading && categories.length === 0) {
     return (
@@ -326,7 +574,8 @@ export default function PartsDB() {
 
   return (
     <div className="min-h-screen bg-black text-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      {/* 메인 컨텐츠 영역 - 항상 우측 패널 공간 확보 */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 pr-80">
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-3xl font-bold">부품 DB</h1>
         </div>
@@ -371,7 +620,6 @@ export default function PartsDB() {
           <div className="w-full md:w-64">
             <PartsSearch onSearch={handleSearch} className="w-full" />
           </div>
-
           <div className="flex items-center space-x-2">
             <span className="text-sm text-gray-400">정렬:</span>
             <select
@@ -397,7 +645,6 @@ export default function PartsDB() {
               {searchQuery && ` ("${searchQuery}" 검색 결과)`}
             </p>
           </div>
-
           {totalPages > 1 && (
             <div className="text-sm text-gray-400">
               페이지 {currentPage} / {totalPages}
@@ -405,125 +652,149 @@ export default function PartsDB() {
           )}
         </div>
 
-        {/* Loading indicator */}
-        {loading && (
-          <div className="flex justify-center items-center py-12">
-            <div className="text-center">
-              <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-white mx-auto mb-4"></div>
-              <p className="text-gray-400">{loadingStage}</p>
-            </div>
-          </div>
-        )}
-
-        {/* Component list - 현재 페이지만 렌더링 */}
-        {!loading && (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8 mb-8">
-            {currentPageComponents.length > 0 ? (
-              currentPageComponents.map((component, index) => (
-                <div
-                  key={component.id}
-                  className="relative"
-                  onMouseEnter={() => setHoveredComponent(component.id)}
-                  onMouseLeave={() => setHoveredComponent(null)}
-                >
-                  <Card
-                    className="bg-gray-950 border-gray-800 cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:border-gray-600"
-                    onClick={() => handleComponentSelect(component)}
-                  >
-                    <CardContent className="p-8">
-                      {/* 더 큰 이미지 영역 */}
-                      <div className="w-full h-80 relative mb-6">
-                        <Image
-                          src={component.image || "/placeholder.svg"}
-                          alt={component.name || "부품 이미지"}
-                          width={300}
-                          height={300}
-                          className="object-contain w-full h-full"
-                          priority={index < 6} // 첫 6개 이미지는 우선 로딩
-                          onError={(e) => {
-                            const target = e.target as HTMLImageElement
-                            target.src = "/placeholder.svg"
-                          }}
-                        />
-                      </div>
-
-                      {/* 제품명과 가격만 표시 */}
-                      <div className="text-center">
-                        <h3 className="text-xl font-semibold mb-3 text-white line-clamp-2 min-h-[3.5rem]">
-                          {component.name}
-                        </h3>
-                        <p className="text-2xl font-bold text-blue-400">{component.price?.toLocaleString()}원</p>
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                  {/* 더 큰 툴팁 */}
-                  {hoveredComponent === component.id && (
-                    <div
-                      className={`absolute top-4 z-50 w-96 max-w-md bg-gray-900 border border-gray-700 rounded-lg shadow-2xl p-6 transition-all duration-200 ${
-                        getTooltipPosition(index) === "right" ? "left-full ml-4" : "right-full mr-4"
-                      }`}
-                      style={{
-                        animation: "fadeIn 0.2s ease-out",
-                      }}
-                    >
-                      {/* 툴팁 화살표 */}
-                      <div
-                        className={`absolute top-8 w-0 h-0 border-t-8 border-b-8 border-t-transparent border-b-transparent ${
-                          getTooltipPosition(index) === "right"
-                            ? "left-0 -ml-2 border-r-8 border-r-gray-900"
-                            : "right-0 -mr-2 border-l-8 border-l-gray-900"
-                        }`}
-                      />
-
-                      <div className="space-y-4">
-                        <h4 className="font-semibold text-white text-lg border-b border-gray-700 pb-3">
-                          {component.name}
-                        </h4>
-
-                        <div className="space-y-3">
-                          <div className="flex justify-between items-center">
-                            <span className="text-gray-400 text-sm">가격:</span>
-                            <span className="text-blue-400 font-bold text-lg">
-                              {component.price?.toLocaleString()}원
-                            </span>
-                          </div>
-
-                          {component.category && (
-                            <div className="flex justify-between items-center">
-                              <span className="text-gray-400 text-sm">카테고리:</span>
-                              <span className="text-white text-sm">{formatCategoryName(component.category)}</span>
-                            </div>
-                          )}
-                        </div>
-
-                        {/* 상세 설명 - 더 큰 영역 */}
-                        <div className="border-t border-gray-700 pt-4">
-                          <h5 className="text-gray-400 text-sm mb-2">상세 정보:</h5>
-                          <div className="max-h-48 overflow-y-auto custom-scrollbar">
-                            <p className="text-sm text-gray-300 leading-relaxed whitespace-pre-wrap">
-                              {component.specs || component.description || "상세 정보가 없습니다."}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="text-xs text-gray-500 text-center pt-3 border-t border-gray-700">
-                          클릭하여 선택하기
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ))
-            ) : (
-              <div className="col-span-full text-center py-12">
-                <p className="text-xl text-gray-400">
-                  {searchQuery ? "검색 결과가 없습니다." : "이 카테고리에 부품이 없습니다."}
-                </p>
+        {/* Main content */}
+        <div className="relative">
+          {/* Loading indicator */}
+          {loading && (
+            <div className="flex justify-center items-center py-12">
+              <div className="text-center">
+                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-white mx-auto mb-4"></div>
+                <p className="text-gray-400">{loadingStage}</p>
               </div>
-            )}
-          </div>
-        )}
+            </div>
+          )}
+
+          {/* Component list - 3열 그리드, 고정 크기 */}
+          {!loading && (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 mb-8">
+              {currentPageComponents.length > 0 ? (
+                currentPageComponents.map((component, index) => {
+                  const isAdded = addedComponents.has(component.id)
+                  const isSelected =
+                    quoteProgress.selectedComponents[mapFirebaseCategoryToComponentType(selectedType)]?.id ===
+                    component.id
+
+                  return (
+                    <div key={component.id} className="relative">
+                      <Card
+                        className={`bg-gray-950 border-gray-800 transition-all duration-300 hover:scale-105 h-[500px] flex flex-col ${
+                          isSelected ? "ring-2 ring-blue-500 bg-blue-950/20" : ""
+                        }`}
+                      >
+                        <CardContent className="p-6 flex flex-col h-full">
+                          {/* 이미지 영역 - 클릭 시 견적 페이지로 이동 */}
+                          <div
+                            className="w-full h-80 relative mb-4 cursor-pointer"
+                            onClick={() => handleComponentSelect(component)}
+                            onMouseEnter={() => setHoveredComponent(component.id)}
+                            onMouseLeave={() => setHoveredComponent(null)}
+                          >
+                            <Image
+                              src={component.image || "/placeholder.svg"}
+                              alt={component.name || "부품 이미지"}
+                              width={300}
+                              height={300}
+                              className="object-contain w-full h-full"
+                              loading="lazy"
+                              onError={(e) => {
+                                const target = e.target as HTMLImageElement
+                                target.src = "/placeholder.svg"
+                              }}
+                            />
+
+                            {/* 선택됨 표시 */}
+                            {isSelected && (
+                              <div className="absolute top-2 right-2 bg-blue-600 text-white px-2 py-1 rounded-full text-xs font-medium flex items-center">
+                                <CheckCircle className="h-3 w-3 mr-1" />
+                                선택됨
+                              </div>
+                            )}
+                          </div>
+
+                          {/* 제품 정보 영역 - 고정 높이 */}
+                          <div className="flex-1 flex flex-col justify-between">
+                            <div className="mb-2">
+                              <h3 className="text-lg font-semibold text-white line-clamp-2 h-14 leading-7">
+                                {component.name}
+                              </h3>
+                            </div>
+
+                            <div className="flex items-center justify-between">
+                              <p className="text-xl font-bold text-white">{component.price?.toLocaleString()}원</p>
+
+                              {/* 담기 버튼 - 상태에 따라 다른 표시 */}
+                              <Button
+                                onClick={(e) => handleQuickAdd(component, e)}
+                                className={`px-4 py-2 text-sm transition-all duration-300 ${
+                                  isAdded
+                                    ? "bg-green-600 hover:bg-green-700 text-white"
+                                    : isSelected
+                                      ? "bg-blue-600 hover:bg-blue-700 text-white"
+                                      : "bg-gray-600 hover:bg-gray-700 text-white"
+                                }`}
+                                size="sm"
+                              >
+                                {isAdded ? (
+                                  <>
+                                    <CheckCircle className="h-4 w-4 mr-1" />
+                                    담김
+                                  </>
+                                ) : (
+                                  <>
+                                    <ShoppingCart className="h-4 w-4 mr-1" />
+                                    담기
+                                  </>
+                                )}
+                              </Button>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      {/* 스크롤 가능한 툴팁 - 스크롤 기능 개선 */}
+                      {hoveredComponent === component.id && (
+                        <div
+                          className={`absolute top-0 ${getTooltipPosition(index)} z-50 w-96 max-w-md bg-gray-800 border border-gray-600 rounded-lg shadow-2xl overflow-hidden`}
+                          style={{
+                            animation: "fadeIn 0.2s ease-out",
+                          }}
+                          onMouseEnter={() => setHoveredComponent(component.id)}
+                          onMouseLeave={() => setHoveredComponent(null)}
+                        >
+                          <div className="p-6">
+                            <div className="space-y-4">
+                              <div className="border-b border-gray-600 pb-3">
+                                <h4 className="font-bold text-lg text-white line-clamp-2">{component.name}</h4>
+                                <p className="text-blue-400 font-semibold text-xl">
+                                  {component.price?.toLocaleString()}원
+                                </p>
+                                <p className="text-gray-400 text-sm">{formatCategoryName(component.category || "")}</p>
+                              </div>
+                              <div className="pt-3">
+                                <h5 className="font-semibold text-white mb-2">상세 정보</h5>
+                                <div className="max-h-64 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-gray-800">
+                                  <p className="text-gray-300 text-sm leading-relaxed whitespace-pre-wrap pr-2">
+                                    {component.specs || component.description || "상세 정보가 없습니다."}
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )
+                })
+              ) : (
+                <div className="col-span-full text-center py-12">
+                  <p className="text-xl text-gray-400">
+                    {searchQuery ? "검색 결과가 없습니다." : "이 카테고리에 부품이 없습니다."}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
 
         {/* Pagination */}
         {!loading && totalPages > 1 && (
@@ -536,7 +807,6 @@ export default function PartsDB() {
                     className={currentPage <= 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
                   />
                 </PaginationItem>
-
                 {/* 첫 페이지 */}
                 {currentPage > 3 && (
                   <>
@@ -552,12 +822,10 @@ export default function PartsDB() {
                     )}
                   </>
                 )}
-
                 {/* 현재 페이지 주변 */}
                 {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
                   const pageNum = Math.max(1, Math.min(totalPages - 4, currentPage - 2)) + i
                   if (pageNum > totalPages) return null
-
                   return (
                     <PaginationItem key={pageNum}>
                       <PaginationLink
@@ -570,7 +838,6 @@ export default function PartsDB() {
                     </PaginationItem>
                   )
                 })}
-
                 {/* 마지막 페이지 */}
                 {currentPage < totalPages - 2 && (
                   <>
@@ -586,7 +853,6 @@ export default function PartsDB() {
                     </PaginationItem>
                   </>
                 )}
-
                 <PaginationItem>
                   <PaginationNext
                     onClick={() => currentPage < totalPages && handlePageChange(currentPage + 1)}
@@ -599,41 +865,152 @@ export default function PartsDB() {
         )}
       </div>
 
+      {/* Fixed Quote Progress Panel - 항상 표시 */}
+      <div
+        className="fixed top-16 right-4 w-72 bg-gray-900 border border-gray-700 rounded-lg shadow-2xl z-40 flex flex-col"
+        style={{ height: "calc(100vh - 80px)" }}
+      >
+        {/* 헤더 */}
+        <div className="flex-shrink-0 p-4 border-b border-gray-700 bg-gray-800">
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-bold text-white">PC 주요구성</h3>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={goToCustomPage}
+              className="text-blue-400 hover:text-blue-300 hover:bg-blue-900/20"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+
+        {/* 스크롤 영역 - 유연한 높이 */}
+        <div className="flex-1 overflow-hidden">
+          <ScrollArea className="h-full">
+            <div className="p-3 space-y-2">
+              {componentOrder.map((category, index) => {
+                const selected = quoteProgress.selectedComponents[category]
+                const isCurrentCategory = mapFirebaseCategoryToComponentType(selectedType) === category
+
+                return (
+                  <div
+                    key={category}
+                    className={`p-3 rounded-lg border transition-all duration-200 ${
+                      isCurrentCategory
+                        ? "bg-red-900/30 border-red-500"
+                        : selected
+                          ? "bg-gray-800 border-gray-600"
+                          : "bg-gray-800/50 border-gray-700"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex-1 min-w-0">
+                        <div className="text-sm font-medium text-white mb-1">
+                          {index + 1}. {componentNames[category as ComponentType]}
+                        </div>
+                        {selected ? (
+                          <>
+                            <div className="text-sm text-gray-300 line-clamp-2 mb-1 leading-tight">{selected.name}</div>
+                            <div className="text-sm font-semibold text-blue-400">
+                              + {selected.price?.toLocaleString()}원
+                            </div>
+                          </>
+                        ) : (
+                          <div className="text-xs text-gray-500 mt-1">선택되지 않음</div>
+                        )}
+                      </div>
+
+                      <div className="flex items-center ml-2 space-x-1">
+                        {selected && (
+                          <>
+                            <div className="w-8 h-8 relative flex-shrink-0">
+                              <Image
+                                src={selected.image || "/placeholder.svg"}
+                                alt={selected.name || ""}
+                                width={32}
+                                height={32}
+                                className="object-contain w-full h-full rounded"
+                              />
+                            </div>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                handleRemoveComponent(category)
+                              }}
+                              className="w-6 h-6 p-0 text-red-400 hover:text-red-300 hover:bg-red-900/20"
+                            >
+                              <X className="h-3 w-3" />
+                            </Button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </ScrollArea>
+        </div>
+
+        {/* 하단 가격 및 버튼 영역 - 고정 높이 */}
+        <div className="flex-shrink-0 p-4 border-t border-gray-700 bg-gray-800">
+          <div className="text-center">
+            <div className="text-sm text-gray-400 mb-2">예상 가격</div>
+            <div className="text-xl font-bold text-blue-400 mb-3 break-words">{totalPrice.toLocaleString()}원</div>
+            <div className="space-y-2">
+              <Button onClick={goToCustomPage} className="w-full bg-blue-600 hover:bg-blue-700 text-white" size="sm">
+                견적 계속하기 ({selectedCount}/8)
+              </Button>
+              <Button
+                onClick={handleResetQuote}
+                variant="outline"
+                className="w-full border-red-500 text-red-400 hover:bg-red-900/20 hover:text-red-300 bg-transparent"
+                size="sm"
+              >
+                <RotateCcw className="h-4 w-4 mr-1" />
+                견적 초기화
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <style jsx>{`
         @keyframes fadeIn {
           from {
             opacity: 0;
-            transform: translateY(-10px);
+            transform: translateY(10px);
           }
           to {
             opacity: 1;
             transform: translateY(0);
           }
         }
-
-        .line-clamp-2 {
-          display: -webkit-box;
-          -webkit-line-clamp: 2;
-          -webkit-box-orient: vertical;
-          overflow: hidden;
+        
+        .scrollbar-thin {
+          scrollbar-width: thin;
+          scrollbar-color: #4b5563 #1f2937;
         }
-
-        .custom-scrollbar::-webkit-scrollbar {
+        
+        .scrollbar-thin::-webkit-scrollbar {
           width: 6px;
         }
-
-        .custom-scrollbar::-webkit-scrollbar-track {
-          background: #374151;
+        
+        .scrollbar-thin::-webkit-scrollbar-track {
+          background: #1f2937;
           border-radius: 3px;
         }
-
-        .custom-scrollbar::-webkit-scrollbar-thumb {
+        
+        .scrollbar-thin::-webkit-scrollbar-thumb {
+          background: #4b5563;
+          border-radius: 3px;
+        }
+        
+        .scrollbar-thin::-webkit-scrollbar-thumb:hover {
           background: #6b7280;
-          border-radius: 3px;
-        }
-
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: #9ca3af;
         }
       `}</style>
     </div>

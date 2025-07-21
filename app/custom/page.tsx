@@ -5,7 +5,7 @@ import Image from "next/image"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
-import { ChevronLeft, ChevronRight, ChevronDown, X } from "lucide-react"
+import { ChevronLeft, ChevronRight, ChevronDown, X, Trash2 } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { motion, AnimatePresence } from "framer-motion"
@@ -20,9 +20,82 @@ import { fetchComponents, type FirebaseComponentData } from "@/lib/fetch-compone
 
 type SelectedComponents = Partial<Record<ComponentType, ComponentOption & { description: string }>>
 
-// Firebase 데이터를 커스텀 페이지 형식으로 변환하는 함수 (추천순 10개)
+// 견적 진행상황 저장/불러오기 함수들
+const QUOTE_PROGRESS_KEY = "quoteProgress"
+
+function loadQuoteProgress(): { selectedComponents: SelectedComponents; currentStep: ComponentType } | null {
+  try {
+    // 1. sessionStorage에서 먼저 확인
+    const sessionSaved = sessionStorage.getItem(QUOTE_PROGRESS_KEY)
+    if (sessionSaved) {
+      const sessionData = JSON.parse(sessionSaved)
+      console.log("📱 sessionStorage에서 견적 진행상황 로드:", sessionData)
+      return {
+        selectedComponents: sessionData.selectedComponents || {},
+        currentStep: sessionData.currentStep || "vga",
+      }
+    }
+
+    // 2. localStorage의 pc_config도 확인
+    const localSaved = localStorage.getItem("pc_config")
+    if (localSaved) {
+      const localData = JSON.parse(localSaved)
+      console.log("💾 localStorage에서 pc_config 로드:", localData)
+
+      // pc_config 형식을 quoteProgress 형식으로 변환
+      const convertedData = {
+        selectedComponents: localData,
+        currentStep: "vga",
+        timestamp: Date.now(),
+      }
+
+      // sessionStorage에도 저장
+      sessionStorage.setItem(QUOTE_PROGRESS_KEY, JSON.stringify(convertedData))
+      return {
+        selectedComponents: localData,
+        currentStep: "vga",
+      }
+    }
+
+    console.log("⚠️ 저장된 견적 진행상황이 없습니다")
+    return null
+  } catch (error) {
+    console.error("견적 진행상황 불러오기 실패:", error)
+    return null
+  }
+}
+
+function saveQuoteProgress(components: SelectedComponents, currentStep: ComponentType) {
+  try {
+    const progressData = {
+      selectedComponents: components,
+      currentStep,
+      timestamp: Date.now(),
+    }
+
+    // sessionStorage에 저장
+    sessionStorage.setItem(QUOTE_PROGRESS_KEY, JSON.stringify(progressData))
+
+    // localStorage의 pc_config에도 저장
+    localStorage.setItem("pc_config", JSON.stringify(components))
+
+    console.log("💾 견적 진행상황 저장됨:", progressData)
+
+    // 커스텀 이벤트 발생으로 다른 컴포넌트에 알림
+    window.dispatchEvent(
+      new CustomEvent("quoteProgressUpdated", {
+        detail: progressData,
+      }),
+    )
+  } catch (error) {
+    console.error("견적 진행상황 저장 실패:", error)
+  }
+}
+
+// Firebase 데이터를 커스텀 페이지 형식으로 변환하는 함수 - 전체 데이터 사용
 function convertFirebaseToCustomFormat(
   firebaseData: Record<string, FirebaseComponentData[]>,
+  selectedComponents: SelectedComponents,
 ): Record<ComponentType, ComponentOption[]> {
   const customData: Record<ComponentType, ComponentOption[]> = {
     cpu: [],
@@ -63,45 +136,38 @@ function convertFirebaseToCustomFormat(
     cooler: "cooler",
   }
 
-  // Firebase 데이터를 커스텀 형식으로 변환 (추천순 10개만)
+  // Firebase 데이터를 커스텀 형식으로 변환 - 전체 데이터 사용 (10개 제한 제거)
   Object.entries(firebaseData).forEach(([firebaseCategory, components]) => {
     const customCategory = categoryMapping[firebaseCategory]
     if (customCategory && components) {
-      console.log(`🔄 [${customCategory}] 추천순 10개 선별 시작 (${components.length}개 제품)`)
+      console.log(`🔄 [${customCategory}] 전체 제품 목록 구성 시작 (${components.length}개 제품)`)
 
-      // 추천순 정렬 (가격, 이름 등을 기준으로 간단한 추천 알고리즘)
+      // 추천순 정렬 - 전체 데이터 사용
       const sortedComponents = components
-        .filter((comp) => comp.name && comp.price) // 유효한 데이터만
+        .filter((comp) => comp.name && comp.price)
         .sort((a, b) => {
-          // 1. 가격대별 균형 (너무 비싸지 않고 너무 싸지 않은 것 우선)
-          const priceScoreA = Math.abs(a.price - 500000) // 50만원 기준
+          const priceScoreA = Math.abs(a.price - 500000)
           const priceScoreB = Math.abs(b.price - 500000)
-
-          // 2. 이름 길이 (상세한 설명이 있는 제품 우선)
           const nameScoreA = a.name.length
           const nameScoreB = b.name.length
-
-          // 3. 설명 유무
           const descScoreA = a.description || a.specs ? 100 : 0
           const descScoreB = b.description || b.specs ? 100 : 0
-
           const totalScoreA = nameScoreA + descScoreA - priceScoreA / 10000
           const totalScoreB = nameScoreB + descScoreB - priceScoreB / 10000
-
           return totalScoreB - totalScoreA
         })
-        .slice(0, 10) // 상위 10개만
 
+      // 전체 컴포넌트 사용 (10개 제한 제거)
       customData[customCategory] = sortedComponents.map((comp, index) => ({
         id: comp.id || "",
         name: comp.name || "",
         price: comp.price || 0,
         image: comp.image || "/placeholder.svg",
         description: comp.description || comp.specs || "상세 정보가 없습니다.",
-        rank: index + 1, // 추천 순위 추가
+        rank: index + 1,
       }))
 
-      console.log(`✅ [${customCategory}] 추천순 상위 10개 선별 완료`)
+      console.log(`✅ [${customCategory}] 최종 ${customData[customCategory].length}개 제품 구성 완료`)
     }
   })
 
@@ -112,12 +178,8 @@ function convertFirebaseToCustomFormat(
 function PremiumLoading({ progress }: { progress: number }) {
   return (
     <div className="fixed inset-0 z-50 bg-black flex items-center justify-center">
-      {/* Background Pattern */}
       <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-black to-gray-900" />
-
-      {/* Main Content */}
       <div className="relative z-10 flex flex-col items-center justify-center w-full max-w-2xl px-8">
-        {/* Title */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -128,18 +190,14 @@ function PremiumLoading({ progress }: { progress: number }) {
           <p className="text-sm md:text-base text-gray-400 tracking-[0.1em] font-light">CUSTOM PC CONFIGURATOR</p>
         </motion.div>
 
-        {/* Progress Section */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.5 }}
           className="w-full max-w-md"
         >
-          {/* Progress Bar Container */}
           <div className="relative mb-8">
-            {/* Background Line */}
             <div className="w-full h-[2px] bg-gray-800 rounded-full overflow-hidden">
-              {/* Progress Fill */}
               <motion.div
                 className="h-full bg-gradient-to-r from-blue-500 to-white rounded-full"
                 initial={{ width: "0%" }}
@@ -147,7 +205,6 @@ function PremiumLoading({ progress }: { progress: number }) {
                 transition={{ duration: 0.3, ease: "easeOut" }}
               />
             </div>
-            {/* Progress Glow Effect */}
             <motion.div
               className="absolute top-0 h-[2px] bg-white rounded-full blur-sm opacity-60"
               initial={{ width: "0%" }}
@@ -156,7 +213,6 @@ function PremiumLoading({ progress }: { progress: number }) {
             />
           </div>
 
-          {/* Percentage */}
           <div className="flex justify-between items-center">
             <motion.span
               key={Math.floor(progress)}
@@ -170,7 +226,6 @@ function PremiumLoading({ progress }: { progress: number }) {
           </div>
         </motion.div>
 
-        {/* Loading Text Animation */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -178,7 +233,7 @@ function PremiumLoading({ progress }: { progress: number }) {
           className="mt-12 text-center"
         >
           <div className="flex items-center justify-center space-x-1">
-            {["추", "천", " ", "제", "품", " ", "로", "딩", " ", "중"].map((char, index) => (
+            {["전", "체", " ", "제", "품", " ", "로", "딩", " ", "중"].map((char, index) => (
               <motion.span
                 key={index}
                 initial={{ opacity: 0.3 }}
@@ -197,7 +252,6 @@ function PremiumLoading({ progress }: { progress: number }) {
         </motion.div>
       </div>
 
-      {/* Corner Decorations */}
       <div className="absolute top-8 left-8 w-12 h-12 border-l-2 border-t-2 border-gray-700" />
       <div className="absolute top-8 right-8 w-12 h-12 border-r-2 border-t-2 border-gray-700" />
       <div className="absolute bottom-8 left-8 w-12 h-12 border-l-2 border-b-2 border-gray-700" />
@@ -252,22 +306,21 @@ export default function CustomBuild() {
 
   // 상태 추가
   const [dataLoaded, setDataLoaded] = useState(false)
+  const [urlProcessed, setUrlProcessed] = useState(false)
   const startTimeRef = useRef<number>(Date.now())
   const intervalRef = useRef<NodeJS.Timeout | null>(null)
 
   // 로딩 진행률 애니메이션
   useEffect(() => {
-    const targetTime = 2000 // 2초 목표
+    const targetTime = 2000
     startTimeRef.current = Date.now()
 
     const updateProgress = () => {
       const elapsed = Date.now() - startTimeRef.current
       if (!dataLoaded) {
-        // 데이터 로딩 중일 때는 70%까지만 (2초 동안)
         const progress = Math.min((elapsed / targetTime) * 70, 70)
         setLoadingProgress(progress)
       } else {
-        // 데이터 로딩 완료 후 빠르게 100%까지
         setLoadingProgress((prev) => {
           const newProgress = Math.min(prev + 4, 100)
           if (newProgress >= 100) {
@@ -275,7 +328,6 @@ export default function CustomBuild() {
               clearInterval(intervalRef.current)
               intervalRef.current = null
             }
-            // 100% 완료 후 0.5초 대기 후 로딩 화면 숨김
             setTimeout(() => setLoading(false), 500)
           }
           return newProgress
@@ -283,7 +335,6 @@ export default function CustomBuild() {
       }
     }
 
-    // 즉시 시작
     updateProgress()
     intervalRef.current = setInterval(updateProgress, 50)
 
@@ -299,46 +350,53 @@ export default function CustomBuild() {
   useEffect(() => {
     const loadFirebaseData = async () => {
       try {
-        console.log("🚀 [커스텀] 추천 제품 데이터 로딩 시작...")
+        console.log("🚀 [커스텀] 전체 제품 데이터 로딩 시작...")
+
+        // 먼저 저장된 견적 진행상황 불러오기
+        const savedProgress = loadQuoteProgress()
+        if (savedProgress) {
+          console.log("저장된 견적 진행상황:", savedProgress)
+          setSelectedComponents(savedProgress.selectedComponents)
+          setCurrentComponent(savedProgress.currentStep)
+        }
+
         const firebaseData = await fetchComponents()
         const hasFirebaseData = Object.values(firebaseData).some((arr) => arr.length > 0)
 
         if (hasFirebaseData) {
-          console.log("✅ [커스텀] Firebase 데이터 사용")
-          const convertedData = convertFirebaseToCustomFormat(firebaseData)
+          console.log("✅ [커스텀] Firebase 전체 데이터 사용")
+          const convertedData = convertFirebaseToCustomFormat(firebaseData, savedProgress?.selectedComponents || {})
           setComponentOptions(convertedData)
           Object.entries(convertedData).forEach(([category, items]) => {
-            console.log(`📦 [커스텀] ${category}: 추천 ${items.length}개 제품`)
+            console.log(`📦 [커스텀] ${category}: ${items.length}개 제품`)
           })
         } else {
           console.log("⚠️ [커스텀] Firebase 데이터 없음, 로컬 데이터 사용")
           const safeLocalData: Record<ComponentType, ComponentOption[]> = {
-            cpu: localComponentOptions.cpu ? localComponentOptions.cpu.slice(0, 10) : [],
-            vga: localComponentOptions.vga ? localComponentOptions.vga.slice(0, 10) : [],
-            memory: localComponentOptions.memory ? localComponentOptions.memory.slice(0, 10) : [],
-            ssd: localComponentOptions.ssd ? localComponentOptions.ssd.slice(0, 10) : [],
-            mb: localComponentOptions.mb ? localComponentOptions.mb.slice(0, 10) : [],
-            power: localComponentOptions.power ? localComponentOptions.power.slice(0, 10) : [],
-            case: localComponentOptions.case ? localComponentOptions.case.slice(0, 10) : [],
-            cooler: localComponentOptions.cooler ? localComponentOptions.cooler.slice(0, 10) : [],
+            cpu: localComponentOptions.cpu || [],
+            vga: localComponentOptions.vga || [],
+            memory: localComponentOptions.memory || [],
+            ssd: localComponentOptions.ssd || [],
+            mb: localComponentOptions.mb || [],
+            power: localComponentOptions.power || [],
+            case: localComponentOptions.case || [],
+            cooler: localComponentOptions.cooler || [],
           }
           setComponentOptions(safeLocalData)
         }
 
-        // 데이터 로딩 완료 표시
         setDataLoaded(true)
       } catch (error) {
         console.error("❌ [커스텀] 데이터 로딩 실패:", error)
-        // 로컬 데이터로 폴백 (10개로 제한)
         const safeLocalData: Record<ComponentType, ComponentOption[]> = {
-          cpu: localComponentOptions.cpu ? localComponentOptions.cpu.slice(0, 10) : [],
-          vga: localComponentOptions.vga ? localComponentOptions.vga.slice(0, 10) : [],
-          memory: localComponentOptions.memory ? localComponentOptions.memory.slice(0, 10) : [],
-          ssd: localComponentOptions.ssd ? localComponentOptions.ssd.slice(0, 10) : [],
-          mb: localComponentOptions.mb ? localComponentOptions.mb.slice(0, 10) : [],
-          power: localComponentOptions.power ? localComponentOptions.power.slice(0, 10) : [],
-          case: localComponentOptions.case ? localComponentOptions.case.slice(0, 10) : [],
-          cooler: localComponentOptions.cooler ? localComponentOptions.cooler.slice(0, 10) : [],
+          cpu: localComponentOptions.cpu || [],
+          vga: localComponentOptions.vga || [],
+          memory: localComponentOptions.memory || [],
+          ssd: localComponentOptions.ssd || [],
+          mb: localComponentOptions.mb || [],
+          power: localComponentOptions.power || [],
+          case: localComponentOptions.case || [],
+          cooler: localComponentOptions.cooler || [],
         }
         setComponentOptions(safeLocalData)
         setDataLoaded(true)
@@ -348,35 +406,188 @@ export default function CustomBuild() {
     loadFirebaseData()
   }, [])
 
-  // URL 파라미터 처리 (DB에서 넘어온 부품 처리)
   useEffect(() => {
-    if (loading) return
+    // 초기 로드
+    const savedProgress = loadQuoteProgress()
+    if (savedProgress) {
+      console.log("저장된 견적 진행상황:", savedProgress)
+      setSelectedComponents(savedProgress.selectedComponents)
+      setCurrentComponent(savedProgress.currentStep)
+    }
 
+    // storage 이벤트 리스너 추가 (다른 탭에서의 변경사항 감지)
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === QUOTE_PROGRESS_KEY || event.key === "pc_config") {
+        console.log("🔄 Storage 변경 감지:", event.key)
+        const progress = loadQuoteProgress()
+        if (progress) {
+          setSelectedComponents(progress.selectedComponents)
+          setCurrentComponent(progress.currentStep)
+        }
+      }
+    }
+
+    window.addEventListener("storage", handleStorageChange)
+
+    return () => {
+      window.removeEventListener("storage", handleStorageChange)
+    }
+  }, [])
+
+  // URL 파라미터 처리 - 카테고리 매핑 수정
+  useEffect(() => {
+    if (loading || urlProcessed) return
+
+    const category = searchParams.get("category") as string | null
+    const selectedId = searchParams.get("selected")
     const type = searchParams.get("type") as ComponentType | null
     const id = searchParams.get("id")
 
+    // 부품 DB에서 카테고리와 선택된 제품 ID가 함께 온 경우
+    if (category && selectedId) {
+      console.log(`🎯 부품 DB에서 선택된 제품: ${category} - ${selectedId}`)
+
+      // Firebase 카테고리를 ComponentType으로 매핑
+      const categoryMapping: Record<string, ComponentType> = {
+        Cpu: "cpu",
+        CPU: "cpu",
+        cpu: "cpu",
+        Vga: "vga",
+        VGA: "vga",
+        vga: "vga",
+        Memory: "memory",
+        MEMORY: "memory",
+        memory: "memory",
+        SSD: "ssd",
+        Ssd: "ssd",
+        ssd: "ssd",
+        "M.B": "mb",
+        MB: "mb",
+        mb: "mb",
+        Power: "power",
+        POWER: "power",
+        power: "power",
+        Case: "case",
+        CASE: "case",
+        case: "case",
+        Cooler: "cooler",
+        COOLER: "cooler",
+        cooler: "cooler",
+      }
+
+      const mappedCategory = categoryMapping[category] || (category as ComponentType)
+
+      // localStorage와 sessionStorage에서 해당 제품 정보 가져오기
+      try {
+        const configStr = localStorage.getItem("pc_config")
+        const progressStr = sessionStorage.getItem(QUOTE_PROGRESS_KEY)
+
+        let selectedComponent = null
+
+        // localStorage에서 먼저 확인
+        if (configStr) {
+          const config = JSON.parse(configStr)
+          selectedComponent = config[mappedCategory] || config[category]
+        }
+
+        // sessionStorage에서도 확인
+        if (!selectedComponent && progressStr) {
+          const progress = JSON.parse(progressStr)
+          selectedComponent = progress.selectedComponents?.[mappedCategory] || progress.selectedComponents?.[category]
+        }
+
+        if (selectedComponent && selectedComponent.id === selectedId) {
+          console.log(`✅ 선택된 제품 정보 확인: ${mappedCategory}`, selectedComponent)
+
+          // 견적 진행상황에 추가
+          const updatedComponents = {
+            ...selectedComponents,
+            [mappedCategory]: {
+              id: selectedComponent.id,
+              name: selectedComponent.name,
+              price: selectedComponent.price,
+              image: selectedComponent.image,
+              description: selectedComponent.description || selectedComponent.specs || "상세 정보가 없습니다.",
+              rank: 0,
+            },
+          }
+
+          console.log("🔄 선택된 컴포넌트 업데이트:", updatedComponents)
+          setSelectedComponents(updatedComponents)
+          saveQuoteProgress(updatedComponents, mappedCategory)
+          setCurrentComponent(mappedCategory)
+
+          console.log(`🎯 카테고리 ${mappedCategory}로 이동 완료`)
+        } else {
+          console.log(`⚠️ 선택된 제품 정보를 찾을 수 없음: ${mappedCategory} - ${selectedId}`)
+          // 카테고리만 설정
+          setCurrentComponent(mappedCategory)
+        }
+      } catch (error) {
+        console.error("제품 정보 로딩 실패:", error)
+        // 에러 발생 시에도 카테고리는 설정
+        const mappedCategory = categoryMapping[category] || (category as ComponentType)
+        setCurrentComponent(mappedCategory)
+      }
+
+      // URL 파라미터 정리
+      const newUrl = new URL(window.location.href)
+      newUrl.searchParams.delete("category")
+      newUrl.searchParams.delete("selected")
+      window.history.replaceState({}, "", newUrl.toString())
+      setUrlProcessed(true)
+      return
+    }
+
+    // 기존 로직 - select-type에서 온 경우
     if (type && id && componentOptions[type]) {
       const component = componentOptions[type]?.find((c) => c.id === id)
       if (component) {
-        setSelectedComponents((prev) => ({
-          ...prev,
+        const updatedComponents = {
+          ...selectedComponents,
           [type]: { ...component, description: component.description },
-        }))
+        }
+        setSelectedComponents(updatedComponents)
+        saveQuoteProgress(updatedComponents, type)
         setCurrentComponent(type)
       } else {
         setCurrentComponent(type)
       }
+
+      // URL 파라미터 정리
+      const newUrl = new URL(window.location.href)
+      newUrl.searchParams.delete("type")
+      newUrl.searchParams.delete("id")
+      window.history.replaceState({}, "", newUrl.toString())
+      setUrlProcessed(true)
     }
-  }, [searchParams, componentOptions, loading])
+
+    if (!category && !selectedId && !type && !id) {
+      setUrlProcessed(true)
+    }
+  }, [loading, urlProcessed, searchParams, componentOptions, selectedComponents])
 
   const handleSelect = useCallback(
     (component: ComponentOption) => {
-      setSelectedComponents((prev) => ({
-        ...prev,
+      const updated = {
+        ...selectedComponents,
         [currentComponent]: { ...component, description: component.description },
-      }))
+      }
+      setSelectedComponents(updated)
+      saveQuoteProgress(updated, currentComponent)
     },
-    [currentComponent],
+    [currentComponent, selectedComponents],
+  )
+
+  // 제품 제거 함수
+  const handleRemoveComponent = useCallback(
+    (componentType: ComponentType) => {
+      const updated = { ...selectedComponents }
+      delete updated[componentType]
+      setSelectedComponents(updated)
+      saveQuoteProgress(updated, currentComponent)
+    },
+    [currentComponent, selectedComponents],
   )
 
   const currentIndex = useMemo(() => componentOrder.indexOf(currentComponent), [currentComponent])
@@ -384,37 +595,67 @@ export default function CustomBuild() {
   const goToNext = useCallback(() => {
     const nextIndex = currentIndex + 1
     if (nextIndex < componentOrder.length) {
-      setCurrentComponent(componentOrder[nextIndex] as ComponentType)
+      const nextComponent = componentOrder[nextIndex] as ComponentType
+      setCurrentComponent(nextComponent)
+      saveQuoteProgress(selectedComponents, nextComponent)
     } else if (currentComponent === "power") {
-      const componentsParam = encodeURIComponent(JSON.stringify(selectedComponents))
-      router.push(`/quote?components=${componentsParam}`)
+      try {
+        const quoteData = Object.fromEntries(
+          Object.entries(selectedComponents)
+            .filter(([_, component]) => component !== null && component !== undefined)
+            .map(([category, component]) => [
+              category,
+              {
+                id: component!.id,
+                name: component!.name,
+                price: component!.price,
+                image: component!.image,
+                category: category,
+              },
+            ]),
+        )
+
+        sessionStorage.setItem("customQuoteData", JSON.stringify(quoteData))
+        console.log("견적서 데이터 저장됨:", Object.keys(quoteData))
+        router.push("/quote?source=custom")
+      } catch (error) {
+        console.error("견적서 데이터 저장 오류:", error)
+        alert("견적서 생성 중 오류가 발생했습니다.")
+      }
     }
   }, [currentIndex, currentComponent, selectedComponents, router])
 
   const goToPrev = useCallback(() => {
     const prevIndex = currentIndex - 1
     if (prevIndex >= 0) {
-      setCurrentComponent(componentOrder[prevIndex] as ComponentType)
+      const prevComponent = componentOrder[prevIndex] as ComponentType
+      setCurrentComponent(prevComponent)
+      saveQuoteProgress(selectedComponents, prevComponent)
     }
-  }, [currentIndex])
+  }, [currentIndex, selectedComponents])
 
-  const totalPrice = useMemo(
-    () => Object.values(selectedComponents).reduce((sum, component) => sum + (component?.price || 0), 0),
-    [selectedComponents],
-  )
+  // 가격 계산 로직
+  const totalPrice = useMemo(() => {
+    return Object.values(selectedComponents).reduce((sum, component) => {
+      if (component && typeof component.price === "number" && !isNaN(component.price)) {
+        return sum + component.price
+      }
+      return sum
+    }, 0)
+  }, [selectedComponents])
 
   const handleClose = useCallback(() => {
+    saveQuoteProgress(selectedComponents, currentComponent)
     router.push("/")
-  }, [router])
+  }, [router, selectedComponents, currentComponent])
 
-  // 추천 상위 10개 제품
-  const recommendedProducts = useMemo(() => {
+  // 현재 카테고리의 전체 제품 목록
+  const currentCategoryProducts = useMemo(() => {
     const products = componentOptions[currentComponent] || []
-    console.log(`🎯 [${currentComponent}] 추천 상위 10개 표시: ${products.length}개`)
+    console.log(`🎯 [${currentComponent}] 전체 제품 목록 표시: ${products.length}개`)
     return products
   }, [componentOptions, currentComponent])
 
-  // 🎯 로딩 중일 때 제네시스 스타일 애니메이션 표시
   if (loading) {
     return <PremiumLoading progress={loadingProgress} />
   }
@@ -447,6 +688,7 @@ export default function CustomBuild() {
                       className="text-left px-4 py-2 hover:bg-gray-800 rounded-lg transition-colors duration-300"
                       onClick={() => {
                         setCurrentComponent(comp as ComponentType)
+                        saveQuoteProgress(selectedComponents, comp as ComponentType)
                       }}
                     >
                       <div className="font-medium">{componentNames[comp as keyof typeof componentNames]}</div>
@@ -462,7 +704,10 @@ export default function CustomBuild() {
               {componentOrder.map((comp) => (
                 <button
                   key={comp}
-                  onClick={() => setCurrentComponent(comp as ComponentType)}
+                  onClick={() => {
+                    setCurrentComponent(comp as ComponentType)
+                    saveQuoteProgress(selectedComponents, comp as ComponentType)
+                  }}
                   className={`px-4 py-2 whitespace-nowrap transition-all duration-300 ${
                     currentComponent === comp
                       ? "text-white border-b-2 border-white"
@@ -500,20 +745,43 @@ export default function CustomBuild() {
                   transition={{ delay: index * 0.1 }}
                   whileHover={{ scale: 1.02, x: 5 }}
                   whileTap={{ scale: 0.98 }}
-                  className="bg-gray-900 p-4 rounded-lg cursor-pointer hover:bg-gray-800 transition-all duration-300"
-                  onClick={() => setCurrentComponent(comp as ComponentType)}
+                  className="bg-gray-900 p-4 rounded-lg hover:bg-gray-800 transition-all duration-300 group"
                 >
-                  <div className="text-sm text-gray-400">
-                    {index + 1}. {componentNames[comp as keyof typeof componentNames]}
+                  <div className="flex items-center justify-between">
+                    <div
+                      className="flex-1 cursor-pointer"
+                      onClick={() => {
+                        setCurrentComponent(comp as ComponentType)
+                        saveQuoteProgress(selectedComponents, comp as ComponentType)
+                      }}
+                    >
+                      <div className="text-sm text-gray-400">
+                        {index + 1}. {componentNames[comp as keyof typeof componentNames]}
+                      </div>
+                      {selected ? (
+                        <>
+                          <div className="font-medium text-white">{selected.name}</div>
+                          <div className="text-sm text-blue-400">+ {selected.price?.toLocaleString()}원</div>
+                        </>
+                      ) : (
+                        <div className="text-sm text-gray-500">선택되지 않음</div>
+                      )}
+                    </div>
+
+                    {/* 제품 제거 버튼 */}
+                    {selected && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          handleRemoveComponent(comp as ComponentType)
+                        }}
+                        className="opacity-0 group-hover:opacity-100 p-2 text-red-400 hover:text-red-300 hover:bg-red-900/20 rounded transition-all duration-200"
+                        title="제품 제거"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    )}
                   </div>
-                  {selected ? (
-                    <>
-                      <div className="font-medium">{selected.name}</div>
-                      <div className="text-sm text-blue-400">+ {selected.price?.toLocaleString()}원</div>
-                    </>
-                  ) : (
-                    <div className="text-sm text-gray-400">선택되지 않음</div>
-                  )}
                 </motion.div>
               )
             })}
@@ -522,7 +790,7 @@ export default function CustomBuild() {
           {/* Current component display */}
           <motion.div variants={itemVariants} className="col-span-12 md:col-span-5">
             <div className="space-y-6">
-              {/* Product Image - 더 작게 조정 */}
+              {/* Product Image */}
               <div className="aspect-[4/3] relative bg-gray-900 rounded-lg overflow-hidden">
                 <AnimatePresence mode="wait">
                   {selectedComponents[currentComponent] ? (
@@ -554,12 +822,22 @@ export default function CustomBuild() {
                 </AnimatePresence>
               </div>
 
-              {/* Description Card - 더 크게 조정 */}
+              {/* Description Card */}
               <Card className="bg-gray-900 border-gray-800 text-white">
                 <CardContent className="p-6">
-                  <h3 className="text-xl font-semibold mb-4">제품 상세 정보</h3>
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-xl font-semibold">제품 상세 정보</h3>
+                    {selectedComponents[currentComponent] && (
+                      <button
+                        onClick={() => handleRemoveComponent(currentComponent)}
+                        className="p-2 text-red-400 hover:text-red-300 hover:bg-red-900/20 rounded transition-all duration-200"
+                        title="현재 제품 제거"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    )}
+                  </div>
 
-                  {/* 선택된 제품 이름과 가격 */}
                   {selectedComponents[currentComponent] && (
                     <div className="mb-4 pb-4 border-b border-gray-700">
                       <h4 className="text-lg font-medium text-white mb-2">
@@ -571,7 +849,6 @@ export default function CustomBuild() {
                     </div>
                   )}
 
-                  {/* 제품 설명 - 더 큰 영역 */}
                   <div className="mb-3">
                     <h5 className="text-sm font-medium text-gray-300 mb-2">제품 설명</h5>
                     <ScrollArea className="h-[300px]">
@@ -586,25 +863,24 @@ export default function CustomBuild() {
                         >
                           {selectedComponents[currentComponent] ? (
                             <div className="space-y-4">
-                              {/* 주요 설명 */}
                               <div>
                                 <p className="whitespace-pre-wrap">
                                   {selectedComponents[currentComponent]?.description || "상세 설명이 없습니다."}
                                 </p>
                               </div>
 
-                              {/* 구분선 */}
                               <div className="border-t border-gray-700 pt-4">
                                 <h6 className="text-xs font-medium text-gray-300 mb-2">카테고리 정보</h6>
-                                <p className="text-xs text-gray-500">{componentNames[currentComponent]} • 추천 제품</p>
+                                <p className="text-xs text-gray-500">
+                                  {componentNames[currentComponent]} • 선택된 제품
+                                </p>
                               </div>
 
-                              {/* 추가 정보 영역 */}
                               <div className="bg-gray-800/50 p-4 rounded-lg">
                                 <h6 className="text-xs font-medium text-gray-300 mb-2">구매 가이드</h6>
                                 <p className="text-xs text-gray-400 leading-relaxed">
-                                  이 제품은 현재 카테고리에서 추천하는 제품입니다. 성능과 가격을 종합적으로 고려하여
-                                  선별된 제품으로, 안정적인 PC 구성에 적합합니다.
+                                  이 제품은 현재 카테고리에서 선택된 제품입니다. 성능과 가격을 종합적으로 고려하여
+                                  안정적인 PC 구성에 적합합니다.
                                 </p>
                               </div>
                             </div>
@@ -623,26 +899,26 @@ export default function CustomBuild() {
             </div>
           </motion.div>
 
-          {/* Component options - 추천 상위 10개 표시 */}
+          {/* Component options */}
           <motion.div variants={itemVariants} className="col-span-12 md:col-span-4">
             <div className="space-y-4 max-h-[calc(100vh-200px)] overflow-y-auto custom-scrollbar">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold">
                   {currentIndex + 1}. {componentNames[currentComponent]}
                 </h2>
-                <div className="text-sm text-gray-400">추천 {recommendedProducts.length}개</div>
+                <div className="text-sm text-gray-400">전체 {currentCategoryProducts.length}개</div>
               </div>
 
-              <div className="text-sm text-yellow-400 mb-4 flex items-center">🏆 추천 상위 10개 제품</div>
+              <div className="text-sm text-blue-400 mb-4 flex items-center">🔍 전체 제품 목록</div>
 
               <AnimatePresence>
-                {recommendedProducts.map((option, index) => (
+                {currentCategoryProducts.map((option, index) => (
                   <motion.div
                     key={option.id}
                     initial={{ opacity: 0, x: 30 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: -30 }}
-                    transition={{ duration: 0.3, delay: index * 0.02 }}
+                    transition={{ duration: 0.3, delay: index * 0.01 }}
                     whileHover={{ scale: 1.02, x: -5 }}
                     whileTap={{ scale: 0.98 }}
                     className={`p-4 rounded-lg cursor-pointer transition-all duration-300 ${
@@ -658,29 +934,32 @@ export default function CustomBuild() {
                         <div className="text-sm text-blue-400 mb-2">+ {option.price?.toLocaleString()}원</div>
                         <p className="text-xs text-gray-500 line-clamp-2">{option.description}</p>
                       </div>
-                      {/* 추천 순위 표시 */}
                       <div className="ml-2 flex flex-col items-end gap-1">
-                        <div className="text-xs bg-yellow-600 text-white px-2 py-1 rounded">추천 {index + 1}위</div>
+                        {selectedComponents[currentComponent]?.id === option.id ? (
+                          <div className="text-xs bg-blue-600 text-white px-2 py-1 rounded">선택됨</div>
+                        ) : (
+                          <div className="text-xs bg-gray-600 text-white px-2 py-1 rounded">#{index + 1}</div>
+                        )}
                       </div>
                     </div>
                   </motion.div>
                 ))}
               </AnimatePresence>
 
-              {recommendedProducts.length === 0 && (
+              {currentCategoryProducts.length === 0 && (
                 <div className="text-center text-gray-400 py-8">이 카테고리에는 아직 제품이 없습니다</div>
               )}
 
-              {/* 더보기 버튼 */}
               <div className="text-center py-4">
                 <Button
                   variant="outline"
                   onClick={() => {
+                    saveQuoteProgress(selectedComponents, currentComponent)
                     router.push(`/parts-db?category=${currentComponent}`)
                   }}
                   className="bg-transparent text-white border-white hover:bg-gray-800"
                 >
-                  전체 제품 보기 →
+                  부품 DB에서 더 보기 →
                 </Button>
               </div>
             </div>
