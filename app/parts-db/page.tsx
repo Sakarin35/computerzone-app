@@ -28,9 +28,10 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination"
 import { componentNames, componentOrder, type ComponentType } from "@/app/data/components"
+import { useAuthState } from "react-firebase-hooks/auth"
+import { auth } from "@/lib/firebase"
 
 const ITEMS_PER_PAGE = 20
-const QUOTE_PROGRESS_KEY = "quoteProgress"
 
 // 견적 진행상황 타입
 interface QuoteProgress {
@@ -39,22 +40,34 @@ interface QuoteProgress {
   timestamp: number
 }
 
-// 견적 진행상황 불러오기 - localStorage와 sessionStorage 모두 확인
-function loadQuoteProgress(): QuoteProgress | null {
+// 사용자별 키 생성 함수들
+function getQuoteProgressKey(userId?: string): string {
+  return userId ? `quoteProgress_${userId}` : "quoteProgress_guest"
+}
+
+function getPcConfigKey(userId?: string): string {
+  return userId ? `pc_config_${userId}` : "pc_config_guest"
+}
+
+// 견적 진행상황 불러오기 - 사용자별 키 사용
+function loadQuoteProgress(userId?: string): QuoteProgress | null {
   try {
+    const progressKey = getQuoteProgressKey(userId)
+    const pcConfigKey = getPcConfigKey(userId)
+
     // 1. sessionStorage에서 먼저 확인
-    const sessionSaved = sessionStorage.getItem(QUOTE_PROGRESS_KEY)
+    const sessionSaved = sessionStorage.getItem(progressKey)
     if (sessionSaved) {
       const sessionData = JSON.parse(sessionSaved)
-      console.log("📱 sessionStorage에서 견적 진행상황 로드:", sessionData)
+      console.log(`📱 [부품DB] sessionStorage에서 견적 진행상황 로드 [${userId || "guest"}]:`, sessionData)
       return sessionData
     }
 
     // 2. localStorage의 pc_config도 확인
-    const localSaved = localStorage.getItem("pc_config")
+    const localSaved = localStorage.getItem(pcConfigKey)
     if (localSaved) {
       const localData = JSON.parse(localSaved)
-      console.log("💾 localStorage에서 pc_config 로드:", localData)
+      console.log(`💾 [부품DB] localStorage에서 pc_config 로드 [${userId || "guest"}]:`, localData)
 
       // pc_config 형식을 quoteProgress 형식으로 변환
       const convertedData = {
@@ -64,11 +77,11 @@ function loadQuoteProgress(): QuoteProgress | null {
       }
 
       // sessionStorage에도 저장
-      sessionStorage.setItem(QUOTE_PROGRESS_KEY, JSON.stringify(convertedData))
+      sessionStorage.setItem(progressKey, JSON.stringify(convertedData))
       return convertedData
     }
 
-    console.log("⚠️ 저장된 견적 진행상황이 없습니다")
+    console.log(`⚠️ [부품DB] 저장된 견적 진행상황이 없습니다 [${userId || "guest"}]`)
     return null
   } catch (error) {
     console.error("견적 진행상황 불러오기 실패:", error)
@@ -76,9 +89,12 @@ function loadQuoteProgress(): QuoteProgress | null {
   }
 }
 
-// 견적 진행상황 저장 - 양쪽 모두에 저장
-function saveQuoteProgress(components: Record<string, any>, currentStep: string) {
+// 견적 진행상황 저장 - 사용자별 키 사용
+function saveQuoteProgress(components: Record<string, any>, currentStep: string, userId?: string) {
   try {
+    const progressKey = getQuoteProgressKey(userId)
+    const pcConfigKey = getPcConfigKey(userId)
+
     const progressData = {
       selectedComponents: components,
       currentStep,
@@ -86,17 +102,17 @@ function saveQuoteProgress(components: Record<string, any>, currentStep: string)
     }
 
     // sessionStorage에 저장
-    sessionStorage.setItem(QUOTE_PROGRESS_KEY, JSON.stringify(progressData))
+    sessionStorage.setItem(progressKey, JSON.stringify(progressData))
 
     // localStorage의 pc_config에도 저장
-    localStorage.setItem("pc_config", JSON.stringify(components))
+    localStorage.setItem(pcConfigKey, JSON.stringify(components))
 
-    console.log("💾 견적 진행상황 저장됨:", progressData)
+    console.log(`💾 [부품DB] 견적 진행상황 저장됨 [${userId || "guest"}]:`, progressData)
 
     // 커스텀 이벤트 발생으로 다른 컴포넌트에 알림
     window.dispatchEvent(
       new CustomEvent("quoteProgressUpdated", {
-        detail: progressData,
+        detail: { ...progressData, userId },
       }),
     )
   } catch (error) {
@@ -104,17 +120,20 @@ function saveQuoteProgress(components: Record<string, any>, currentStep: string)
   }
 }
 
-// 견적 초기화
-function clearQuoteProgress() {
+// 견적 초기화 - 사용자별 키 사용
+function clearQuoteProgress(userId?: string) {
   try {
-    sessionStorage.removeItem(QUOTE_PROGRESS_KEY)
-    localStorage.removeItem("pc_config")
-    console.log("🗑️ 견적 진행상황 초기화됨")
+    const progressKey = getQuoteProgressKey(userId)
+    const pcConfigKey = getPcConfigKey(userId)
+
+    sessionStorage.removeItem(progressKey)
+    localStorage.removeItem(pcConfigKey)
+    console.log(`🗑️ [부품DB] 견적 진행상황 초기화됨 [${userId || "guest"}]`)
 
     // 커스텀 이벤트 발생
     window.dispatchEvent(
       new CustomEvent("quoteProgressUpdated", {
-        detail: { selectedComponents: {}, currentStep: "", timestamp: Date.now() },
+        detail: { selectedComponents: {}, currentStep: "", timestamp: Date.now(), userId },
       }),
     )
   } catch (error) {
@@ -156,6 +175,7 @@ function mapFirebaseCategoryToComponentType(firebaseCategory: string): Component
 
 export default function PartsDB() {
   const router = useRouter()
+  const [user] = useAuthState(auth)
   const [selectedType, setSelectedType] = useState<string>("")
   const [components, setComponents] = useState<Record<string, FirebaseComponentData[]>>({})
   const [currentComponents, setCurrentComponents] = useState<FirebaseComponentData[]>([])
@@ -183,9 +203,9 @@ export default function PartsDB() {
 
   // 견적 진행상황 불러오기 및 실시간 업데이트
   const updateQuoteProgress = useCallback(() => {
-    const progress = loadQuoteProgress()
+    const progress = loadQuoteProgress(user?.uid)
     if (progress) {
-      console.log("🔄 견적 진행상황 업데이트:", progress)
+      console.log(`🔄 [부품DB] 견적 진행상황 업데이트 [${user?.uid || "guest"}]:`, progress)
       setQuoteProgress(progress)
     } else {
       // 빈 상태로 초기화
@@ -195,7 +215,7 @@ export default function PartsDB() {
         timestamp: Date.now(),
       })
     }
-  }, [])
+  }, [user?.uid])
 
   useEffect(() => {
     // 초기 로드
@@ -203,14 +223,24 @@ export default function PartsDB() {
 
     // 커스텀 이벤트 리스너 추가
     const handleQuoteUpdate = (event: CustomEvent) => {
-      console.log("📡 견적 업데이트 이벤트 수신:", event.detail)
-      setQuoteProgress(event.detail)
+      const eventUserId = event.detail.userId
+      const currentUserId = user?.uid || "guest"
+
+      // 현재 사용자의 이벤트만 처리
+      if (eventUserId === currentUserId) {
+        console.log(`📡 [부품DB] 견적 업데이트 이벤트 수신 [${currentUserId}]:`, event.detail)
+        setQuoteProgress(event.detail)
+      }
     }
 
     // storage 이벤트 리스너 추가 (다른 탭에서의 변경사항 감지)
     const handleStorageChange = (event: StorageEvent) => {
-      if (event.key === QUOTE_PROGRESS_KEY || event.key === "pc_config") {
-        console.log("🔄 Storage 변경 감지:", event.key)
+      const currentUserId = user?.uid || "guest"
+      const expectedProgressKey = getQuoteProgressKey(currentUserId)
+      const expectedPcConfigKey = getPcConfigKey(currentUserId)
+
+      if (event.key === expectedProgressKey || event.key === expectedPcConfigKey) {
+        console.log(`🔄 [부품DB] Storage 변경 감지 [${currentUserId}]:`, event.key)
         updateQuoteProgress()
       }
     }
@@ -226,7 +256,7 @@ export default function PartsDB() {
       window.removeEventListener("storage", handleStorageChange)
       clearInterval(interval)
     }
-  }, [updateQuoteProgress])
+  }, [updateQuoteProgress, user?.uid])
 
   // 모든 컴포넌트 로드 함수 (강화된 캐시 적용)
   const loadAllComponents = async () => {
@@ -400,15 +430,15 @@ export default function PartsDB() {
         },
       }
 
-      // 견적 진행상황 저장
-      saveQuoteProgress(updatedComponents, mappedCategory)
+      // 견적 진행상황 저장 (사용자별)
+      saveQuoteProgress(updatedComponents, mappedCategory, user?.uid)
 
       console.log(`✅ 견적 진행상황 저장 완료: ${mappedCategory}`, updatedComponents[mappedCategory])
 
       // custom 페이지로 직접 이동하고 정확한 카테고리로 설정
       router.push(`/custom?category=${mappedCategory}&selected=${component.id}`)
     },
-    [selectedType, quoteProgress.selectedComponents, router],
+    [selectedType, quoteProgress.selectedComponents, router, user?.uid],
   )
 
   // 빠른 담기 기능 - 페이지 이동 없이 견적에 추가하고 시각적 피드백 제공
@@ -436,8 +466,8 @@ export default function PartsDB() {
         },
       }
 
-      // 견적 진행상황 저장
-      saveQuoteProgress(updatedComponents, mappedCategory)
+      // 견적 진행상황 저장 (사용자별)
+      saveQuoteProgress(updatedComponents, mappedCategory, user?.uid)
 
       // 담기된 제품 추적에 추가
       setAddedComponents((prev) => new Set([...prev, component.id]))
@@ -453,7 +483,7 @@ export default function PartsDB() {
 
       console.log("✅ 제품이 견적에 추가되었습니다!", mappedCategory)
     },
-    [selectedType, quoteProgress.selectedComponents],
+    [selectedType, quoteProgress.selectedComponents, user?.uid],
   )
 
   // 견적에서 컴포넌트 제거
@@ -462,17 +492,17 @@ export default function PartsDB() {
       const updatedComponents = { ...quoteProgress.selectedComponents }
       delete updatedComponents[category]
 
-      // 견적 진행상황 저장
-      saveQuoteProgress(updatedComponents, selectedType)
+      // 견적 진행상황 저장 (사용자별)
+      saveQuoteProgress(updatedComponents, selectedType, user?.uid)
     },
-    [selectedType, quoteProgress.selectedComponents],
+    [selectedType, quoteProgress.selectedComponents, user?.uid],
   )
 
   // 견적 초기화
   const handleResetQuote = useCallback(() => {
-    clearQuoteProgress()
+    clearQuoteProgress(user?.uid)
     setAddedComponents(new Set()) // 담기 표시도 초기화
-  }, [])
+  }, [user?.uid])
 
   const handleFilterChange = (newFilters: FilterState) => {
     setFilters(newFilters)
@@ -578,6 +608,10 @@ export default function PartsDB() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 pr-80">
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-3xl font-bold">부품 DB</h1>
+          {/* 사용자 정보 표시 */}
+          <div className="text-sm text-gray-400">
+            {user ? `${user.displayName || user.email}님의 부품 선택` : "게스트 부품 선택"}
+          </div>
         </div>
 
         {error && (
@@ -882,6 +916,10 @@ export default function PartsDB() {
             >
               <ChevronRight className="h-4 w-4" />
             </Button>
+          </div>
+          {/* 사용자 정보 표시 */}
+          <div className="text-xs text-gray-400 mt-1">
+            {user ? `${user.displayName || user.email}님의 견적` : "게스트 견적"}
           </div>
         </div>
 

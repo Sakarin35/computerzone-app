@@ -9,10 +9,14 @@ import { db, auth } from "@/lib/firebase"
 import type { Timestamp } from "firebase/firestore"
 import { useAuthState } from "react-firebase-hooks/auth"
 
+// 사용자별 키 생성 함수
+function getCustomQuoteDataKey(userId?: string): string {
+  return userId ? `customQuoteData_${userId}` : "customQuoteData_guest"
+}
+
 // 안전한 JSON 파싱 함수
 function safeParseQuoteData(data: string | null) {
   if (!data) return null
-
   try {
     return JSON.parse(decodeURIComponent(data))
   } catch (error) {
@@ -27,10 +31,68 @@ export default function PrintQuote() {
   const [quoteImage, setQuoteImage] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [user] = useAuthState(auth)
-
-  const quoteData = safeParseQuoteData(searchParams.get("data"))
+  const [quoteData, setQuoteData] = useState<any>(null)
   const [createdAt, setCreatedAt] = useState<Date | null>(null)
   const [quoteDetails, setQuoteDetails] = useState<any>(null)
+
+  // 견적 데이터 로드
+  useEffect(() => {
+    const loadQuoteData = () => {
+      // URL 파라미터에서 데이터 확인
+      const urlData = safeParseQuoteData(searchParams.get("data"))
+      if (urlData) {
+        console.log("📄 [견적서] URL 파라미터에서 견적 데이터 로드:", urlData)
+        setQuoteData(urlData)
+        setIsLoading(false)
+        return
+      }
+
+      // source가 custom인 경우 사용자별 sessionStorage에서 데이터 로드
+      const source = searchParams.get("source")
+      if (source === "custom") {
+        const userId = user?.uid
+        const customDataKey = getCustomQuoteDataKey(userId)
+        const customData = sessionStorage.getItem(customDataKey)
+
+        if (customData) {
+          try {
+            const parsedData = JSON.parse(customData)
+            console.log(`📄 [견적서] 커스텀 데이터 로드 [${userId || "guest"}]:`, parsedData)
+
+            // 커스텀 데이터를 견적서 형식으로 변환
+            const items = Object.entries(parsedData).map(([category, item]: [string, any]) => ({
+              category,
+              name: item.name,
+              quantity: 1,
+              price: item.price,
+            }))
+
+            const totalPrice = items.reduce((sum, item) => sum + item.price, 0)
+
+            const formattedQuoteData = {
+              quoteName: "커스텀 PC 견적서",
+              items,
+              totalPrice,
+              userName: user?.displayName || user?.email || "비회원 고객님",
+              userEmail: user?.email,
+              createdAt: new Date().toISOString(),
+            }
+
+            console.log("📄 [견적서] 변환된 견적 데이터:", formattedQuoteData)
+            setQuoteData(formattedQuoteData)
+          } catch (error) {
+            console.error("커스텀 견적 데이터 파싱 오류:", error)
+          }
+        } else {
+          console.log(`⚠️ [견적서] 커스텀 견적 데이터를 찾을 수 없습니다 [${userId || "guest"}]`)
+        }
+      }
+
+      setIsLoading(false)
+    }
+
+    loadQuoteData()
+  }, [searchParams, user?.uid])
 
   // Firebase에서 견적 정보 가져오기
   useEffect(() => {
@@ -40,7 +102,6 @@ export default function PrintQuote() {
           // 이미 quoteData에 필요한 정보가 있으면 Firebase 호출 건너뛰기
           if (quoteData.items && quoteData.quoteName && quoteData.totalPrice) {
             console.log("Using quote data from URL parameters")
-            setIsLoading(false)
             return
           }
 
@@ -49,7 +110,6 @@ export default function PrintQuote() {
           if (quoteDoc.exists()) {
             const data = quoteDoc.data()
             setQuoteDetails(data)
-
             // Firestore Timestamp를 JavaScript Date로 변환
             if (data.createdAt) {
               const timestamp = data.createdAt as Timestamp
@@ -60,15 +120,16 @@ export default function PrintQuote() {
           console.error("Error fetching quote details:", error)
         }
       }
-      setIsLoading(false)
     }
 
-    fetchQuoteDetails()
-  }, [quoteData])
+    if (!isLoading && quoteData) {
+      fetchQuoteDetails()
+    }
+  }, [quoteData, isLoading])
 
   // 견적서를 이미지로 변환
   useEffect(() => {
-    if (!isLoading && quoteRef.current) {
+    if (!isLoading && quoteRef.current && quoteData) {
       const captureQuote = async () => {
         try {
           const canvas = await html2canvas(quoteRef.current, {
@@ -80,7 +141,6 @@ export default function PrintQuote() {
             windowWidth: quoteRef.current.scrollWidth,
             windowHeight: quoteRef.current.scrollHeight,
           })
-
           setQuoteImage(canvas.toDataURL("image/png"))
         } catch (error) {
           console.error("Error capturing quote:", error)
@@ -89,11 +149,10 @@ export default function PrintQuote() {
 
       captureQuote()
     }
-  }, [isLoading])
+  }, [isLoading, quoteData])
 
   const handleSaveImage = () => {
     if (!quoteImage) return
-
     try {
       const downloadLink = document.createElement("a")
       downloadLink.href = quoteImage
@@ -112,11 +171,25 @@ export default function PrintQuote() {
   }
 
   if (isLoading) {
-    return <div className="flex justify-center items-center h-screen">견적서 정보를 불러오는 중...</div>
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">견적서 정보를 불러오는 중...</p>
+        </div>
+      </div>
+    )
   }
 
   if (!quoteData) {
-    return <div className="flex justify-center items-center h-screen">견적 데이터를 찾을 수 없습니다.</div>
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <div className="text-center">
+          <p className="text-gray-600 text-lg">견적 데이터를 찾을 수 없습니다.</p>
+          <p className="text-gray-400 text-sm mt-2">견적을 다시 생성해주세요.</p>
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -129,7 +202,7 @@ export default function PrintQuote() {
             .print-only { display: block !important; }
           }
           .print-only { display: none; }
-        
+          
           /* 네비게이션 바 숨기기 */
           nav, header, footer, .navbar {
             display: none !important;
@@ -157,9 +230,9 @@ export default function PrintQuote() {
             quoteName={quoteData.quoteName}
             items={quoteData.items}
             totalPrice={quoteData.totalPrice}
-            userName={user?.displayName || quoteData.userName || "비회원 고객님"}
-            userEmail={user?.email || quoteData.userEmail}
-            createdAt={createdAt}
+            userName={quoteData.userName || user?.displayName || user?.email || "비회원 고객님"}
+            userEmail={quoteData.userEmail || user?.email}
+            createdAt={createdAt || (quoteData.createdAt ? new Date(quoteData.createdAt) : new Date())}
             isSaved={false}
           />
         </div>

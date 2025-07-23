@@ -9,6 +9,8 @@ import { ChevronLeft, ChevronRight, ChevronDown, X, Trash2 } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { motion, AnimatePresence } from "framer-motion"
+import { useAuthState } from "react-firebase-hooks/auth"
+import { auth } from "@/lib/firebase"
 import {
   componentOrder,
   componentNames,
@@ -20,16 +22,32 @@ import { fetchComponents, type FirebaseComponentData } from "@/lib/fetch-compone
 
 type SelectedComponents = Partial<Record<ComponentType, ComponentOption & { description: string }>>
 
-// 견적 진행상황 저장/불러오기 함수들
-const QUOTE_PROGRESS_KEY = "quoteProgress"
+// 사용자별 키 생성 함수들
+function getQuoteProgressKey(userId?: string): string {
+  return userId ? `quoteProgress_${userId}` : "quoteProgress_guest"
+}
 
-function loadQuoteProgress(): { selectedComponents: SelectedComponents; currentStep: ComponentType } | null {
+function getPcConfigKey(userId?: string): string {
+  return userId ? `pc_config_${userId}` : "pc_config_guest"
+}
+
+function getCustomQuoteDataKey(userId?: string): string {
+  return userId ? `customQuoteData_${userId}` : "customQuoteData_guest"
+}
+
+// 견적 진행상황 저장/불러오기 함수들 - 사용자별 키 사용
+function loadQuoteProgress(
+  userId?: string,
+): { selectedComponents: SelectedComponents; currentStep: ComponentType } | null {
   try {
+    const progressKey = getQuoteProgressKey(userId)
+    const pcConfigKey = getPcConfigKey(userId)
+
     // 1. sessionStorage에서 먼저 확인
-    const sessionSaved = sessionStorage.getItem(QUOTE_PROGRESS_KEY)
+    const sessionSaved = sessionStorage.getItem(progressKey)
     if (sessionSaved) {
       const sessionData = JSON.parse(sessionSaved)
-      console.log("📱 sessionStorage에서 견적 진행상황 로드:", sessionData)
+      console.log(`📱 sessionStorage에서 견적 진행상황 로드 [${userId || "guest"}]:`, sessionData)
       return {
         selectedComponents: sessionData.selectedComponents || {},
         currentStep: sessionData.currentStep || "vga",
@@ -37,27 +55,25 @@ function loadQuoteProgress(): { selectedComponents: SelectedComponents; currentS
     }
 
     // 2. localStorage의 pc_config도 확인
-    const localSaved = localStorage.getItem("pc_config")
+    const localSaved = localStorage.getItem(pcConfigKey)
     if (localSaved) {
       const localData = JSON.parse(localSaved)
-      console.log("💾 localStorage에서 pc_config 로드:", localData)
-
+      console.log(`💾 localStorage에서 pc_config 로드 [${userId || "guest"}]:`, localData)
       // pc_config 형식을 quoteProgress 형식으로 변환
       const convertedData = {
         selectedComponents: localData,
         currentStep: "vga",
         timestamp: Date.now(),
       }
-
       // sessionStorage에도 저장
-      sessionStorage.setItem(QUOTE_PROGRESS_KEY, JSON.stringify(convertedData))
+      sessionStorage.setItem(progressKey, JSON.stringify(convertedData))
       return {
         selectedComponents: localData,
         currentStep: "vga",
       }
     }
 
-    console.log("⚠️ 저장된 견적 진행상황이 없습니다")
+    console.log(`⚠️ 저장된 견적 진행상황이 없습니다 [${userId || "guest"}]`)
     return null
   } catch (error) {
     console.error("견적 진행상황 불러오기 실패:", error)
@@ -65,8 +81,11 @@ function loadQuoteProgress(): { selectedComponents: SelectedComponents; currentS
   }
 }
 
-function saveQuoteProgress(components: SelectedComponents, currentStep: ComponentType) {
+function saveQuoteProgress(components: SelectedComponents, currentStep: ComponentType, userId?: string) {
   try {
+    const progressKey = getQuoteProgressKey(userId)
+    const pcConfigKey = getPcConfigKey(userId)
+
     const progressData = {
       selectedComponents: components,
       currentStep,
@@ -74,17 +93,16 @@ function saveQuoteProgress(components: SelectedComponents, currentStep: Componen
     }
 
     // sessionStorage에 저장
-    sessionStorage.setItem(QUOTE_PROGRESS_KEY, JSON.stringify(progressData))
-
+    sessionStorage.setItem(progressKey, JSON.stringify(progressData))
     // localStorage의 pc_config에도 저장
-    localStorage.setItem("pc_config", JSON.stringify(components))
+    localStorage.setItem(pcConfigKey, JSON.stringify(components))
 
-    console.log("💾 견적 진행상황 저장됨:", progressData)
+    console.log(`💾 견적 진행상황 저장됨 [${userId || "guest"}]:`, progressData)
 
     // 커스텀 이벤트 발생으로 다른 컴포넌트에 알림
     window.dispatchEvent(
       new CustomEvent("quoteProgressUpdated", {
-        detail: progressData,
+        detail: { ...progressData, userId },
       }),
     )
   } catch (error) {
@@ -141,7 +159,6 @@ function convertFirebaseToCustomFormat(
     const customCategory = categoryMapping[firebaseCategory]
     if (customCategory && components) {
       console.log(`🔄 [${customCategory}] 전체 제품 목록 구성 시작 (${components.length}개 제품)`)
-
       // 추천순 정렬 - 전체 데이터 사용
       const sortedComponents = components
         .filter((comp) => comp.name && comp.price)
@@ -166,7 +183,6 @@ function convertFirebaseToCustomFormat(
         description: comp.description || comp.specs || "상세 정보가 없습니다.",
         rank: index + 1,
       }))
-
       console.log(`✅ [${customCategory}] 최종 ${customData[customCategory].length}개 제품 구성 완료`)
     }
   })
@@ -189,7 +205,6 @@ function PremiumLoading({ progress }: { progress: number }) {
           <h1 className="text-4xl md:text-6xl font-light text-white tracking-[0.2em] mb-4">COMPUTERZONE</h1>
           <p className="text-sm md:text-base text-gray-400 tracking-[0.1em] font-light">CUSTOM PC CONFIGURATOR</p>
         </motion.div>
-
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -212,7 +227,6 @@ function PremiumLoading({ progress }: { progress: number }) {
               transition={{ duration: 0.3, ease: "easeOut" }}
             />
           </div>
-
           <div className="flex justify-between items-center">
             <motion.span
               key={Math.floor(progress)}
@@ -225,7 +239,6 @@ function PremiumLoading({ progress }: { progress: number }) {
             <span className="text-sm text-gray-500 tracking-wider">LOADING</span>
           </div>
         </motion.div>
-
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -251,7 +264,6 @@ function PremiumLoading({ progress }: { progress: number }) {
           </div>
         </motion.div>
       </div>
-
       <div className="absolute top-8 left-8 w-12 h-12 border-l-2 border-t-2 border-gray-700" />
       <div className="absolute top-8 right-8 w-12 h-12 border-r-2 border-t-2 border-gray-700" />
       <div className="absolute bottom-8 left-8 w-12 h-12 border-l-2 border-b-2 border-gray-700" />
@@ -289,6 +301,7 @@ const itemVariants = {
 export default function CustomBuild() {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const [user] = useAuthState(auth)
   const [loading, setLoading] = useState(true)
   const [loadingProgress, setLoadingProgress] = useState(0)
   const [currentComponent, setCurrentComponent] = useState<ComponentType>("vga")
@@ -309,12 +322,12 @@ export default function CustomBuild() {
   const [urlProcessed, setUrlProcessed] = useState(false)
   const startTimeRef = useRef<number>(Date.now())
   const intervalRef = useRef<NodeJS.Timeout | null>(null)
+  const prevUserRef = useRef<string | null>(null)
 
   // 로딩 진행률 애니메이션
   useEffect(() => {
     const targetTime = 2000
     startTimeRef.current = Date.now()
-
     const updateProgress = () => {
       const elapsed = Date.now() - startTimeRef.current
       if (!dataLoaded) {
@@ -334,10 +347,8 @@ export default function CustomBuild() {
         })
       }
     }
-
     updateProgress()
     intervalRef.current = setInterval(updateProgress, 50)
-
     return () => {
       if (intervalRef.current) {
         clearInterval(intervalRef.current)
@@ -352,20 +363,11 @@ export default function CustomBuild() {
       try {
         console.log("🚀 [커스텀] 전체 제품 데이터 로딩 시작...")
 
-        // 먼저 저장된 견적 진행상황 불러오기
-        const savedProgress = loadQuoteProgress()
-        if (savedProgress) {
-          console.log("저장된 견적 진행상황:", savedProgress)
-          setSelectedComponents(savedProgress.selectedComponents)
-          setCurrentComponent(savedProgress.currentStep)
-        }
-
         const firebaseData = await fetchComponents()
         const hasFirebaseData = Object.values(firebaseData).some((arr) => arr.length > 0)
-
         if (hasFirebaseData) {
           console.log("✅ [커스텀] Firebase 전체 데이터 사용")
-          const convertedData = convertFirebaseToCustomFormat(firebaseData, savedProgress?.selectedComponents || {})
+          const convertedData = convertFirebaseToCustomFormat(firebaseData, {})
           setComponentOptions(convertedData)
           Object.entries(convertedData).forEach(([category, items]) => {
             console.log(`📦 [커스텀] ${category}: ${items.length}개 제품`)
@@ -384,7 +386,6 @@ export default function CustomBuild() {
           }
           setComponentOptions(safeLocalData)
         }
-
         setDataLoaded(true)
       } catch (error) {
         console.error("❌ [커스텀] 데이터 로딩 실패:", error)
@@ -406,20 +407,43 @@ export default function CustomBuild() {
     loadFirebaseData()
   }, [])
 
+  // 사용자 변경 감지 및 견적 진행상황 로드
   useEffect(() => {
-    // 초기 로드
-    const savedProgress = loadQuoteProgress()
-    if (savedProgress) {
-      console.log("저장된 견적 진행상황:", savedProgress)
-      setSelectedComponents(savedProgress.selectedComponents)
-      setCurrentComponent(savedProgress.currentStep)
+    const currentUserId = user?.uid || null
+    const prevUserId = prevUserRef.current
+
+    // 사용자가 변경된 경우 (로그인/로그아웃/계정 변경)
+    if (prevUserId !== currentUserId) {
+      console.log(`👤 [커스텀] 사용자 변경 감지: ${prevUserId} → ${currentUserId}`)
+
+      // 이전 사용자와 다른 경우 현재 상태 초기화
+      if (prevUserId !== null) {
+        console.log("🔄 계정 변경으로 인한 상태 초기화")
+        setSelectedComponents({})
+        setCurrentComponent("vga")
+      }
+
+      // 새로운 사용자의 견적 진행상황 불러오기
+      const savedProgress = loadQuoteProgress(currentUserId)
+      if (savedProgress) {
+        console.log(`저장된 견적 진행상황 [${currentUserId || "guest"}]:`, savedProgress)
+        setSelectedComponents(savedProgress.selectedComponents)
+        setCurrentComponent(savedProgress.currentStep)
+      }
+
+      prevUserRef.current = currentUserId
     }
 
     // storage 이벤트 리스너 추가 (다른 탭에서의 변경사항 감지)
     const handleStorageChange = (event: StorageEvent) => {
-      if (event.key === QUOTE_PROGRESS_KEY || event.key === "pc_config") {
-        console.log("🔄 Storage 변경 감지:", event.key)
-        const progress = loadQuoteProgress()
+      const currentUserId = user?.uid || "guest"
+      const expectedProgressKey = getQuoteProgressKey(currentUserId)
+      const expectedPcConfigKey = getPcConfigKey(currentUserId)
+
+      // 현재 사용자의 키만 처리
+      if (event.key === expectedProgressKey || event.key === expectedPcConfigKey) {
+        console.log(`🔄 Storage 변경 감지 [${currentUserId}]:`, event.key)
+        const progress = loadQuoteProgress(currentUserId)
         if (progress) {
           setSelectedComponents(progress.selectedComponents)
           setCurrentComponent(progress.currentStep)
@@ -428,16 +452,14 @@ export default function CustomBuild() {
     }
 
     window.addEventListener("storage", handleStorageChange)
-
     return () => {
       window.removeEventListener("storage", handleStorageChange)
     }
-  }, [])
+  }, [user?.uid])
 
   // URL 파라미터 처리 - 카테고리 매핑 수정
   useEffect(() => {
     if (loading || urlProcessed) return
-
     const category = searchParams.get("category") as string | null
     const selectedId = searchParams.get("selected")
     const type = searchParams.get("type") as ComponentType | null
@@ -446,7 +468,6 @@ export default function CustomBuild() {
     // 부품 DB에서 카테고리와 선택된 제품 ID가 함께 온 경우
     if (category && selectedId) {
       console.log(`🎯 부품 DB에서 선택된 제품: ${category} - ${selectedId}`)
-
       // Firebase 카테고리를 ComponentType으로 매핑
       const categoryMapping: Record<string, ComponentType> = {
         Cpu: "cpu",
@@ -476,12 +497,15 @@ export default function CustomBuild() {
       }
 
       const mappedCategory = categoryMapping[category] || (category as ComponentType)
+      const userId = user?.uid
 
       // localStorage와 sessionStorage에서 해당 제품 정보 가져오기
       try {
-        const configStr = localStorage.getItem("pc_config")
-        const progressStr = sessionStorage.getItem(QUOTE_PROGRESS_KEY)
+        const pcConfigKey = getPcConfigKey(userId)
+        const progressKey = getQuoteProgressKey(userId)
 
+        const configStr = localStorage.getItem(pcConfigKey)
+        const progressStr = sessionStorage.getItem(progressKey)
         let selectedComponent = null
 
         // localStorage에서 먼저 확인
@@ -498,7 +522,6 @@ export default function CustomBuild() {
 
         if (selectedComponent && selectedComponent.id === selectedId) {
           console.log(`✅ 선택된 제품 정보 확인: ${mappedCategory}`, selectedComponent)
-
           // 견적 진행상황에 추가
           const updatedComponents = {
             ...selectedComponents,
@@ -511,12 +534,10 @@ export default function CustomBuild() {
               rank: 0,
             },
           }
-
           console.log("🔄 선택된 컴포넌트 업데이트:", updatedComponents)
           setSelectedComponents(updatedComponents)
-          saveQuoteProgress(updatedComponents, mappedCategory)
+          saveQuoteProgress(updatedComponents, mappedCategory, userId)
           setCurrentComponent(mappedCategory)
-
           console.log(`🎯 카테고리 ${mappedCategory}로 이동 완료`)
         } else {
           console.log(`⚠️ 선택된 제품 정보를 찾을 수 없음: ${mappedCategory} - ${selectedId}`)
@@ -548,12 +569,11 @@ export default function CustomBuild() {
           [type]: { ...component, description: component.description },
         }
         setSelectedComponents(updatedComponents)
-        saveQuoteProgress(updatedComponents, type)
+        saveQuoteProgress(updatedComponents, type, user?.uid)
         setCurrentComponent(type)
       } else {
         setCurrentComponent(type)
       }
-
       // URL 파라미터 정리
       const newUrl = new URL(window.location.href)
       newUrl.searchParams.delete("type")
@@ -565,7 +585,7 @@ export default function CustomBuild() {
     if (!category && !selectedId && !type && !id) {
       setUrlProcessed(true)
     }
-  }, [loading, urlProcessed, searchParams, componentOptions, selectedComponents])
+  }, [loading, urlProcessed, searchParams, componentOptions, selectedComponents, user?.uid])
 
   const handleSelect = useCallback(
     (component: ComponentOption) => {
@@ -574,9 +594,9 @@ export default function CustomBuild() {
         [currentComponent]: { ...component, description: component.description },
       }
       setSelectedComponents(updated)
-      saveQuoteProgress(updated, currentComponent)
+      saveQuoteProgress(updated, currentComponent, user?.uid)
     },
-    [currentComponent, selectedComponents],
+    [currentComponent, selectedComponents, user?.uid],
   )
 
   // 제품 제거 함수
@@ -585,9 +605,9 @@ export default function CustomBuild() {
       const updated = { ...selectedComponents }
       delete updated[componentType]
       setSelectedComponents(updated)
-      saveQuoteProgress(updated, currentComponent)
+      saveQuoteProgress(updated, currentComponent, user?.uid)
     },
-    [currentComponent, selectedComponents],
+    [currentComponent, selectedComponents, user?.uid],
   )
 
   const currentIndex = useMemo(() => componentOrder.indexOf(currentComponent), [currentComponent])
@@ -597,9 +617,12 @@ export default function CustomBuild() {
     if (nextIndex < componentOrder.length) {
       const nextComponent = componentOrder[nextIndex] as ComponentType
       setCurrentComponent(nextComponent)
-      saveQuoteProgress(selectedComponents, nextComponent)
+      saveQuoteProgress(selectedComponents, nextComponent, user?.uid)
     } else if (currentComponent === "power") {
       try {
+        const userId = user?.uid
+        const customDataKey = getCustomQuoteDataKey(userId)
+
         const quoteData = Object.fromEntries(
           Object.entries(selectedComponents)
             .filter(([_, component]) => component !== null && component !== undefined)
@@ -615,24 +638,25 @@ export default function CustomBuild() {
             ]),
         )
 
-        sessionStorage.setItem("customQuoteData", JSON.stringify(quoteData))
-        console.log("견적서 데이터 저장됨:", Object.keys(quoteData))
+        // 사용자별 견적 데이터 저장
+        sessionStorage.setItem(customDataKey, JSON.stringify(quoteData))
+        console.log(`견적서 데이터 저장됨 [${userId || "guest"}]:`, Object.keys(quoteData))
         router.push("/quote?source=custom")
       } catch (error) {
         console.error("견적서 데이터 저장 오류:", error)
         alert("견적서 생성 중 오류가 발생했습니다.")
       }
     }
-  }, [currentIndex, currentComponent, selectedComponents, router])
+  }, [currentIndex, currentComponent, selectedComponents, router, user?.uid])
 
   const goToPrev = useCallback(() => {
     const prevIndex = currentIndex - 1
     if (prevIndex >= 0) {
       const prevComponent = componentOrder[prevIndex] as ComponentType
       setCurrentComponent(prevComponent)
-      saveQuoteProgress(selectedComponents, prevComponent)
+      saveQuoteProgress(selectedComponents, prevComponent, user?.uid)
     }
-  }, [currentIndex, selectedComponents])
+  }, [currentIndex, selectedComponents, user?.uid])
 
   // 가격 계산 로직
   const totalPrice = useMemo(() => {
@@ -645,9 +669,9 @@ export default function CustomBuild() {
   }, [selectedComponents])
 
   const handleClose = useCallback(() => {
-    saveQuoteProgress(selectedComponents, currentComponent)
+    saveQuoteProgress(selectedComponents, currentComponent, user?.uid)
     router.push("/")
-  }, [router, selectedComponents, currentComponent])
+  }, [router, selectedComponents, currentComponent, user?.uid])
 
   // 현재 카테고리의 전체 제품 목록
   const currentCategoryProducts = useMemo(() => {
@@ -671,6 +695,11 @@ export default function CustomBuild() {
       <motion.div variants={itemVariants} className="border-b border-gray-800">
         <div className="max-w-7xl mx-auto px-4">
           <div className="flex items-center h-16 space-x-8">
+            {/* 사용자 정보 표시 */}
+            <div className="text-sm text-gray-400">
+              {user ? `${user.displayName || user.email}님의 PC 구성` : "게스트 PC 구성"}
+            </div>
+
             {/* Component selection dropdown */}
             <Sheet>
               <SheetTrigger asChild>
@@ -688,7 +717,7 @@ export default function CustomBuild() {
                       className="text-left px-4 py-2 hover:bg-gray-800 rounded-lg transition-colors duration-300"
                       onClick={() => {
                         setCurrentComponent(comp as ComponentType)
-                        saveQuoteProgress(selectedComponents, comp as ComponentType)
+                        saveQuoteProgress(selectedComponents, comp as ComponentType, user?.uid)
                       }}
                     >
                       <div className="font-medium">{componentNames[comp as keyof typeof componentNames]}</div>
@@ -706,7 +735,7 @@ export default function CustomBuild() {
                   key={comp}
                   onClick={() => {
                     setCurrentComponent(comp as ComponentType)
-                    saveQuoteProgress(selectedComponents, comp as ComponentType)
+                    saveQuoteProgress(selectedComponents, comp as ComponentType, user?.uid)
                   }}
                   className={`px-4 py-2 whitespace-nowrap transition-all duration-300 ${
                     currentComponent === comp
@@ -752,7 +781,7 @@ export default function CustomBuild() {
                       className="flex-1 cursor-pointer"
                       onClick={() => {
                         setCurrentComponent(comp as ComponentType)
-                        saveQuoteProgress(selectedComponents, comp as ComponentType)
+                        saveQuoteProgress(selectedComponents, comp as ComponentType, user?.uid)
                       }}
                     >
                       <div className="text-sm text-gray-400">
@@ -767,7 +796,6 @@ export default function CustomBuild() {
                         <div className="text-sm text-gray-500">선택되지 않음</div>
                       )}
                     </div>
-
                     {/* 제품 제거 버튼 */}
                     {selected && (
                       <button
@@ -837,7 +865,6 @@ export default function CustomBuild() {
                       </button>
                     )}
                   </div>
-
                   {selectedComponents[currentComponent] && (
                     <div className="mb-4 pb-4 border-b border-gray-700">
                       <h4 className="text-lg font-medium text-white mb-2">
@@ -848,7 +875,6 @@ export default function CustomBuild() {
                       </div>
                     </div>
                   )}
-
                   <div className="mb-3">
                     <h5 className="text-sm font-medium text-gray-300 mb-2">제품 설명</h5>
                     <ScrollArea className="h-[300px]">
@@ -868,14 +894,12 @@ export default function CustomBuild() {
                                   {selectedComponents[currentComponent]?.description || "상세 설명이 없습니다."}
                                 </p>
                               </div>
-
                               <div className="border-t border-gray-700 pt-4">
                                 <h6 className="text-xs font-medium text-gray-300 mb-2">카테고리 정보</h6>
                                 <p className="text-xs text-gray-500">
                                   {componentNames[currentComponent]} • 선택된 제품
                                 </p>
                               </div>
-
                               <div className="bg-gray-800/50 p-4 rounded-lg">
                                 <h6 className="text-xs font-medium text-gray-300 mb-2">구매 가이드</h6>
                                 <p className="text-xs text-gray-400 leading-relaxed">
@@ -908,9 +932,7 @@ export default function CustomBuild() {
                 </h2>
                 <div className="text-sm text-gray-400">전체 {currentCategoryProducts.length}개</div>
               </div>
-
               <div className="text-sm text-blue-400 mb-4 flex items-center">🔍 전체 제품 목록</div>
-
               <AnimatePresence>
                 {currentCategoryProducts.map((option, index) => (
                   <motion.div
@@ -945,16 +967,14 @@ export default function CustomBuild() {
                   </motion.div>
                 ))}
               </AnimatePresence>
-
               {currentCategoryProducts.length === 0 && (
                 <div className="text-center text-gray-400 py-8">이 카테고리에는 아직 제품이 없습니다</div>
               )}
-
               <div className="text-center py-4">
                 <Button
                   variant="outline"
                   onClick={() => {
-                    saveQuoteProgress(selectedComponents, currentComponent)
+                    saveQuoteProgress(selectedComponents, currentComponent, user?.uid)
                     router.push(`/parts-db?category=${currentComponent}`)
                   }}
                   className="bg-transparent text-white border-white hover:bg-gray-800"
