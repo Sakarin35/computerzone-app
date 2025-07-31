@@ -1,7 +1,6 @@
 "use client"
 
 import type React from "react"
-
 import { useState, useRef, useEffect } from "react"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
@@ -45,18 +44,24 @@ const carouselImages = [
     alt: "RTX 4060 Ti",
     title: "최신 그래픽카드",
     description: "게임과 작업을 위한 최적의 성능",
+    buttonText: "부품 DB 보기",
+    buttonLink: "/parts-db",
   },
   {
     src: "/images/Recommend Pc.png",
     alt: "추천 PC",
     title: "맞춤형 PC 구성",
     description: "당신의 용도에 맞는 최적의 PC",
+    buttonText: "추천 견적 받기",
+    buttonLink: "/recommend-survey",
   },
   {
     src: "/images/Custom Pc.png",
     alt: "커스텀 PC",
     title: "나만의 PC 만들기",
     description: "원하는 부품으로 직접 구성하는 PC",
+    buttonText: "PC 견적 시작하기",
+    buttonLink: "/custom",
   },
 ]
 
@@ -211,7 +216,7 @@ export default function Home() {
   }
 
   const handleProceed = () => {
-    router.push(`/select-type?type=${selectedComponent}&id=${selectedOption.id}`)
+    router.push(`/custom?type=${selectedComponent}&id=${selectedOption.id}`)
   }
 
   // 캐러셀 이전 슬라이드로 이동
@@ -547,9 +552,9 @@ export default function Home() {
                             <p className="text-xl mb-8">{image.description}</p>
                             <Button
                               className="gradient-hover-button text-lg px-8 py-6"
-                              onClick={() => router.push(index === 1 ? "/select-type" : "/custom")}
+                              onClick={() => router.push(image.buttonLink)}
                             >
-                              PC 견적 시작하기
+                              {image.buttonText}
                             </Button>
                           </motion.div>
                         </div>

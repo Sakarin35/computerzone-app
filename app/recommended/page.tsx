@@ -1,4 +1,4 @@
-"use client"
+/*"use client"
 export const dynamic = "force-dynamic";
 
 import { useState, useMemo } from "react"
@@ -144,4 +144,4 @@ export default function RecommendedBuilds() {
       </div>
     </div>
   )
-}
+}*/

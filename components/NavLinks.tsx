@@ -1,4 +1,3 @@
-// components/NavLinks.tsx
 "use client"
 
 import Link from "next/link"
@@ -27,6 +26,9 @@ export function NavLinks() {
       </Link>
       <Link href="/parts-db" className={linkClasses("/parts-db")}>
         부품DB
+      </Link>
+      <Link href="/recommend-survey" className={linkClasses("/recommend-survey")}>
+        추천 견적
       </Link>
       {user && (
         <Link href="/saved-quotes" className={linkClasses("/saved-quotes")}>
