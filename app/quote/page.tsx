@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useMemo } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { Minus, Plus, ArrowLeft, Save, Share, Trash, Edit, Camera } from "lucide-react"
+import { Minus, Plus, ArrowLeft, Save, Share, Trash, Edit, Camera } from 'lucide-react'
 import { auth, db } from "../../lib/firebase"
 import {
   collection,
@@ -101,6 +101,10 @@ function getQuoteProgressKey(userId?: string): string {
   return userId ? `quoteProgress_${userId}` : "quoteProgress_guest"
 }
 
+function getCustomQuoteDataKey(userId?: string): string {
+  return userId ? `customQuoteData_${userId}` : "customQuoteData_guest"
+}
+
 // 견적 진행상황 만료 확인 (1시간 = 3600초)
 function isQuoteProgressExpired(timestamp: number): boolean {
   const EXPIRY_TIME = 60 * 60 * 1000 // 1시간 (밀리초)
@@ -111,7 +115,7 @@ function isQuoteProgressExpired(timestamp: number): boolean {
 function clearQuoteProgress(userId?: string) {
   try {
     const progressKey = getQuoteProgressKey(userId)
-    const customDataKey = userId ? `customQuoteData_${userId}` : "customQuoteData_guest"
+    const customDataKey = getCustomQuoteDataKey(userId)
     const pcConfigKey = userId ? `pc_config_${userId}` : "pc_config_guest"
 
     // sessionStorage 초기화
@@ -208,16 +212,51 @@ export default function QuotePage() {
     const source = searchParams.get("source")
     const userId = user?.uid
 
-    // 커스텀 페이지에서 온 경우 sessionStorage에서 데이터 가져오기
-    if (source === "custom") {
+    console.log(`🔍 견적서 데이터 소스 확인: ${source}`)
+
+    // 추천 견적에서 온 경우 sessionStorage에서 데이터 가져오기 (우선순위 높음)
+    if (source === "recommend") {
       try {
-        const customDataKey = userId ? `customQuoteData_${userId}` : "customQuoteData_guest"
-        const customData = sessionStorage.getItem(customDataKey)
-        console.log(`sessionStorage에서 데이터 확인 [${userId || "guest"}]:`, customData ? "있음" : "없음")
+        const customDataKey = getCustomQuoteDataKey(userId)
+        const progressKey = getQuoteProgressKey(userId)
+        
+        console.log(`🎯 추천 견적 데이터 로딩 시도 [${userId || "guest"}]`)
+        
+        // 1. customQuoteData에서 먼저 확인
+        let customData = sessionStorage.getItem(customDataKey)
+        console.log(`customQuoteData 확인:`, customData ? "있음" : "없음")
+        
+        // 2. customQuoteData가 없으면 quoteProgress에서 확인
+        if (!customData) {
+          const progressData = sessionStorage.getItem(progressKey)
+          if (progressData) {
+            const parsed = JSON.parse(progressData)
+            if (parsed.selectedComponents) {
+              console.log("quoteProgress에서 데이터 변환 중...")
+              // selectedComponents를 customQuoteData 형식으로 변환
+              const convertedData = Object.fromEntries(
+                Object.entries(parsed.selectedComponents).map(([category, component]: [string, any]) => [
+                  category,
+                  {
+                    id: component.id,
+                    name: component.name,
+                    price: component.price,
+                    image: component.image,
+                    category: category,
+                  },
+                ])
+              )
+              customData = JSON.stringify(convertedData)
+              // customQuoteData에도 저장
+              sessionStorage.setItem(customDataKey, customData)
+              console.log("변환된 데이터를 customQuoteData에 저장")
+            }
+          }
+        }
 
         if (customData) {
           const parsed = JSON.parse(customData)
-
+          
           // 만료 확인
           if (parsed.timestamp && isQuoteProgressExpired(parsed.timestamp)) {
             console.log("⏰ 견적 진행상황이 만료되어 삭제됩니다.")
@@ -226,7 +265,7 @@ export default function QuotePage() {
           }
 
           const decoded = parsed.data || parsed
-          console.log("파싱된 데이터:", decoded)
+          console.log("추천 견적 파싱된 데이터:", decoded)
 
           const items = Object.entries(decoded)
             .map(([category, component]: [string, any]) => {
@@ -245,54 +284,101 @@ export default function QuotePage() {
             })
             .filter(Boolean) as QuoteItem[]
 
-          console.log("변환된 견적 아이템:", items)
-          return items
-        }
-      } catch (e) {
-        console.error("sessionStorage 데이터 파싱 오류:", e)
+        console.log("추천 견적 변환된 아이템:", items)
+        return items
+      } else {
+        console.log("⚠️ 추천 견적 데이터를 찾을 수 없습니다.")
       }
-    }
-
-    // 기존 URL 파라미터 방식 (하위 호환성)
-    const paramsData = searchParams.get("components")
-    if (!paramsData) return []
-
-    try {
-      console.log("견적 데이터 파싱 시작...")
-      const startTime = performance.now()
-
-      const decoded = safeParseQuoteData(paramsData)
-      if (!decoded || typeof decoded !== "object") {
-        console.error("유효하지 않은 데이터 형식:", decoded)
-        return []
-      }
-
-      const items = Object.entries(decoded)
-        .map(([category, component]: [string, any]) => {
-          if (!component || typeof component !== "object") {
-            console.error(`유효하지 않은 컴포넌트 데이터 (${category}):`, component)
-            return null
-          }
-
-          return {
-            category,
-            name: component.name || "이름 없음",
-            quantity: 1,
-            price: Number(component.price) || 0,
-            image: component.image || "/placeholder.svg",
-          }
-        })
-        .filter(Boolean) as QuoteItem[]
-
-      const endTime = performance.now()
-      console.log(`견적 데이터 파싱 완료: ${endTime - startTime}ms`)
-
-      return items
     } catch (e) {
-      console.error("🚨 Failed to parse components data:", e)
+      console.error("추천 견적 데이터 파싱 오류:", e)
+    }
+  }
+
+  // 커스텀 페이지에서 온 경우 sessionStorage에서 데이터 가져오기
+  if (source === "custom") {
+    try {
+      const customDataKey = getCustomQuoteDataKey(userId)
+      const customData = sessionStorage.getItem(customDataKey)
+      console.log(`sessionStorage에서 데이터 확인 [${userId || "guest"}]:`, customData ? "있음" : "없음")
+
+      if (customData) {
+        const parsed = JSON.parse(customData)
+
+        // 만료 확인
+        if (parsed.timestamp && isQuoteProgressExpired(parsed.timestamp)) {
+          console.log("⏰ 견적 진행상황이 만료되어 삭제됩니다.")
+          sessionStorage.removeItem(customDataKey)
+          return []
+        }
+
+        const decoded = parsed.data || parsed
+        console.log("파싱된 데이터:", decoded)
+
+        const items = Object.entries(decoded)
+          .map(([category, component]: [string, any]) => {
+            if (!component || typeof component !== "object") {
+              console.error(`유효하지 않은 컴포넌트 데이터 (${category}):`, component)
+              return null
+            }
+
+            return {
+              category,
+              name: component.name || "이름 없음",
+              quantity: 1,
+              price: Number(component.price) || 0,
+              image: component.image || "/placeholder.svg",
+            }
+          })
+          .filter(Boolean) as QuoteItem[]
+
+        console.log("변환된 견적 아이템:", items)
+        return items
+      }
+    } catch (e) {
+      console.error("sessionStorage 데이터 파싱 오류:", e)
+    }
+  }
+
+  // 기존 URL 파라미터 방식 (하위 호환성)
+  const paramsData = searchParams.get("components")
+  if (!paramsData) return []
+
+  try {
+    console.log("견적 데이터 파싱 시작...")
+    const startTime = performance.now()
+
+    const decoded = safeParseQuoteData(paramsData)
+    if (!decoded || typeof decoded !== "object") {
+      console.error("유효하지 않은 데이터 형식:", decoded)
       return []
     }
-  }, [searchParams, user?.uid])
+
+    const items = Object.entries(decoded)
+      .map(([category, component]: [string, any]) => {
+        if (!component || typeof component !== "object") {
+          console.error(`유효하지 않은 컴포넌트 데이터 (${category}):`, component)
+          return null
+        }
+
+        return {
+          category,
+          name: component.name || "이름 없음",
+          quantity: 1,
+          price: Number(component.price) || 0,
+          image: component.image || "/placeholder.svg",
+        }
+      })
+      .filter(Boolean) as QuoteItem[]
+
+    const endTime = performance.now()
+    console.log(`견적 데이터 파싱 완료: ${endTime - startTime}ms`)
+
+    return items
+  } catch (e) {
+    console.error("🚨 Failed to parse components data:", e)
+    return []
+  }
+}, [searchParams, user?.uid])
 
   const [items, setItems] = useState<QuoteItem[]>(initialItems)
   const [isSaveDialogOpen, setIsSaveDialogOpen] = useState(false)
@@ -327,7 +413,7 @@ export default function QuotePage() {
         const quoteDoc = await getDoc(doc(db, "quotes", quoteId))
         if (quoteDoc.exists()) {
           const quoteData = quoteDoc.data()
-          setCurrentQuoteName(quoteData.name || "이름 없는 견��")
+          setCurrentQuoteName(quoteData.name || "이름 없는 견적")
           setNewQuoteName(quoteData.name || "이름 없는 견적")
 
           // 견적서 아이템 설정
