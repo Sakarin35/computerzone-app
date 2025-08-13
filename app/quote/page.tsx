@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useMemo } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { Minus, Plus, ArrowLeft, Save, Share, Trash, Edit, Camera } from 'lucide-react'
+import { Minus, Plus, ArrowLeft, Save, Share, Trash, Edit, Camera, Brain, RefreshCw } from "lucide-react"
 import { auth, db } from "../../lib/firebase"
 import {
   collection,
@@ -31,6 +31,9 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import { Separator } from "@/components/ui/separator"
 import Image from "next/image"
 
 interface QuoteItem {
@@ -44,6 +47,17 @@ interface QuoteItem {
 interface SavedQuote {
   id: string
   name: string
+}
+
+interface QuoteAnalysis {
+  overall_score: number
+  summary: string
+  strengths: string[]
+  weaknesses: string[]
+  recommendations: string[]
+  compatibility_issues: string[]
+  performance_analysis: string
+  value_rating: string
 }
 
 const categoryNames: Record<string, string> = {
@@ -219,13 +233,13 @@ export default function QuotePage() {
       try {
         const customDataKey = getCustomQuoteDataKey(userId)
         const progressKey = getQuoteProgressKey(userId)
-        
+
         console.log(`🎯 추천 견적 데이터 로딩 시도 [${userId || "guest"}]`)
-        
+
         // 1. customQuoteData에서 먼저 확인
         let customData = sessionStorage.getItem(customDataKey)
         console.log(`customQuoteData 확인:`, customData ? "있음" : "없음")
-        
+
         // 2. customQuoteData가 없으면 quoteProgress에서 확인
         if (!customData) {
           const progressData = sessionStorage.getItem(progressKey)
@@ -244,7 +258,7 @@ export default function QuotePage() {
                     image: component.image,
                     category: category,
                   },
-                ])
+                ]),
               )
               customData = JSON.stringify(convertedData)
               // customQuoteData에도 저장
@@ -256,7 +270,7 @@ export default function QuotePage() {
 
         if (customData) {
           const parsed = JSON.parse(customData)
-          
+
           // 만료 확인
           if (parsed.timestamp && isQuoteProgressExpired(parsed.timestamp)) {
             console.log("⏰ 견적 진행상황이 만료되어 삭제됩니다.")
@@ -284,101 +298,101 @@ export default function QuotePage() {
             })
             .filter(Boolean) as QuoteItem[]
 
-        console.log("추천 견적 변환된 아이템:", items)
-        return items
-      } else {
-        console.log("⚠️ 추천 견적 데이터를 찾을 수 없습니다.")
-      }
-    } catch (e) {
-      console.error("추천 견적 데이터 파싱 오류:", e)
-    }
-  }
-
-  // 커스텀 페이지에서 온 경우 sessionStorage에서 데이터 가져오기
-  if (source === "custom") {
-    try {
-      const customDataKey = getCustomQuoteDataKey(userId)
-      const customData = sessionStorage.getItem(customDataKey)
-      console.log(`sessionStorage에서 데이터 확인 [${userId || "guest"}]:`, customData ? "있음" : "없음")
-
-      if (customData) {
-        const parsed = JSON.parse(customData)
-
-        // 만료 확인
-        if (parsed.timestamp && isQuoteProgressExpired(parsed.timestamp)) {
-          console.log("⏰ 견적 진행상황이 만료되어 삭제됩니다.")
-          sessionStorage.removeItem(customDataKey)
-          return []
+          console.log("추천 견적 변환된 아이템:", items)
+          return items
+        } else {
+          console.log("⚠️ 추천 견적 데이터를 찾을 수 없습니다.")
         }
-
-        const decoded = parsed.data || parsed
-        console.log("파싱된 데이터:", decoded)
-
-        const items = Object.entries(decoded)
-          .map(([category, component]: [string, any]) => {
-            if (!component || typeof component !== "object") {
-              console.error(`유효하지 않은 컴포넌트 데이터 (${category}):`, component)
-              return null
-            }
-
-            return {
-              category,
-              name: component.name || "이름 없음",
-              quantity: 1,
-              price: Number(component.price) || 0,
-              image: component.image || "/placeholder.svg",
-            }
-          })
-          .filter(Boolean) as QuoteItem[]
-
-        console.log("변환된 견적 아이템:", items)
-        return items
+      } catch (e) {
+        console.error("추천 견적 데이터 파싱 오류:", e)
       }
-    } catch (e) {
-      console.error("sessionStorage 데이터 파싱 오류:", e)
     }
-  }
 
-  // 기존 URL 파라미터 방식 (하위 호환성)
-  const paramsData = searchParams.get("components")
-  if (!paramsData) return []
+    // 커스텀 페이지에서 온 경우 sessionStorage에서 데이터 가져오기
+    if (source === "custom") {
+      try {
+        const customDataKey = getCustomQuoteDataKey(userId)
+        const customData = sessionStorage.getItem(customDataKey)
+        console.log(`sessionStorage에서 데이터 확인 [${userId || "guest"}]:`, customData ? "있음" : "없음")
 
-  try {
-    console.log("견적 데이터 파싱 시작...")
-    const startTime = performance.now()
+        if (customData) {
+          const parsed = JSON.parse(customData)
 
-    const decoded = safeParseQuoteData(paramsData)
-    if (!decoded || typeof decoded !== "object") {
-      console.error("유효하지 않은 데이터 형식:", decoded)
+          // 만료 확인
+          if (parsed.timestamp && isQuoteProgressExpired(parsed.timestamp)) {
+            console.log("⏰ 견적 진행상황이 만료되어 삭제됩니다.")
+            sessionStorage.removeItem(customDataKey)
+            return []
+          }
+
+          const decoded = parsed.data || parsed
+          console.log("파싱된 데이터:", decoded)
+
+          const items = Object.entries(decoded)
+            .map(([category, component]: [string, any]) => {
+              if (!component || typeof component !== "object") {
+                console.error(`유효하지 않은 컴포넌트 데이터 (${category}):`, component)
+                return null
+              }
+
+              return {
+                category,
+                name: component.name || "이름 없음",
+                quantity: 1,
+                price: Number(component.price) || 0,
+                image: component.image || "/placeholder.svg",
+              }
+            })
+            .filter(Boolean) as QuoteItem[]
+
+          console.log("변환된 견적 아이템:", items)
+          return items
+        }
+      } catch (e) {
+        console.error("sessionStorage 데이터 파싱 오류:", e)
+      }
+    }
+
+    // 기존 URL 파라미터 방식 (하위 호환성)
+    const paramsData = searchParams.get("components")
+    if (!paramsData) return []
+
+    try {
+      console.log("견적 데이터 파싱 시작...")
+      const startTime = performance.now()
+
+      const decoded = safeParseQuoteData(paramsData)
+      if (!decoded || typeof decoded !== "object") {
+        console.error("유효하지 않은 데이터 형식:", decoded)
+        return []
+      }
+
+      const items = Object.entries(decoded)
+        .map(([category, component]: [string, any]) => {
+          if (!component || typeof component !== "object") {
+            console.error(`유효하지 않은 컴포넌트 데이터 (${category}):`, component)
+            return null
+          }
+
+          return {
+            category,
+            name: component.name || "이름 없음",
+            quantity: 1,
+            price: Number(component.price) || 0,
+            image: component.image || "/placeholder.svg",
+          }
+        })
+        .filter(Boolean) as QuoteItem[]
+
+      const endTime = performance.now()
+      console.log(`견적 데이터 파싱 완료: ${endTime - startTime}ms`)
+
+      return items
+    } catch (e) {
+      console.error("🚨 Failed to parse components data:", e)
       return []
     }
-
-    const items = Object.entries(decoded)
-      .map(([category, component]: [string, any]) => {
-        if (!component || typeof component !== "object") {
-          console.error(`유효하지 않은 컴포넌트 데이터 (${category}):`, component)
-          return null
-        }
-
-        return {
-          category,
-          name: component.name || "이름 없음",
-          quantity: 1,
-          price: Number(component.price) || 0,
-          image: component.image || "/placeholder.svg",
-        }
-      })
-      .filter(Boolean) as QuoteItem[]
-
-    const endTime = performance.now()
-    console.log(`견적 데이터 파싱 완료: ${endTime - startTime}ms`)
-
-    return items
-  } catch (e) {
-    console.error("🚨 Failed to parse components data:", e)
-    return []
-  }
-}, [searchParams, user?.uid])
+  }, [searchParams, user?.uid])
 
   const [items, setItems] = useState<QuoteItem[]>(initialItems)
   const [isSaveDialogOpen, setIsSaveDialogOpen] = useState(false)
@@ -393,6 +407,11 @@ export default function QuotePage() {
   const [newQuoteName, setNewQuoteName] = useState<string>("")
   const [isEmailSending, setIsEmailSending] = useState(false)
   const [emailSendError, setEmailSendError] = useState<string | null>(null)
+
+  // GPT 분석 관련 상태
+  const [analysis, setAnalysis] = useState<QuoteAnalysis | null>(null)
+  const [isAnalyzing, setIsAnalyzing] = useState(false)
+  const [analysisError, setAnalysisError] = useState<string | null>(null)
 
   // 견적서 요소에 대한 ref 추가
   const quoteRef = useRef<HTMLDivElement>(null)
@@ -432,6 +451,12 @@ export default function QuotePage() {
     fetchQuoteName()
   }, [searchParams])
 
+  // 견적이 변경될 때마다 분석 초기화
+  useEffect(() => {
+    setAnalysis(null)
+    setAnalysisError(null)
+  }, [items])
+
   const handleQuantityChange = (index: number, change: number) => {
     setItems((current) =>
       current.map((item, i) => {
@@ -451,6 +476,52 @@ export default function QuotePage() {
   const totalPrice = useMemo(() => {
     return items.reduce((sum, item) => sum + item.price * item.quantity, 0)
   }, [items])
+
+  // GPT 견적 분석 함수
+  const analyzeQuote = async () => {
+    if (items.length === 0) {
+      setAnalysisError("분석할 견적 항목이 없습니다.")
+      return
+    }
+
+    setIsAnalyzing(true)
+    setAnalysisError(null)
+
+    try {
+      const response = await fetch("/api/analyze-quote", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          items: items.map((item) => ({
+            category: categoryNames[item.category] || item.category,
+            name: item.name,
+            price: item.price,
+            quantity: item.quantity,
+          })),
+          totalPrice,
+        }),
+      })
+
+      if (!response.ok) {
+        throw new Error(`분석 요청 실패: ${response.status}`)
+      }
+
+      const result = await response.json()
+
+      if (result.success) {
+        setAnalysis(result.analysis)
+      } else {
+        setAnalysisError(result.error || "분석 중 오류가 발생했습니다.")
+      }
+    } catch (error) {
+      console.error("견적 분석 오류:", error)
+      setAnalysisError("견적 분석 중 오류가 발생했습���다.")
+    } finally {
+      setIsAnalyzing(false)
+    }
+  }
 
   // 돌아가기 버튼 - 견적 진행상황 초기화 추가
   const handleBack = () => {
@@ -895,9 +966,180 @@ export default function QuotePage() {
               <span>총 예상금액</span>
               <span>{Math.round(totalPrice).toLocaleString()}원</span>
             </div>
-            <div className="flex justify-end"></div>
           </div>
         </div>
+
+        {/* GPT 견적 분석 섹션 */}
+        {items.length > 0 && (
+          <div className="mt-8">
+            <Card className="bg-gray-900 border-gray-800">
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="flex items-center text-white">
+                    <Brain className="h-5 w-5 mr-2 text-blue-400" />
+                    AI 견적 분석
+                  </CardTitle>
+                  <Button
+                    onClick={analyzeQuote}
+                    disabled={isAnalyzing}
+                    variant="outline"
+                    size="sm"
+                    className="bg-blue-600 hover:bg-blue-700 text-white border-blue-600"
+                  >
+                    {isAnalyzing ? (
+                      <>
+                        <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                        분석 중...
+                      </>
+                    ) : (
+                      <>
+                        <Brain className="h-4 w-4 mr-2" />
+                        견적 분석하기
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent className="text-white">
+                {analysisError && (
+                  <div className="bg-red-900/20 border border-red-800 rounded-lg p-4 mb-4">
+                    <p className="text-red-400">{analysisError}</p>
+                  </div>
+                )}
+
+                {analysis && (
+                  <div className="space-y-6">
+                    {/* 전체 점수 */}
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-lg font-semibold">전체 점수</h3>
+                      <div className="flex items-center">
+                        <div className="w-32 bg-gray-700 rounded-full h-3 mr-3">
+                          <div
+                            className={`h-3 rounded-full ${
+                              analysis.overall_score >= 80
+                                ? "bg-green-500"
+                                : analysis.overall_score >= 60
+                                  ? "bg-yellow-500"
+                                  : "bg-red-500"
+                            }`}
+                            style={{ width: `${analysis.overall_score}%` }}
+                          ></div>
+                        </div>
+                        <Badge
+                          variant={
+                            analysis.overall_score >= 80
+                              ? "default"
+                              : analysis.overall_score >= 60
+                                ? "secondary"
+                                : "destructive"
+                          }
+                          className="text-sm"
+                        >
+                          {analysis.overall_score}점
+                        </Badge>
+                      </div>
+                    </div>
+
+                    {/* 총평 */}
+                    <div>
+                      <h3 className="text-lg font-semibold mb-2">총평</h3>
+                      <p className="text-gray-300 leading-relaxed">{analysis.summary}</p>
+                    </div>
+
+                    <Separator className="bg-gray-700" />
+
+                    {/* 장점과 단점 */}
+                    <div className="grid md:grid-cols-2 gap-6">
+                      {analysis.strengths.length > 0 && (
+                        <div>
+                          <h3 className="text-lg font-semibold mb-3 text-green-400">👍 장점</h3>
+                          <ul className="space-y-2">
+                            {analysis.strengths.map((strength, index) => (
+                              <li key={index} className="flex items-start">
+                                <span className="text-green-400 mr-2">•</span>
+                                <span className="text-gray-300">{strength}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {analysis.weaknesses.length > 0 && (
+                        <div>
+                          <h3 className="text-lg font-semibold mb-3 text-red-400">👎 개선점</h3>
+                          <ul className="space-y-2">
+                            {analysis.weaknesses.map((weakness, index) => (
+                              <li key={index} className="flex items-start">
+                                <span className="text-red-400 mr-2">•</span>
+                                <span className="text-gray-300">{weakness}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* 추천사항 */}
+                    {analysis.recommendations.length > 0 && (
+                      <div>
+                        <h3 className="text-lg font-semibold mb-3 text-blue-400">💡 추천사항</h3>
+                        <ul className="space-y-2">
+                          {analysis.recommendations.map((recommendation, index) => (
+                            <li key={index} className="flex items-start">
+                              <span className="text-blue-400 mr-2">•</span>
+                              <span className="text-gray-300">{recommendation}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {/* 호환성 문제 */}
+                    {analysis.compatibility_issues.length > 0 && (
+                      <div className="bg-yellow-900/20 border border-yellow-800 rounded-lg p-4">
+                        <h3 className="text-lg font-semibold mb-3 text-yellow-400">⚠️ 호환성 주의사항</h3>
+                        <ul className="space-y-2">
+                          {analysis.compatibility_issues.map((issue, index) => (
+                            <li key={index} className="flex items-start">
+                              <span className="text-yellow-400 mr-2">•</span>
+                              <span className="text-gray-300">{issue}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {/* 성능 분석 */}
+                    {analysis.performance_analysis && (
+                      <div>
+                        <h3 className="text-lg font-semibold mb-2">🚀 성능 분석</h3>
+                        <p className="text-gray-300 leading-relaxed">{analysis.performance_analysis}</p>
+                      </div>
+                    )}
+
+                    {/* 가성비 평가 */}
+                    {analysis.value_rating && (
+                      <div>
+                        <h3 className="text-lg font-semibold mb-2">💰 가성비 평가</h3>
+                        <p className="text-gray-300 leading-relaxed">{analysis.value_rating}</p>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {!analysis && !isAnalyzing && !analysisError && (
+                  <div className="text-center py-8">
+                    <Brain className="h-12 w-12 mx-auto text-gray-600 mb-4" />
+                    <p className="text-gray-400 mb-4">AI가 현재 견적을 분석하여 전문적인 조언을 제공합니다.</p>
+                    <p className="text-sm text-gray-500">
+                      부품 간 호환성, 성능 밸런스, 가성비 등을 종합적으로 평가합니다.
+                    </p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        )}
       </div>
 
       {/* 견적서 저장 모달 */}
