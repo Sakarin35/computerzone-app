@@ -7,7 +7,7 @@ import Image from "next/image"
 import { Card, CardContent } from "@/components/ui/card"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Button } from "@/components/ui/button"
-import { ChevronRight, X, ShoppingCart, RotateCcw, CheckCircle } from "lucide-react"
+import { ChevronRight, X, ShoppingCart, RotateCcw, CheckCircle, Sparkles, TrendingUp } from "lucide-react"
 import {
   fetchComponentsWithEnhancedCache as fetchComponents,
   fetchComponentsByCategoryWithEnhancedCache as fetchComponentsByCategory,
@@ -18,6 +18,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import PartsFilter, { type FilterState } from "@/components/parts-filter"
 import { generateFiltersFromComponents, applyFilters } from "@/lib/filter-utils"
 import { calculatePopularityScore } from "@/lib/popularity-utils"
+import { calculateAIPopularityScore, getCachedTrendAnalysis } from "@/lib/ai-popularity-utils"
 import {
   Pagination,
   PaginationContent,
@@ -182,8 +183,10 @@ export default function PartsDB() {
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState("")
   const [categories, setCategories] = useState<string[]>([])
-  const [sortOption, setSortOption] = useState<"price-asc" | "price-desc" | "name-asc" | "name-desc" | "popularity">(
-    "popularity",
+  const [sortOption, setSortOption] = useState<
+    "price-asc" | "price-desc" | "name-asc" | "name-desc" | "popularity" | "ai-trend"
+  >(
+    "ai-trend", // AI 트렌드를 기본값으로 설정
   )
   const [error, setError] = useState<string | null>(null)
   const [filters, setFilters] = useState<FilterState>({})
@@ -193,6 +196,8 @@ export default function PartsDB() {
   const [currentPage, setCurrentPage] = useState(1)
   const [hoveredComponent, setHoveredComponent] = useState<string | null>(null)
   const [addedComponents, setAddedComponents] = useState<Set<string>>(new Set()) // 담기된 제품 추적
+  const [aiTrendLoading, setAiTrendLoading] = useState(false)
+  const [aiTrendData, setAiTrendData] = useState<any>(null)
 
   // 견적 진행상황 상태
   const [quoteProgress, setQuoteProgress] = useState<QuoteProgress>({
@@ -271,6 +276,7 @@ export default function PartsDB() {
       const loadTime = performance.now() - startTime
       setPerformanceInfo(`로딩 시간: ${loadTime.toFixed(2)}ms`)
       console.log("📦 로드된 카테고리들:", Object.keys(data))
+
       // Check if data is empty
       const hasData = Object.values(data).some((arr) => arr && arr.length > 0)
       if (!hasData) {
@@ -279,14 +285,18 @@ export default function PartsDB() {
         setLoading(false)
         return
       }
+
       setComponents(data)
+
       // Set categories and select first one
       const availableCategories = Object.keys(data).filter((cat) => data[cat]?.length > 0)
       console.log("Available categories:", availableCategories)
       setCategories(availableCategories)
+
       if (availableCategories.length > 0 && !selectedType) {
         setSelectedType(availableCategories[0])
       }
+
       setLoading(false)
       setLoadingStage("")
     } catch (error) {
@@ -306,11 +316,13 @@ export default function PartsDB() {
   useEffect(() => {
     const loadCategoryComponents = async () => {
       if (!selectedType) return
+
       try {
         setLoading(true)
         setError(null)
         setLoadingStage(`${selectedType} 카테고리 로딩 중...`)
         const startTime = performance.now()
+
         // Use cached data if available
         if (components[selectedType]) {
           console.log(`💾 메모리에서 즉시 로드: ${selectedType}`)
@@ -321,21 +333,26 @@ export default function PartsDB() {
           setPerformanceInfo(`메모리 로딩: ${loadTime.toFixed(2)}ms`)
           return
         }
+
         // Otherwise fetch with enhanced cache
         console.log(`🚀 강화된 캐시로 ${selectedType} 로딩...`)
         const categoryComponents = await fetchComponentsByCategory(selectedType)
         const loadTime = performance.now() - startTime
         setPerformanceInfo(`${selectedType} 로딩: ${loadTime.toFixed(2)}ms`)
         console.log(`📊 ${selectedType}: ${categoryComponents.length}개 부품 로드됨`)
+
         if (categoryComponents.length === 0) {
           console.warn(`No components found for category ${selectedType}`)
         }
+
         setCurrentComponents(categoryComponents)
+
         // Update the components state
         setComponents((prev) => ({
           ...prev,
           [selectedType]: categoryComponents,
         }))
+
         setLoading(false)
         setLoadingStage("")
       } catch (error) {
@@ -345,6 +362,7 @@ export default function PartsDB() {
         setLoadingStage("")
       }
     }
+
     loadCategoryComponents()
   }, [selectedType, components])
 
@@ -360,6 +378,27 @@ export default function PartsDB() {
   useEffect(() => {
     setCurrentPage(1)
   }, [selectedType, filters, searchQuery])
+
+  // AI 트렌드 데이터 로드
+  useEffect(() => {
+    const loadAITrendData = async () => {
+      if (sortOption === "ai-trend" && selectedType) {
+        setAiTrendLoading(true)
+        try {
+          console.log(`🤖 AI 트렌드 분석 시작: ${selectedType}`)
+          const trendData = await getCachedTrendAnalysis(selectedType)
+          setAiTrendData(trendData)
+          console.log(`✅ AI 트렌드 분석 완료:`, trendData)
+        } catch (error) {
+          console.error("AI 트렌드 분석 실패:", error)
+        } finally {
+          setAiTrendLoading(false)
+        }
+      }
+    }
+
+    loadAITrendData()
+  }, [sortOption, selectedType])
 
   // Filter components based on search query
   const filteredComponents = useMemo(() => {
@@ -382,6 +421,14 @@ export default function PartsDB() {
 
     // 정렬 적용
     switch (sortOption) {
+      case "ai-trend":
+        // AI 트렌드 점수로 정렬
+        filtered.sort((a, b) => {
+          const scoreA = calculateAIPopularityScore(a, aiTrendData)
+          const scoreB = calculateAIPopularityScore(b, aiTrendData)
+          return scoreB - scoreA
+        })
+        break
       case "popularity":
         filtered.sort((a, b) => calculatePopularityScore(b) - calculatePopularityScore(a))
         break
@@ -398,8 +445,9 @@ export default function PartsDB() {
         filtered.sort((a, b) => (b.name || "").localeCompare(a.name || ""))
         break
     }
+
     return filtered
-  }, [currentComponents, searchQuery, sortOption, filters, selectedType])
+  }, [currentComponents, searchQuery, sortOption, filters, selectedType, aiTrendData])
 
   // 페이지네이션 계산
   const totalPages = Math.ceil(filteredComponents.length / ITEMS_PER_PAGE)
@@ -525,7 +573,9 @@ export default function PartsDB() {
   }
 
   // Handle sort option change
-  const handleSortChange = (option: "price-asc" | "price-desc" | "name-asc" | "name-desc" | "popularity") => {
+  const handleSortChange = (
+    option: "price-asc" | "price-desc" | "name-asc" | "name-desc" | "popularity" | "ai-trend",
+  ) => {
     setSortOption(option)
   }
 
@@ -661,14 +711,39 @@ export default function PartsDB() {
               onChange={(e) => handleSortChange(e.target.value as any)}
               className="bg-gray-800 text-white border border-gray-700 rounded px-2 py-1 text-sm"
             >
+              <option value="ai-trend">🤖 AI 트렌드순</option>
               <option value="popularity">인기순</option>
               <option value="price-asc">가격 낮은순</option>
               <option value="price-desc">가격 높은순</option>
               <option value="name-asc">이름 오름차순</option>
               <option value="name-desc">이름 내림차순</option>
             </select>
+            {aiTrendLoading && sortOption === "ai-trend" && (
+              <div className="flex items-center text-blue-400 text-sm">
+                <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-blue-400 mr-2"></div>
+                AI 분석 중...
+              </div>
+            )}
           </div>
         </div>
+
+        {/* AI 트렌드 분석 상태 표시 */}
+        {sortOption === "ai-trend" && aiTrendData && (
+          <div className="bg-gradient-to-r from-blue-900/30 to-purple-900/30 border border-blue-500/30 rounded-lg p-4 mb-6">
+            <div className="flex items-center mb-2">
+              <Sparkles className="h-5 w-5 text-blue-400 mr-2" />
+              <h3 className="text-lg font-semibold text-blue-400">AI 트렌드 분석 적용됨</h3>
+            </div>
+            <p className="text-sm text-gray-300 mb-2">
+              {aiTrendData.analysis?.trend_summary || "최신 시장 트렌드를 반영한 개인 사용자 맞춤 추천"}
+            </p>
+            {aiTrendData.analysis?.key_insights && (
+              <div className="text-xs text-gray-400">
+                주요 인사이트: {aiTrendData.analysis.key_insights.slice(0, 2).join(", ")}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Results info with pagination */}
         <div className="flex flex-col md:flex-row justify-between items-center mb-6">
@@ -707,6 +782,7 @@ export default function PartsDB() {
                   const isSelected =
                     quoteProgress.selectedComponents[mapFirebaseCategoryToComponentType(selectedType)]?.id ===
                     component.id
+                  const aiScore = sortOption === "ai-trend" ? calculateAIPopularityScore(component, aiTrendData) : 0
 
                   return (
                     <div key={component.id} className="relative">
@@ -735,6 +811,14 @@ export default function PartsDB() {
                                 target.src = "/placeholder.svg"
                               }}
                             />
+
+                            {/* AI 트렌드 점수 배지 */}
+                            {sortOption === "ai-trend" && aiScore > 100 && (
+                              <div className="absolute top-2 left-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white px-2 py-1 rounded-full text-xs font-medium flex items-center">
+                                <TrendingUp className="h-3 w-3 mr-1" />
+                                트렌드 {Math.round(aiScore)}
+                              </div>
+                            )}
 
                             {/* 선택됨 표시 */}
                             {isSelected && (
@@ -803,6 +887,12 @@ export default function PartsDB() {
                                   {component.price?.toLocaleString()}원
                                 </p>
                                 <p className="text-gray-400 text-sm">{formatCategoryName(component.category || "")}</p>
+                                {sortOption === "ai-trend" && aiScore > 0 && (
+                                  <div className="flex items-center mt-2">
+                                    <Sparkles className="h-4 w-4 text-blue-400 mr-1" />
+                                    <span className="text-blue-400 text-sm">AI 트렌드 점수: {Math.round(aiScore)}</span>
+                                  </div>
+                                )}
                               </div>
                               <div className="pt-3">
                                 <h5 className="font-semibold text-white mb-2">상세 정보</h5>
