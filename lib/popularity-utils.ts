@@ -1,329 +1,311 @@
-import type { FirebaseComponentData } from "./fetch-components"
+import type { FirebaseComponentData } from "./firebase-cache-enhanced"
 
-/**
- * 1) 브랜드별 가중치 (0~100 스케일)
- */
-const BRAND_POPULARITY: Record<string, number> = {
-  intel: 90,
-  amd: 85,
-  nvidia: 95,
-  geforce: 95,
-  rtx: 100,
-  gtx: 80,
-  samsung: 90,
-  sk하이닉스: 85,
-  corsair: 80,
-  "g.skill": 85,
-  crucial: 75,
-  wd: 80,
-  seagate: 75,
-  kingston: 70,
-  asus: 90,
-  msi: 85,
-  gigabyte: 80,
-  asrock: 75,
-  seasonic: 95,
-  evga: 85,
-  nzxt: 80,
-  noctua: 95,
-  arctic: 70,
-  쿨러마스터: 75,
-  "cooler master": 75,
-  "fractal design": 85,
-  "be quiet": 85,
-  // 한국 브랜드 추가
-  마이크론: 70,
-  팀그룹: 65,
-  실리콘파워: 60,
-}
-
-/**
- * 2) 모델·시리즈별 가중치 (0~100 스케일)
- */
-const MODEL_POPULARITY: Record<string, number> = {
-  // Intel CPU
-  "i9-13900k": 95,
-  "i9-13900kf": 94,
-  "i7-13700k": 90,
-  "i7-13700kf": 89,
-  "i5-13600k": 85,
-  "i5-13600kf": 84,
-  "i5-13400": 80,
-  "i3-13100": 70,
-
-  // AMD CPU
-  "ryzen 9 7950x": 95,
-  "ryzen 9 7900x": 92,
-  "ryzen 7 7700x": 90,
-  "ryzen 5 7600x": 85,
-  "ryzen 5 5600x": 82,
-  "ryzen 7 5700x": 80,
-
-  // NVIDIA GPU
-  "rtx 4090": 100,
-  "rtx 4080": 98,
-  "rtx 4070 ti": 95,
-  "rtx 4070": 92,
-  "rtx 4060 ti": 88,
-  "rtx 4060": 85,
-  "rtx 3080": 80,
-  "rtx 3070": 75,
-  "rtx 3060": 70,
-  "gtx 1660": 65,
-  "gtx 1650": 60,
-
-  // AMD GPU
-  "rx 7900xt": 92,
-  "rx 7800xt": 88,
-  "rx 7700xt": 85,
-  "rx 6700xt": 75,
-  "rx 6600xt": 70,
-
-  // 메모리
-  ddr5: 90,
-  ddr4: 75,
-  "3200": 70,
-  "3600": 80,
-  "5600": 85,
-  "6000": 90,
-
-  // SSD
-  "980 pro": 95,
-  "970 evo": 85,
-  sn850: 90,
-  mp600: 80,
-}
-
-/**
- * 3) 기능/특징 키워드별 가중치 (0~100 스케일)
- */
-const FEATURE_KEYWORDS: Record<string, number> = {
-  gaming: 50,
-  게이밍: 50,
-  oc: 40,
-  overclocking: 40,
-  오버클럭: 40,
-  rgb: 30,
-  led: 20,
-  silent: 20,
-  quiet: 20,
-  조용한: 20,
-  무소음: 25,
-  "high performance": 60,
-  ultra: 50,
-  pro: 40,
-  ti: 45,
-  super: 35,
-  xt: 40,
-  수냉: 35,
-  공냉: 25,
-  타워형: 30,
-  "80plus": 40,
-  gold: 35,
-  platinum: 45,
-  titanium: 50,
-  모듈러: 30,
-  풀모듈러: 35,
-  atx: 25,
-  micro: 20,
-  mini: 20,
-}
-
-/**
- * 4) 카테고리별 평균 가격 (예: 메인스트림 평균값)
- *    - 가성비 계산 시 분모(averagePrice)로 사용
- */
-const AVERAGE_CATEGORY_PRICE: Record<string, number> = {
-  cpu: 300000,
-  vga: 600000,
-  memory: 100000,
-  ssd: 100000,
-  mb: 150000,
-  "m.b": 150000,
-  power: 120000,
-  case: 80000,
-  cooler: 70000,
-}
-
-/**
- * 5) 가중치 비율 (총합 1.0)
- */
-const WEIGHTS = {
-  brand: 0.25,
-  model: 0.25,
-  feature: 0.15,
-  recency: 0.1,
-  value: 0.1,
-  pricePenalty: 0.05,
-}
-
-/**
- * 출시일 문자열(YYYY-MM-DD)을 Date 객체로 파싱
- */
-function parseDate(dateStr: string | undefined): Date | null {
-  if (!dateStr) return null
-  const parts = dateStr.split("-")
-  if (parts.length !== 3) return null
-  const [y, m, d] = parts.map((x) => Number.parseInt(x, 10))
-  if (isNaN(y) || isNaN(m) || isNaN(d)) return null
-  return new Date(y, m - 1, d)
-}
-
-/**
- * 출시일 기준으로 0~1 범위의 recency 값 반환
- */
-function recencyFactor(releaseDateStr: string | undefined): number {
-  const releaseDate = parseDate(releaseDateStr)
-  if (!releaseDate) return 0.5 // 출시일 정보가 없으면 중간값
-  const now = new Date()
-  const diffMs = now.getTime() - releaseDate.getTime()
-  const diffDays = diffMs / (1000 * 60 * 60 * 24)
-  if (diffDays <= 0) return 1
-  if (diffDays >= 365) return 0
-  return (365 - diffDays) / 365
-}
-
-/**
- * 텍스트 내 특정 키워드 등장 횟수 세기
- */
-function countOccurrences(text: string, sub: string): number {
-  let count = 0
-  let pos = 0
-  const lowerText = text.toLowerCase()
-  const lowerSub = sub.toLowerCase()
-  while (true) {
-    const idx = lowerText.indexOf(lowerSub, pos)
-    if (idx === -1) break
-    count++
-    pos = idx + lowerSub.length
+export interface TrendData {
+  category: string
+  trending_components: Array<{
+    id: string
+    name: string
+    trend_score: number
+    price_trend: "up" | "down" | "stable"
+    popularity_change: number
+  }>
+  market_insights: {
+    hot_categories: string[]
+    emerging_brands: string[]
+    price_trends: Record<string, "up" | "down" | "stable">
   }
-  return count
 }
 
-/**
- * 0~1 값을 0~100으로 정규화
- */
-function normalize01to100(val: number): number {
-  if (val <= 0) return 0
-  if (val >= 1) return 100
-  return val * 100
-}
-
-/**
- * 카테고리 이름 정규화
- */
-function getCategoryKey(category: string): string {
-  const categoryMap: Record<string, string> = {
-    cpu: "cpu",
-    vga: "vga",
-    memory: "memory",
-    ssd: "ssd",
-    mb: "mb",
-    "m.b": "mb",
-    power: "power",
-    case: "case",
-    cooler: "cooler",
+export interface AITrendAnalysis {
+  success: boolean
+  analysis: {
+    trend_summary: string
+    key_insights: string[]
+    emerging_trends: string[]
+    recommendations: {
+      buyers: string[]
+      market: string[]
+    }
+    personal_user_focus?: {
+      latest_products: string[]
+      avoid_products: string[]
+      best_value: string[]
+    }
   }
-  return categoryMap[category.toLowerCase()] || category.toLowerCase()
+  raw_data: any
+  generated_at: string
+  firebase_data_verified?: boolean
+  gpt_model?: string
 }
 
-/**
- * 6) 메인 인기도 점수 계산 함수 (0~100)
- */
-export function calculatePopularityScore(component: FirebaseComponentData): number {
-  let brandScoreRaw = 0
-  let modelScoreRaw = 0
-  let featureScoreRaw = 0
-  let recencyScoreRaw = 0
-  let valueScoreRaw = 0
-  let pricePenalty = 0
+// AI 트렌드 분석 데이터 가져오기
+export async function fetchTrendAnalysis(category?: string): Promise<AITrendAnalysis | null> {
+  try {
+    console.log(`🤖 AI 트렌드 분석 요청: ${category || "전체"}`)
 
-  const name = (component.name || "").toLowerCase()
-  const description = (component.description || "").toLowerCase()
-  const specs = (component.specs || "").toLowerCase()
-  const allText = `${name} ${description} ${specs}`
-  const totalWords = allText.split(/\s+/).length
+    const response = await fetch("/api/ai-trend-analysis", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        category,
+        analysis_type: "trend",
+        limit: 50,
+      }),
+    })
 
-  const category = getCategoryKey(component.category || "")
+    if (!response.ok) {
+      throw new Error(`트렌드 분석 API 오류: ${response.status}`)
+    }
+
+    const data = await response.json()
+
+    if (data.success) {
+      console.log(`✅ AI 트렌드 분석 완료: ${category || "전체"}`)
+      console.log(`📊 Firebase 데이터 확인됨: ${data.firebase_data_verified}`)
+      console.log(`🤖 GPT 모델: ${data.gpt_model}`)
+      return data
+    } else {
+      console.error("❌ AI 트렌드 분석 실패:", data.error)
+      return null
+    }
+  } catch (error) {
+    console.error("트렌드 분석 데이터 가져오기 실패:", error)
+    return null
+  }
+}
+
+// AI 트렌드 데이터를 활용한 인기도 점수 계산
+export function calculateAIPopularityScore(component: FirebaseComponentData, trendData?: AITrendAnalysis): number {
+  let score = 0
+
+  // 기본 인기도 점수 (기존 로직)
+  score += calculateBasicPopularityScore(component)
+
+  // AI 트렌드 데이터가 있는 경우 추가 점수
+  if (trendData?.analysis) {
+    const analysis = trendData.analysis
+
+    // 최신 제품 보너스
+    if (analysis.personal_user_focus?.latest_products) {
+      const componentName = component.name?.toLowerCase() || ""
+      const isLatestProduct = analysis.personal_user_focus.latest_products.some((product) =>
+        componentName.includes(product.toLowerCase().substring(0, 8)),
+      )
+      if (isLatestProduct) {
+        score += 50
+        console.log(`🆕 최신 제품 보너스: ${component.name} (+50)`)
+      }
+    }
+
+    // 가성비 제품 보너스
+    if (analysis.personal_user_focus?.best_value) {
+      const componentName = component.name?.toLowerCase() || ""
+      const isBestValue = analysis.personal_user_focus.best_value.some((product) =>
+        componentName.includes(product.toLowerCase().substring(0, 8)),
+      )
+      if (isBestValue) {
+        score += 40
+        console.log(`💰 가성비 제품 보너스: ${component.name} (+40)`)
+      }
+    }
+
+    // 피해야 할 제품 감점
+    if (analysis.personal_user_focus?.avoid_products) {
+      const componentName = component.name?.toLowerCase() || ""
+      const shouldAvoid = analysis.personal_user_focus.avoid_products.some((product) =>
+        componentName.includes(product.toLowerCase().substring(0, 8)),
+      )
+      if (shouldAvoid) {
+        score -= 30
+        console.log(`⚠️ 피해야 할 제품 감점: ${component.name} (-30)`)
+      }
+    }
+
+    // 신흥 트렌드 보너스
+    if (analysis.emerging_trends) {
+      const componentName = component.name?.toLowerCase() || ""
+      const hasEmergingTrend = analysis.emerging_trends.some((trend) =>
+        componentName.includes(trend.toLowerCase().substring(0, 6)),
+      )
+      if (hasEmergingTrend) {
+        score += 25
+        console.log(`📈 신흥 트렌드 보너스: ${component.name} (+25)`)
+      }
+    }
+
+    // 추천 키워드 매칭
+    if (analysis.recommendations?.buyers) {
+      const componentName = component.name?.toLowerCase() || ""
+      const matchesRecommendation = analysis.recommendations.buyers.some((rec) =>
+        rec
+          .toLowerCase()
+          .split(" ")
+          .some((word) => word.length > 3 && componentName.includes(word)),
+      )
+      if (matchesRecommendation) {
+        score += 15
+        console.log(`👍 추천 매칭 보너스: ${component.name} (+15)`)
+      }
+    }
+  }
+
+  // 개인 사용자 맞춤 추가 점수
+  score += calculatePersonalUserScore(component)
+
+  return Math.max(0, score)
+}
+
+// 개인 사용자 맞춤 점수 계산
+function calculatePersonalUserScore(component: FirebaseComponentData): number {
+  let score = 0
+  const name = component.name?.toLowerCase() || ""
+  const currentYear = new Date().getFullYear()
+
+  // 최신성 점수 (2024, 2023년 제품 우대)
+  if (name.includes("2024")) {
+    score += 60
+  } else if (name.includes("2023")) {
+    score += 40
+  } else if (name.includes("2022")) {
+    score += 20
+  }
+
+  // CPU 세대별 점수
+  if (name.includes("14세대") || name.includes("14th gen")) {
+    score += 50
+  } else if (name.includes("13세대") || name.includes("13th gen")) {
+    score += 40
+  } else if (name.includes("12세대") || name.includes("12th gen")) {
+    score += 30
+  }
+
+  // GPU 세대별 점수
+  if (name.includes("rtx 40") || name.includes("rtx40")) {
+    score += 50
+  } else if (name.includes("rtx 30") || name.includes("rtx30")) {
+    score += 30
+  }
+
+  // AMD 최신 세대
+  if (name.includes("ryzen 7000") || name.includes("7000시리즈")) {
+    score += 45
+  } else if (name.includes("ryzen 5000") || name.includes("5000시리즈")) {
+    score += 25
+  }
+
+  // 개인 사용자 선호 키워드
+  if (name.includes("gaming") || name.includes("게이밍")) {
+    score += 30
+  }
+  if (name.includes("rgb") || name.includes("led")) {
+    score += 10
+  }
+
+  // 중고/기업용 제품 감점
+  if (name.includes("중고") || name.includes("refurb") || name.includes("used")) {
+    score -= 50
+  }
+  if (name.includes("기업용") || name.includes("enterprise") || name.includes("server")) {
+    score -= 40
+  }
+  if (name.includes("oem") || name.includes("bulk")) {
+    score -= 30
+  }
+
+  // 가격대별 개인 사용자 선호도
   const price = component.price || 0
-  const avgPrice = AVERAGE_CATEGORY_PRICE[category] || 0
-
-  // -------------------------------
-  // 1) 브랜드 점수 (0~100)
-  // -------------------------------
-  for (const [brand, w] of Object.entries(BRAND_POPULARITY)) {
-    const lowerBrand = brand.toLowerCase()
-    if (allText.includes(lowerBrand)) {
-      brandScoreRaw = w
-      break
-    }
+  if (price >= 100000 && price <= 800000) {
+    score += 20 // 개인 사용자 적정 가격대
+  } else if (price >= 50000 && price <= 100000) {
+    score += 15 // 저가형
+  } else if (price >= 800000 && price <= 2000000) {
+    score += 10 // 고가형
   }
 
-  // -------------------------------
-  // 2) 모델·시리즈 점수 (0~100)
-  // -------------------------------
-  for (const [modelKey, w] of Object.entries(MODEL_POPULARITY)) {
-    const lowerKey = modelKey.toLowerCase()
-    if (allText.includes(lowerKey)) {
-      modelScoreRaw = Math.max(modelScoreRaw, w)
-    }
-  }
-
-  // -------------------------------
-  // 3) 기능/특징 키워드 점수 (TF×IDF 흉내) (0~100)
-  // -------------------------------
-  for (const [feature, rawWeight] of Object.entries(FEATURE_KEYWORDS)) {
-    const occ = countOccurrences(allText, feature)
-    if (occ > 0) {
-      const tf = occ / Math.max(totalWords, 1)
-      const idfApprox = rawWeight / 100
-      featureScoreRaw += tf * idfApprox * 100
-    }
-  }
-  if (featureScoreRaw > 100) featureScoreRaw = 100
-
-  // -------------------------------
-  // 4) Recency 점수 (0~100)
-  // -------------------------------
-  // Firebase 데이터에 releaseDate가 없으므로 기본값 사용
-  const recency01 = recencyFactor(undefined) // 또는 component.releaseDate가 있다면 사용
-  recencyScoreRaw = normalize01to100(recency01)
-
-  // -------------------------------
-  // 5) 가격 감점 (0~30)
-  // -------------------------------
-  if (price > 0) {
-    if (price < 10000) pricePenalty = 20
-    else if (price > 2000000) pricePenalty = 30
-  }
-
-  // -------------------------------
-  // 6) Value for Money 점수 (0~100)
-  // -------------------------------
-  if (avgPrice > 0 && price > 0 && modelScoreRaw > 0) {
-    const raw = modelScoreRaw * (avgPrice / price)
-    valueScoreRaw = raw > 100 ? 100 : raw
-  } else {
-    valueScoreRaw = 0
-  }
-
-  // -------------------------------
-  // 7) 최종 점수 계산 및 클램프 (0~100)
-  // -------------------------------
-  const rawScore =
-    brandScoreRaw * WEIGHTS.brand +
-    modelScoreRaw * WEIGHTS.model +
-    featureScoreRaw * WEIGHTS.feature +
-    recencyScoreRaw * WEIGHTS.recency +
-    valueScoreRaw * WEIGHTS.value -
-    pricePenalty * WEIGHTS.pricePenalty
-
-  return Math.max(0, Math.min(100, rawScore))
+  return score
 }
 
-/**
- * 8) 인기순 정렬 함수
- */
-export function sortByPopularity(components: FirebaseComponentData[]): FirebaseComponentData[] {
-  return [...components].sort((a, b) => calculatePopularityScore(b) - calculatePopularityScore(a))
+// 기본 인기도 점수 계산 (기존 로직)
+function calculateBasicPopularityScore(component: FirebaseComponentData): number {
+  let score = 0
+
+  // 가격 점수
+  const price = component.price || 0
+  if (price >= 100000 && price <= 500000) {
+    score += 50
+  } else if (price >= 50000 && price <= 100000) {
+    score += 30
+  } else if (price >= 500000 && price <= 1000000) {
+    score += 20
+  }
+
+  // 이름 길이 점수
+  const nameLength = component.name?.length || 0
+  if (nameLength >= 20 && nameLength <= 50) {
+    score += 20
+  } else if (nameLength >= 10 && nameLength <= 20) {
+    score += 10
+  }
+
+  // 설명 존재 점수
+  if (component.description || component.specs) {
+    score += 30
+  }
+
+  // 이미지 존재 점수
+  if (component.image && component.image !== "/placeholder.svg") {
+    score += 10
+  }
+
+  // 브랜드 점수
+  const name = component.name?.toLowerCase() || ""
+  if (name.includes("amd") || name.includes("intel") || name.includes("nvidia")) {
+    score += 20
+  } else if (name.includes("asus") || name.includes("msi") || name.includes("gigabyte")) {
+    score += 15
+  } else if (name.includes("corsair") || name.includes("samsung")) {
+    score += 10
+  }
+
+  return score
+}
+
+// 트렌드 캐시 관리
+const trendCache = new Map<string, { data: AITrendAnalysis; timestamp: number }>()
+const CACHE_DURATION = 5 * 60 * 1000 // 5분으로 단축 (더 자주 업데이트)
+
+export async function getCachedTrendAnalysis(category?: string): Promise<AITrendAnalysis | null> {
+  const cacheKey = category || "all"
+  const cached = trendCache.get(cacheKey)
+
+  if (cached && Date.now() - cached.timestamp < CACHE_DURATION) {
+    console.log(`💾 캐시된 트렌드 데이터 사용: ${cacheKey}`)
+    return cached.data
+  }
+
+  console.log(`🔄 새로운 트렌드 데이터 요청: ${cacheKey}`)
+  const freshData = await fetchTrendAnalysis(category)
+  if (freshData) {
+    trendCache.set(cacheKey, { data: freshData, timestamp: Date.now() })
+    console.log(`✅ 트렌드 데이터 캐시 저장: ${cacheKey}`)
+  }
+
+  return freshData
+}
+
+// AI 점수 디버깅 함수
+export function debugAIScoring(components: FirebaseComponentData[], trendData?: AITrendAnalysis) {
+  console.log("🔍 AI 점수 디버깅:")
+  components.slice(0, 5).forEach((component, index) => {
+    const aiScore = calculateAIPopularityScore(component, trendData)
+    const basicScore = calculateBasicPopularityScore(component)
+    const personalScore = calculatePersonalUserScore(component)
+
+    console.log(`${index + 1}. ${component.name}`)
+    console.log(`   AI 총점: ${aiScore} (기본: ${basicScore}, 개인맞춤: ${personalScore})`)
+    console.log(`   가격: ${component.price?.toLocaleString()}원`)
+    console.log(`   트렌드 분석: ${trendData ? "적용됨" : "미적용"}`)
+  })
 }
