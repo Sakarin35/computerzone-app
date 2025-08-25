@@ -18,7 +18,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import PartsFilter, { type FilterState } from "@/components/parts-filter"
 import { generateFiltersFromComponents, applyFilters } from "@/lib/filter-utils"
 import { calculatePopularityScore } from "@/lib/popularity-utils"
-import { calculateAIPopularityScore, getCachedTrendAnalysis } from "@/lib/ai-popularity-utils"
+import { checkAIScoreStatus } from "@/lib/ai-score-manager"
 import {
   Pagination,
   PaginationContent,
@@ -31,6 +31,7 @@ import {
 import { componentNames, componentOrder, type ComponentType } from "@/app/data/components"
 import { useAuthState } from "react-firebase-hooks/auth"
 import { auth } from "@/lib/firebase"
+import { Badge } from "@/components/ui/badge"
 
 const ITEMS_PER_PAGE = 20
 
@@ -385,12 +386,22 @@ export default function PartsDB() {
       if (sortOption === "ai-trend" && selectedType) {
         setAiTrendLoading(true)
         try {
-          console.log(`🤖 AI 트렌드 분석 시작: ${selectedType}`)
-          const trendData = await getCachedTrendAnalysis(selectedType)
-          setAiTrendData(trendData)
-          console.log(`✅ AI 트렌드 분석 완료:`, trendData)
+          console.log(`🤖 저장된 AI 점수로 정렬: ${selectedType}`)
+
+          // AI 점수 상태 확인
+          const scoreStatus = await checkAIScoreStatus(selectedType)
+          console.log(`📊 AI 점수 상태:`, scoreStatus)
+
+          if (scoreStatus.scored_components === 0) {
+            console.warn("⚠️ AI 점수가 없습니다. 관리자 페이지에서 업데이트하세요.")
+          }
+
+          setAiTrendData({
+            status: scoreStatus,
+            using_stored_scores: true,
+          })
         } catch (error) {
-          console.error("AI 트렌드 분석 실패:", error)
+          console.error("AI 점수 상태 확인 실패:", error)
         } finally {
           setAiTrendLoading(false)
         }
@@ -422,10 +433,10 @@ export default function PartsDB() {
     // 정렬 적용
     switch (sortOption) {
       case "ai-trend":
-        // AI 트렌드 점수로 정렬
+        // 저장된 AI 점수로 정렬 (Firebase 요청 최소화)
         filtered.sort((a, b) => {
-          const scoreA = calculateAIPopularityScore(a, aiTrendData)
-          const scoreB = calculateAIPopularityScore(b, aiTrendData)
+          const scoreA = a.ai_trend_score || 0
+          const scoreB = b.ai_trend_score || 0
           return scoreB - scoreA
         })
         break
@@ -730,18 +741,26 @@ export default function PartsDB() {
         {/* AI 트렌드 분석 상태 표시 */}
         {sortOption === "ai-trend" && aiTrendData && (
           <div className="bg-gradient-to-r from-blue-900/30 to-purple-900/30 border border-blue-500/30 rounded-lg p-4 mb-6">
-            <div className="flex items-center mb-2">
-              <Sparkles className="h-5 w-5 text-blue-400 mr-2" />
-              <h3 className="text-lg font-semibold text-blue-400">AI 트렌드 분석 적용됨</h3>
-            </div>
-            <p className="text-sm text-gray-300 mb-2">
-              {aiTrendData.analysis?.trend_summary || "최신 시장 트렌드를 반영한 개인 사용자 맞춤 추천"}
-            </p>
-            {aiTrendData.analysis?.key_insights && (
-              <div className="text-xs text-gray-400">
-                주요 인사이트: {aiTrendData.analysis.key_insights.slice(0, 2).join(", ")}
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center">
+                <Sparkles className="h-5 w-5 text-blue-400 mr-2" />
+                <h3 className="text-lg font-semibold text-blue-400">저장된 AI 트렌드 점수 사용</h3>
               </div>
-            )}
+              {aiTrendData.status?.needs_update && (
+                <Badge variant="destructive" className="text-xs">
+                  업데이트 필요
+                </Badge>
+              )}
+            </div>
+            <p className="text-sm text-gray-300 mb-2">미리 계산된 AI 점수로 빠른 정렬 (Firebase 요청 최소화)</p>
+            <div className="text-xs text-gray-400 flex items-center justify-between">
+              <span>
+                점수 완료: {aiTrendData.status?.scored_components || 0}/{aiTrendData.status?.total_components || 0}
+              </span>
+              {aiTrendData.status?.needs_update && (
+                <span className="text-yellow-400">관리자 페이지에서 업데이트 권장</span>
+              )}
+            </div>
           </div>
         )}
 
@@ -782,7 +801,7 @@ export default function PartsDB() {
                   const isSelected =
                     quoteProgress.selectedComponents[mapFirebaseCategoryToComponentType(selectedType)]?.id ===
                     component.id
-                  const aiScore = sortOption === "ai-trend" ? calculateAIPopularityScore(component, aiTrendData) : 0
+                  const aiScore = sortOption === "ai-trend" ? component.ai_trend_score || 0 : 0
 
                   return (
                     <div key={component.id} className="relative">
