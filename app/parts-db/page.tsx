@@ -7,7 +7,17 @@ import Image from "next/image"
 import { Card, CardContent } from "@/components/ui/card"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Button } from "@/components/ui/button"
-import { ChevronRight, X, ShoppingCart, RotateCcw, CheckCircle, Sparkles, TrendingUp } from "lucide-react"
+import {
+  ChevronRight,
+  X,
+  ShoppingCart,
+  RotateCcw,
+  CheckCircle,
+  Sparkles,
+  TrendingUp,
+  RefreshCw,
+  Target,
+} from "lucide-react"
 import {
   fetchComponentsWithEnhancedCache as fetchComponents,
   fetchComponentsByCategoryWithEnhancedCache as fetchComponentsByCategory,
@@ -18,7 +28,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import PartsFilter, { type FilterState } from "@/components/parts-filter"
 import { generateFiltersFromComponents, applyFilters } from "@/lib/filter-utils"
 import { calculatePopularityScore } from "@/lib/popularity-utils"
-import { calculateAIPopularityScore, getCachedTrendAnalysis } from "@/lib/ai-popularity-utils"
+import { checkAIScoreStatus } from "@/lib/ai-trend-manager"
 import {
   Pagination,
   PaginationContent,
@@ -31,6 +41,7 @@ import {
 import { componentNames, componentOrder, type ComponentType } from "@/app/data/components"
 import { useAuthState } from "react-firebase-hooks/auth"
 import { auth } from "@/lib/firebase"
+import { Badge } from "@/components/ui/badge"
 
 const ITEMS_PER_PAGE = 20
 
@@ -184,9 +195,9 @@ export default function PartsDB() {
   const [searchQuery, setSearchQuery] = useState("")
   const [categories, setCategories] = useState<string[]>([])
   const [sortOption, setSortOption] = useState<
-    "price-asc" | "price-desc" | "name-asc" | "name-desc" | "popularity" | "ai-trend"
+    "price-asc" | "price-desc" | "name-asc" | "name-desc" | "popularity" | "ai-trend" | "priority"
   >(
-    "ai-trend", // AI 트렌드를 기본값으로 설정
+    "priority", // 우선순위를 기본값으로 설정
   )
   const [error, setError] = useState<string | null>(null)
   const [filters, setFilters] = useState<FilterState>({})
@@ -198,6 +209,12 @@ export default function PartsDB() {
   const [addedComponents, setAddedComponents] = useState<Set<string>>(new Set()) // 담기된 제품 추적
   const [aiTrendLoading, setAiTrendLoading] = useState(false)
   const [aiTrendData, setAiTrendData] = useState<any>(null)
+  const [aiTrendSorting, setAiTrendSorting] = useState(false)
+  const [aiTrendSorted, setAiTrendSorted] = useState<Record<string, boolean>>({})
+
+  // 우선순위 업데이트 관련 상태
+  const [priorityUpdating, setPriorityUpdating] = useState(false)
+  const [priorityUpdated, setPriorityUpdated] = useState<Record<string, boolean>>({})
 
   // 견적 진행상황 상태
   const [quoteProgress, setQuoteProgress] = useState<QuoteProgress>({
@@ -385,12 +402,22 @@ export default function PartsDB() {
       if (sortOption === "ai-trend" && selectedType) {
         setAiTrendLoading(true)
         try {
-          console.log(`🤖 AI 트렌드 분석 시작: ${selectedType}`)
-          const trendData = await getCachedTrendAnalysis(selectedType)
-          setAiTrendData(trendData)
-          console.log(`✅ AI 트렌드 분석 완료:`, trendData)
+          console.log(`🤖 저장된 AI 점수로 정렬: ${selectedType}`)
+
+          // AI 점수 상태 확인 - 인수 없이 호출
+          const scoreStatus = await checkAIScoreStatus()
+          console.log(`📊 AI 점수 상태:`, scoreStatus)
+
+          if (scoreStatus.componentsWithScores === 0) {
+            console.warn("⚠️ AI 점수가 없습니다. 관리자 페이지에서 업데이트하세요.")
+          }
+
+          setAiTrendData({
+            status: scoreStatus,
+            using_stored_scores: true,
+          })
         } catch (error) {
-          console.error("AI 트렌드 분석 실패:", error)
+          console.error("AI 점수 상태 확인 실패:", error)
         } finally {
           setAiTrendLoading(false)
         }
@@ -421,11 +448,15 @@ export default function PartsDB() {
 
     // 정렬 적용
     switch (sortOption) {
+      case "priority":
+        // 우선순위로 정렬 (낮은 숫자 = 높은 우선순위)
+        filtered.sort((a, b) => (a.priority || 999999) - (b.priority || 999999))
+        break
       case "ai-trend":
-        // AI 트렌드 점수로 정렬
+        // 저장된 AI 점수로 정렬 (Firebase 요청 최소화)
         filtered.sort((a, b) => {
-          const scoreA = calculateAIPopularityScore(a, aiTrendData)
-          const scoreB = calculateAIPopularityScore(b, aiTrendData)
+          const scoreA = a.ai_trend_score || 0
+          const scoreB = b.ai_trend_score || 0
           return scoreB - scoreA
         })
         break
@@ -574,7 +605,7 @@ export default function PartsDB() {
 
   // Handle sort option change
   const handleSortChange = (
-    option: "price-asc" | "price-desc" | "name-asc" | "name-desc" | "popularity" | "ai-trend",
+    option: "price-asc" | "price-desc" | "name-asc" | "name-desc" | "popularity" | "ai-trend" | "priority",
   ) => {
     setSortOption(option)
   }
@@ -638,6 +669,119 @@ export default function PartsDB() {
 
   // 선택된 컴포넌트 개수
   const selectedCount = Object.keys(quoteProgress.selectedComponents).length
+
+  // AI 트렌드 정렬 실행
+  const handleAITrendSort = async () => {
+    if (!selectedType || aiTrendSorting) return
+
+    setAiTrendSorting(true)
+
+    try {
+      console.log(`🤖 ${selectedType} AI 트렌드 정렬 시작...`)
+
+      const response = await fetch("/api/ai-trend-sort", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ category: selectedType }),
+      })
+
+      const result = await response.json()
+
+      if (result.success) {
+        console.log(`✅ AI 트렌드 정렬 완료:`, result)
+
+        // 정렬 완료 표시
+        setAiTrendSorted((prev) => ({
+          ...prev,
+          [selectedType]: true,
+        }))
+
+        // 데이터 새로고침
+        const categoryComponents = await fetchComponentsByCategory(selectedType)
+        setCurrentComponents(categoryComponents)
+
+        // 자동으로 AI 트렌드 정렬로 변경
+        setSortOption("ai-trend")
+
+        alert(
+          `${selectedType} 카테고리의 AI 트렌드 정렬이 완료되었습니다!\n${result.updated}개 부품이 업데이트되었습니다.`,
+        )
+      } else {
+        console.error("AI 트렌드 정렬 실패:", result)
+        alert("AI 트렌드 정렬에 실패했습니다: " + result.message)
+      }
+    } catch (error) {
+      console.error("AI 트렌드 정렬 오류:", error)
+      alert("AI 트렌드 정렬 중 오류가 발생했습니다")
+    } finally {
+      setAiTrendSorting(false)
+    }
+  }
+
+  // 우선순위 업데이트 실행
+  const handlePriorityUpdate = async (updateType: "all" | "category") => {
+    if (priorityUpdating) return
+
+    setPriorityUpdating(true)
+
+    try {
+      console.log(`🎯 우선순위 업데이트 시작: ${updateType}`)
+
+      const response = await fetch("/api/update-priority", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          action: updateType,
+          category: updateType === "category" ? selectedType : undefined,
+        }),
+      })
+
+      const result = await response.json()
+
+      if (result.success) {
+        console.log(`✅ 우선순위 업데이트 완료:`, result)
+
+        // 업데이트 완료 표시
+        if (updateType === "all") {
+          setPriorityUpdated((prev) => {
+            const updated = { ...prev }
+            categories.forEach((cat) => (updated[cat] = true))
+            return updated
+          })
+        } else {
+          setPriorityUpdated((prev) => ({
+            ...prev,
+            [selectedType]: true,
+          }))
+        }
+
+        // 데이터 새로고침
+        const categoryComponents = await fetchComponentsByCategory(selectedType)
+        setCurrentComponents(categoryComponents)
+
+        // 자동으로 우선순위 정렬로 변경
+        setSortOption("priority")
+
+        alert(
+          updateType === "all"
+            ? `전체 ${result.updatedCount}개 부품의 우선순위가 업데이트되었습니다!`
+            : `${selectedType} 카테고리의 ${result.updatedCount}개 부품 우선순위가 업데이트되었습니다!`,
+        )
+      } else {
+        console.error("우선순위 업데이트 실패:", result)
+        alert("우선순위 업데이트에 실패했습니다: " + result.message)
+      }
+    } catch (error) {
+      console.error("우선순위 업데이트 오류:", error)
+      alert("우선순위 업데이트 중 오류가 발생했습니다")
+    } finally {
+      setPriorityUpdating(false)
+    }
+  }
 
   if (loading && categories.length === 0) {
     return (
@@ -704,44 +848,124 @@ export default function PartsDB() {
           <div className="w-full md:w-64">
             <PartsSearch onSearch={handleSearch} className="w-full" />
           </div>
-          <div className="flex items-center space-x-2">
-            <span className="text-sm text-gray-400">정렬:</span>
-            <select
-              value={sortOption}
-              onChange={(e) => handleSortChange(e.target.value as any)}
-              className="bg-gray-800 text-white border border-gray-700 rounded px-2 py-1 text-sm"
+          <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-2">
+              <span className="text-sm text-gray-400">정렬:</span>
+              <select
+                value={sortOption}
+                onChange={(e) => handleSortChange(e.target.value as any)}
+                className="bg-gray-800 text-white border border-gray-700 rounded px-2 py-1 text-sm"
+              >
+                <option value="priority">🎯 우선순위순</option>
+                <option value="ai-trend">🤖 AI 트렌드순</option>
+                <option value="popularity">인기순</option>
+                <option value="price-asc">가격 낮은순</option>
+                <option value="price-desc">가격 높은순</option>
+                <option value="name-asc">이름 오름차순</option>
+                <option value="name-desc">이름 내림차순</option>
+              </select>
+            </div>
+
+            {/* 우선순위 업데이트 버튼 */}
+            <Button
+              onClick={() => handlePriorityUpdate("category")}
+              disabled={priorityUpdating || !selectedType}
+              className={`px-4 py-2 text-sm ${
+                priorityUpdated[selectedType] ? "bg-green-600 hover:bg-green-700" : "bg-purple-600 hover:bg-purple-700"
+              } text-white`}
             >
-              <option value="ai-trend">🤖 AI 트렌드순</option>
-              <option value="popularity">인기순</option>
-              <option value="price-asc">가격 낮은순</option>
-              <option value="price-desc">가격 높은순</option>
-              <option value="name-asc">이름 오름차순</option>
-              <option value="name-desc">이름 내림차순</option>
-            </select>
-            {aiTrendLoading && sortOption === "ai-trend" && (
-              <div className="flex items-center text-blue-400 text-sm">
-                <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-blue-400 mr-2"></div>
-                AI 분석 중...
-              </div>
-            )}
+              {priorityUpdating ? (
+                <>
+                  <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                  우선순위 계산 중...
+                </>
+              ) : priorityUpdated[selectedType] ? (
+                <>
+                  <CheckCircle className="h-4 w-4 mr-2" />
+                  우선순위 완료
+                </>
+              ) : (
+                <>
+                  <Target className="h-4 w-4 mr-2" />
+                  우선순위 업데이트
+                </>
+              )}
+            </Button>
+
+            {/* AI 트렌드 정렬 버튼 */}
+            <Button
+              onClick={handleAITrendSort}
+              disabled={aiTrendSorting || !selectedType}
+              className={`px-4 py-2 text-sm ${
+                aiTrendSorted[selectedType] ? "bg-green-600 hover:bg-green-700" : "bg-blue-600 hover:bg-blue-700"
+              } text-white`}
+            >
+              {aiTrendSorting ? (
+                <>
+                  <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                  AI 분석 중...
+                </>
+              ) : aiTrendSorted[selectedType] ? (
+                <>
+                  <CheckCircle className="h-4 w-4 mr-2" />
+                  AI 정렬 완료
+                </>
+              ) : (
+                <>
+                  <Sparkles className="h-4 w-4 mr-2" />
+                  AI 트렌드 정렬
+                </>
+              )}
+            </Button>
           </div>
         </div>
+
+        {/* 우선순위 정렬 상태 표시 */}
+        {sortOption === "priority" && (
+          <div className="bg-gradient-to-r from-purple-900/30 to-pink-900/30 border border-purple-500/30 rounded-lg p-4 mb-6">
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center">
+                <Target className="h-5 w-5 text-purple-400 mr-2" />
+                <h3 className="text-lg font-semibold text-purple-400">우선순위 정렬 적용</h3>
+              </div>
+              {!priorityUpdated[selectedType] && (
+                <Badge variant="destructive" className="text-xs">
+                  업데이트 필요
+                </Badge>
+              )}
+            </div>
+            <p className="text-sm text-gray-300 mb-2">가격, 브랜드, 최신성, 인기도를 종합한 우선순위로 정렬</p>
+            <div className="text-xs text-gray-400">
+              {priorityUpdated[selectedType]
+                ? "✅ 최신 우선순위 적용됨"
+                : "⚠️ 우선순위 업데이트 버튼을 클릭하여 최신 우선순위를 적용하세요"}
+            </div>
+          </div>
+        )}
 
         {/* AI 트렌드 분석 상태 표시 */}
         {sortOption === "ai-trend" && aiTrendData && (
           <div className="bg-gradient-to-r from-blue-900/30 to-purple-900/30 border border-blue-500/30 rounded-lg p-4 mb-6">
-            <div className="flex items-center mb-2">
-              <Sparkles className="h-5 w-5 text-blue-400 mr-2" />
-              <h3 className="text-lg font-semibold text-blue-400">AI 트렌드 분석 적용됨</h3>
-            </div>
-            <p className="text-sm text-gray-300 mb-2">
-              {aiTrendData.analysis?.trend_summary || "최신 시장 트렌드를 반영한 개인 사용자 맞춤 추천"}
-            </p>
-            {aiTrendData.analysis?.key_insights && (
-              <div className="text-xs text-gray-400">
-                주요 인사이트: {aiTrendData.analysis.key_insights.slice(0, 2).join(", ")}
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center">
+                <Sparkles className="h-5 w-5 text-blue-400 mr-2" />
+                <h3 className="text-lg font-semibold text-blue-400">저장된 AI 트렌드 점수 사용</h3>
               </div>
-            )}
+              {aiTrendData.status?.needsUpdate && (
+                <Badge variant="destructive" className="text-xs">
+                  업데이트 필요
+                </Badge>
+              )}
+            </div>
+            <p className="text-sm text-gray-300 mb-2">미리 계산된 AI 점수로 빠른 정렬 (Firebase 요청 최소화)</p>
+            <div className="text-xs text-gray-400 flex items-center justify-between">
+              <span>
+                점수 완료: {aiTrendData.status?.componentsWithScores || 0}/{aiTrendData.status?.totalComponents || 0}
+              </span>
+              {aiTrendData.status?.needsUpdate && (
+                <span className="text-yellow-400">관리자 페이지에서 업데이트 권장</span>
+              )}
+            </div>
           </div>
         )}
 
@@ -782,7 +1006,8 @@ export default function PartsDB() {
                   const isSelected =
                     quoteProgress.selectedComponents[mapFirebaseCategoryToComponentType(selectedType)]?.id ===
                     component.id
-                  const aiScore = sortOption === "ai-trend" ? calculateAIPopularityScore(component, aiTrendData) : 0
+                  const aiScore = sortOption === "ai-trend" ? component.ai_trend_score || 0 : 0
+                  const priority = component.priority || 999999
 
                   return (
                     <div key={component.id} className="relative">
@@ -811,6 +1036,13 @@ export default function PartsDB() {
                                 target.src = "/placeholder.svg"
                               }}
                             />
+
+                            {/* 우선순위 배지 */}
+                            {sortOption === "priority" && priority < 999999 && (
+                              <div className="absolute top-2 left-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white px-2 py-1 rounded-full text-xs font-medium flex items-center">
+                                <Target className="h-3 w-3 mr-1" />#{priority}
+                              </div>
+                            )}
 
                             {/* AI 트렌드 점수 배지 */}
                             {sortOption === "ai-trend" && aiScore > 100 && (
@@ -887,6 +1119,12 @@ export default function PartsDB() {
                                   {component.price?.toLocaleString()}원
                                 </p>
                                 <p className="text-gray-400 text-sm">{formatCategoryName(component.category || "")}</p>
+                                {sortOption === "priority" && priority < 999999 && (
+                                  <div className="flex items-center mt-2">
+                                    <Target className="h-4 w-4 text-purple-400 mr-1" />
+                                    <span className="text-purple-400 text-sm">우선순위: #{priority}</span>
+                                  </div>
+                                )}
                                 {sortOption === "ai-trend" && aiScore > 0 && (
                                   <div className="flex items-center mt-2">
                                     <Sparkles className="h-4 w-4 text-blue-400 mr-1" />

@@ -1,6 +1,6 @@
 // lib/fetch-components.ts
 import { db } from "./firebase"
-import { collection, getDocs, doc, getDoc, query, limit } from "firebase/firestore"
+import { collection, getDocs, doc, getDoc, query, limit, orderBy } from "firebase/firestore"
 
 // Define the interface for component data from Firebase
 export interface FirebaseComponentData {
@@ -13,21 +13,20 @@ export interface FirebaseComponentData {
   category?: string
   url?: string
   createdAt?: any
+  // AI 관련 속성
+  ai_trend_score?: number
+  last_ai_analysis?: string
+  ai_analysis_version?: string
+  // 우선순위 관련 속성 추가
+  priority?: number
+  priority_score?: number
+  priority_updated_at?: string
+  priority_version?: string
 }
 
 // ——— 여기에 실제 DB에 있는 카테고리 ID들을 넣어두세요 ———
 // (첫 글자만 대문자, 나머지 소문자 형태로)
-const FALLBACK_CATEGORY_IDS = [
-  "Ssd",
-  "Cpu",
-  "Memory",
-  "SSD",
-  "Case",
-  "Cooler",
-  "Power",
-  "Vga",
-  "M.B",
-]
+const FALLBACK_CATEGORY_IDS = ["Ssd", "Cpu", "Memory", "SSD", "Case", "Cooler", "Power", "Vga", "M.B"]
 
 /** Fetch all components from all categories */
 export async function fetchComponents(): Promise<Record<string, FirebaseComponentData[]>> {
@@ -54,7 +53,6 @@ export async function fetchComponents(): Promise<Record<string, FirebaseComponen
   const result: Record<string, FirebaseComponentData[]> = {}
 
   for (const categoryId of categoryIds) {
-    // ★ 여기만 바뀌었습니다: key를 toLowerCase() 하지 않고, 실제 ID 그대로 사용
     const key = categoryId
     console.log(`Fetching components for category: ${categoryId}`)
 
@@ -63,9 +61,7 @@ export async function fetchComponents(): Promise<Record<string, FirebaseComponen
       const itemsQuery = query(itemsCollectionRef, limit(1000))
       const componentsSnapshot = await getDocs(itemsQuery)
 
-      console.log(
-        `카테고리 '${categoryId}'의 items 컬렉션 확인: ${componentsSnapshot.size}개 문서 발견`
-      )
+      console.log(`카테고리 '${categoryId}'의 items 컬렉션 확인: ${componentsSnapshot.size}개 문서 발견`)
 
       if (!componentsSnapshot.empty) {
         const components = componentsSnapshot.docs.map((doc) => {
@@ -80,6 +76,15 @@ export async function fetchComponents(): Promise<Record<string, FirebaseComponen
             category: categoryId,
             url: data.url || "",
             createdAt: data.createdAt,
+            // AI 관련 데이터
+            ai_trend_score: data.ai_trend_score || 0,
+            last_ai_analysis: data.last_ai_analysis,
+            ai_analysis_version: data.ai_analysis_version,
+            // 우선순위 관련 데이터 추가
+            priority: data.priority || 999999,
+            priority_score: data.priority_score || 0,
+            priority_updated_at: data.priority_updated_at,
+            priority_version: data.priority_version,
           } as FirebaseComponentData
         })
 
@@ -96,27 +101,43 @@ export async function fetchComponents(): Promise<Record<string, FirebaseComponen
   return result
 }
 
-/** Fetch components for a specific category */
+/** Fetch components for a specific category with sorting options */
 export async function fetchComponentsByCategory(
-  category: string
+  category: string,
+  sortBy: "priority" | "price" | "name" | "ai_trend" | "default" = "default",
 ): Promise<FirebaseComponentData[]> {
-  console.log(`Fetching components for category ${category}...`)
+  console.log(`Fetching components for category ${category} with sort: ${sortBy}...`)
 
   try {
-    // category는 이제 fetchComponents()에서 나온 실제 ID (예: "Ssd" 등) 그대로입니다
     const itemsCollectionRef = collection(db, "crawled_components", category, "items")
-    const componentsSnapshot = await getDocs(itemsCollectionRef)
 
-    console.log(
-      `카테고리 '${category}'의 items 컬렉션 확인: ${componentsSnapshot.size}개 문서 발견`
-    )
+    let componentsQuery = query(itemsCollectionRef, limit(1000))
+
+    // Firebase에서 정렬 (인덱스가 있는 경우에만)
+    if (sortBy === "priority") {
+      try {
+        componentsQuery = query(itemsCollectionRef, orderBy("priority", "asc"), limit(1000))
+      } catch (error) {
+        console.warn(`Priority 정렬 실패, 클라이언트에서 정렬: ${error}`)
+      }
+    } else if (sortBy === "price") {
+      try {
+        componentsQuery = query(itemsCollectionRef, orderBy("price", "asc"), limit(1000))
+      } catch (error) {
+        console.warn(`Price 정렬 실패, 클라이언트에서 정렬: ${error}`)
+      }
+    }
+
+    const componentsSnapshot = await getDocs(componentsQuery)
+
+    console.log(`카테고리 '${category}'의 items 컬렉션 확인: ${componentsSnapshot.size}개 문서 발견`)
 
     if (componentsSnapshot.empty) {
       console.log(`No components found for category ${category}`)
       return []
     }
 
-    return componentsSnapshot.docs.map((doc) => {
+    const components = componentsSnapshot.docs.map((doc) => {
       const data = doc.data()
       return {
         id: doc.id,
@@ -128,8 +149,42 @@ export async function fetchComponentsByCategory(
         category: category,
         url: data.url || "",
         createdAt: data.createdAt,
-      } as FirebaseComponentData
+        // AI 관련 데이터
+        ai_trend_score: data.ai_trend_score || 0,
+        last_ai_analysis: data.last_ai_analysis,
+        ai_analysis_version: data.ai_analysis_version,
+        // 우선순위 관련 데이터
+        priority: data.priority || 999999,
+        priority_score: data.priority_score || 0,
+        priority_updated_at: data.priority_updated_at,
+        priority_version: data.priority_version,
+      }
     })
+
+    // 클라이언트 사이드 정렬 (Firebase 정렬이 실패한 경우)
+    switch (sortBy) {
+      case "priority":
+        components.sort((a, b) => (a.priority || 999999) - (b.priority || 999999))
+        break
+      case "price":
+        components.sort((a, b) => (a.price || 0) - (b.price || 0))
+        break
+      case "name":
+        components.sort((a, b) => (a.name || "").localeCompare(b.name || ""))
+        break
+      case "ai_trend":
+        components.sort((a, b) => (b.ai_trend_score || 0) - (a.ai_trend_score || 0))
+        break
+      default:
+        // 기본 정렬: 우선순위 -> 가격 순
+        components.sort((a, b) => {
+          const priorityDiff = (a.priority || 999999) - (b.priority || 999999)
+          if (priorityDiff !== 0) return priorityDiff
+          return (a.price || 0) - (b.price || 0)
+        })
+    }
+
+    return components
   } catch (error) {
     console.error(`Error fetching components for category ${category}:`, error)
     return []
@@ -137,16 +192,11 @@ export async function fetchComponentsByCategory(
 }
 
 /** Fetch a specific component by ID */
-export async function fetchComponentById(
-  category: string,
-  id: string
-): Promise<FirebaseComponentData | null> {
+export async function fetchComponentById(category: string, id: string): Promise<FirebaseComponentData | null> {
   console.log(`Fetching component ${id} from category ${category}...`)
 
   try {
-    const componentDoc = await getDoc(
-      doc(db, "crawled_components", category, "items", id)
-    )
+    const componentDoc = await getDoc(doc(db, "crawled_components", category, "items", id))
 
     if (!componentDoc.exists()) {
       console.log(`Component ${id} not found in category ${category}`)
@@ -164,6 +214,15 @@ export async function fetchComponentById(
       category: category,
       url: data.url || "",
       createdAt: data.createdAt,
+      // AI 관련 데이터
+      ai_trend_score: data.ai_trend_score || 0,
+      last_ai_analysis: data.last_ai_analysis,
+      ai_analysis_version: data.ai_analysis_version,
+      // 우선순위 관련 데이터
+      priority: data.priority || 999999,
+      priority_score: data.priority_score || 0,
+      priority_updated_at: data.priority_updated_at,
+      priority_version: data.priority_version,
     }
   } catch (error) {
     console.error(`Error fetching component ${id} from category ${category}:`, error)

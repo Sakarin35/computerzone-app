@@ -272,6 +272,11 @@ function calculateBasicPopularityScore(component: FirebaseComponentData): number
   return score
 }
 
+// 기본 인기도 점수 계산 함수 (parts-db에서 사용)
+export function calculatePopularityScore(component: FirebaseComponentData): number {
+  return calculateBasicPopularityScore(component)
+}
+
 // 트렌드 캐시 관리
 const trendCache = new Map<string, { data: AITrendAnalysis; timestamp: number }>()
 const CACHE_DURATION = 5 * 60 * 1000 // 5분으로 단축 (더 자주 업데이트)
