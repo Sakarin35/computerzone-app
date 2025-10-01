@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
       .map((item) => `${item.category}: ${item.name} (${item.price.toLocaleString()}원 x ${item.quantity}개)`)
       .join("\n")
 
-    const systemPrompt = `당신은 15년 경력의 PC 하드웨어 전문가이자 시스템 인티그레이터입니다. 
+    const systemPrompt = `당신은 20년 경력의 PC 하드웨어 전문가이자 시스템 인티그레이터입니다. 
 사용자의 PC 견적을 철저히 분석하고 전문적이고 실용적인 조언을 제공해주세요.
 
 분석 기준:
@@ -48,6 +48,7 @@ export async function POST(request: NextRequest) {
 6. 전력 소비, 발열, 소음 등 운영 환경
 7. 각 부품의 품질, 내구성, A/S 지원
 8. 대안 부품 추천 및 비용 최적화 방안
+9. 파워 용량의 여유분
 
 반드시 다음 JSON 형식으로만 응답하세요. 다른 텍스트는 포함하지 마세요:
 
