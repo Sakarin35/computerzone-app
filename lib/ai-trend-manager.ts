@@ -24,46 +24,58 @@ export class AITrendManager {
   async checkAIScoreStatus(): Promise<{
     hasAIScores: boolean
     totalComponents: number
-    componentsWithScores: number
+    scoredComponents: number // 이름 변경: componentsWithScores -> scoredComponents
     categories: string[]
-    lastUpdate?: string
+    lastUpdated?: string // 이름 변경: lastUpdate -> lastUpdated
+    needsUpdate: boolean // 추가된 속성
   }> {
     try {
       console.log("🔍 AI 점수 상태 확인 중...")
 
       const allComponents = await fetchComponents()
       let totalComponents = 0
-      let componentsWithScores = 0
+      let scoredComponents = 0
       const categories: string[] = []
 
+      const uniqueCategories = new Set<string>()
+
       for (const [category, components] of Object.entries(allComponents)) {
-        categories.push(category)
+        // Ssd를 SSD로 정규화
+        const normalizedCategory = category === "Ssd" ? "SSD" : category
+        uniqueCategories.add(normalizedCategory)
+
         totalComponents += components.length
 
         components.forEach((component) => {
           if (component.ai_trend_score && component.ai_trend_score > 0) {
-            componentsWithScores++
+            scoredComponents++
           }
         })
       }
 
-      const hasAIScores = componentsWithScores > 0
-      console.log(`📊 AI 점수 상태: ${componentsWithScores}/${totalComponents}개 부품이 AI 점수를 가지고 있습니다.`)
+      // Set을 배열로 변환하고 정렬
+      categories.push(...Array.from(uniqueCategories).sort())
+
+      const hasAIScores = scoredComponents > 0
+      const needsUpdate = scoredComponents < totalComponents
+      console.log(`📊 AI 점수 상태: ${scoredComponents}/${totalComponents}개 부품이 AI 점수를 가지고 있습니다.`)
 
       return {
         hasAIScores,
         totalComponents,
-        componentsWithScores,
+        scoredComponents,
         categories,
-        lastUpdate: hasAIScores ? new Date().toISOString() : undefined,
+        lastUpdated: hasAIScores ? new Date().toISOString() : undefined,
+        needsUpdate,
       }
     } catch (error) {
       console.error("❌ AI 점수 상태 확인 실패:", error)
       return {
         hasAIScores: false,
         totalComponents: 0,
-        componentsWithScores: 0,
+        scoredComponents: 0,
         categories: [],
+        needsUpdate: true,
       }
     }
   }
@@ -76,6 +88,7 @@ export class AITrendManager {
     updatedCount: number
     totalCount: number
     errors: string[]
+    message?: string // 추가된 속성
   }> {
     if (this.isUpdating) {
       return {
@@ -83,6 +96,7 @@ export class AITrendManager {
         updatedCount: 0,
         totalCount: 0,
         errors: ["이미 업데이트 중입니다."],
+        message: "이미 업데이트 중입니다.",
       }
     }
 
@@ -141,6 +155,10 @@ export class AITrendManager {
       }
 
       const success = errors.length === 0
+      const message = success
+        ? `모든 AI 점수 업데이트 완료: ${updatedCount}개 부품 업데이트`
+        : `AI 점수 업데이트 완료 (일부 오류): ${updatedCount}/${totalCount}개 업데이트, ${errors.length}개 오류`
+
       console.log(`✅ AI 점수 업데이트 완료: ${updatedCount}/${totalCount}개 업데이트, ${errors.length}개 오류`)
 
       return {
@@ -148,6 +166,7 @@ export class AITrendManager {
         updatedCount,
         totalCount,
         errors,
+        message, // 추가된 속성
       }
     } catch (error) {
       console.error("❌ AI 점수 업데이트 전체 실패:", error)
@@ -158,6 +177,7 @@ export class AITrendManager {
         updatedCount,
         totalCount,
         errors,
+        message: `AI 점수 업데이트 실패: ${error}`, // 추가된 속성
       }
     } finally {
       this.isUpdating = false
@@ -216,7 +236,6 @@ export class AITrendManager {
     score += brandScore
 
     // 3. 최신성 점수 (20점) - 최신 기술/세대 선호
-    const currentYear = new Date().getFullYear()
     let recencyScore = 0
 
     // CPU 세대 감지
@@ -298,8 +317,9 @@ export class AITrendManager {
     success: boolean
     updatedCount: number
     errors: string[]
+    message?: string
   }> {
-    const updatedCount = 0
+    let updatedCount = 0
     const errors: string[] = []
 
     try {
@@ -313,47 +333,58 @@ export class AITrendManager {
           success: false,
           updatedCount: 0,
           errors: [`${category} 카테고리에 부품이 없습니다.`],
+          message: `${category} 카테고리에 부품이 없습니다.`,
         }
       }
 
-      const batch = writeBatch(db)
-      let batchCount = 0
+      const batches = this.createBatches(categoryComponents, 400)
 
-      for (const component of categoryComponents) {
-        try {
-          const aiScore = this.calculateAITrendScore(component)
-          const docRef = doc(db, "crawled_components", category, "items", component.id)
+      for (let batchIndex = 0; batchIndex < batches.length; batchIndex++) {
+        const batch = writeBatch(db) // 새로운 배치 생성
+        const batchComponents = batches[batchIndex]
 
-          batch.update(docRef, {
-            ai_trend_score: aiScore,
-            last_ai_analysis: new Date().toISOString(),
-            ai_analysis_version: "v1.0",
-          })
+        console.log(
+          `📦 ${category} - 배치 ${batchIndex + 1}/${batches.length} 처리 중... (${batchComponents.length}개)`,
+        )
 
-          batchCount++
+        for (const component of batchComponents) {
+          try {
+            const aiScore = this.calculateAITrendScore(component)
+            const docRef = doc(db, "crawled_components", category, "items", component.id)
 
-          // Firestore 배치 제한 (500개)
-          if (batchCount >= 400) {
-            await batch.commit()
-            console.log(`✅ ${category} - 중간 배치 커밋 (${batchCount}개)`)
-            // 새 배치 시작은 필요시 구현
-            break
+            batch.update(docRef, {
+              ai_trend_score: aiScore,
+              last_ai_analysis: new Date().toISOString(),
+              ai_analysis_version: "v1.0",
+            })
+
+            updatedCount++
+          } catch (componentError) {
+            console.error(`❌ ${component.id} 업데이트 실패:`, componentError)
+            errors.push(`${component.id}: ${componentError}`)
           }
-        } catch (componentError) {
-          console.error(`❌ ${component.id} 업데이트 실패:`, componentError)
-          errors.push(`${component.id}: ${componentError}`)
+        }
+
+        // 각 배치마다 commit
+        try {
+          await batch.commit()
+          console.log(`✅ ${category} - 배치 ${batchIndex + 1}/${batches.length} 완료`)
+        } catch (batchError) {
+          console.error(`❌ ${category} - 배치 ${batchIndex + 1} 커밋 실패:`, batchError)
+          errors.push(`배치 ${batchIndex + 1} 커밋 실패: ${batchError}`)
         }
       }
 
-      if (batchCount > 0) {
-        await batch.commit()
-        console.log(`✅ ${category} AI 점수 업데이트 완료: ${batchCount}개`)
-      }
+      const success = errors.length === 0
+      const message = success
+        ? `${category} 카테고리 AI 점수 업데이트 완료: ${updatedCount}개 부품`
+        : `${category} 카테고리 AI 점수 업데이트 완료 (일부 오류): ${updatedCount}개 부품, ${errors.length}개 오류`
 
       return {
-        success: errors.length === 0,
-        updatedCount: batchCount,
+        success,
+        updatedCount,
         errors,
+        message,
       }
     } catch (error) {
       console.error(`❌ ${category} AI 점수 업데이트 실패:`, error)
@@ -361,6 +392,7 @@ export class AITrendManager {
         success: false,
         updatedCount,
         errors: [...errors, `전체 오류: ${error}`],
+        message: `${category} AI 점수 업데이트 실패: ${error}`,
       }
     }
   }

@@ -679,7 +679,7 @@ export default function PartsDB() {
     try {
       console.log(`🤖 ${selectedType} AI 트렌드 정렬 시작...`)
 
-      const response = await fetch("/api/ai-trend-sort", {
+      const response = await fetch("/api/ai-scores/update-category", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -856,13 +856,13 @@ export default function PartsDB() {
                 onChange={(e) => handleSortChange(e.target.value as any)}
                 className="bg-gray-800 text-white border border-gray-700 rounded px-2 py-1 text-sm"
               >
-                <option value="priority"> 우선순위순</option>
-                <option value="ai-trend"> AI 트렌드순</option>
-                {/*<option value="popularity">인기순</option>*/}
+                <option value="priority">🎯 우선순위순</option>
+                <option value="ai-trend">🤖 AI 트렌드순</option>
+                <option value="popularity">인기순</option>
                 <option value="price-asc">가격 낮은순</option>
                 <option value="price-desc">가격 높은순</option>
-                {/*<option value="name-asc">이름 오름차순</option>*/}
-                {/*<option value="name-desc">이름 내림차순</option>*/}
+                <option value="name-asc">이름 오름차순</option>
+                <option value="name-desc">이름 내림차순</option>
               </select>
             </div>
 

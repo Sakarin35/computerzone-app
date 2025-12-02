@@ -993,3 +993,22 @@ function calculateTrendScore(component: ComponentData): number {
 
   return Math.max(0, score)
 }
+
+// 컴포넌트 상세 정보 가져오기
+export async function getComponentDetails(componentId: string): Promise<ComponentData | null> {
+  try {
+    const componentsRef = collection(db, "components")
+    const q = query(componentsRef, where("id", "==", componentId), limit(1))
+    const snapshot = await getDocs(q)
+
+    if (snapshot.empty) {
+      return null
+    }
+
+    const doc = snapshot.docs[0]
+    return { ...doc.data(), id: doc.id } as ComponentData
+  } catch (error) {
+    console.error("Error fetching component details:", error)
+    return null
+  }
+}
