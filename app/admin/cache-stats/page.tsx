@@ -4,12 +4,14 @@ import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { cacheMonitor } from "@/lib/cache-monitor"
+import { clearEnhancedCache } from "@/lib/firebase-cache-enhanced"
 
 export default function CacheStatsPage() {
   const [stats, setStats] = useState<any>(null)
   const [autoRefresh, setAutoRefresh] = useState(false)
 
   const refreshStats = () => {
+    cacheMonitor.loadStats()
     const currentStats = cacheMonitor.getStats()
     setStats(currentStats)
   }
@@ -31,9 +33,14 @@ export default function CacheStatsPage() {
   }, [autoRefresh])
 
   const handleReset = () => {
-    if (confirm("캐싱 통계를 초기화하시겠습니까?")) {
+    if (confirm("캐싱 통계와 캐시 데이터를 모두 초기화하시겠습니까?")) {
       cacheMonitor.reset()
+      cacheMonitor.saveStats()
+
+      clearEnhancedCache()
+
       refreshStats()
+      alert("캐시와 통계가 모두 초기화되었습니다.")
     }
   }
 
@@ -56,13 +63,7 @@ export default function CacheStatsPage() {
         <div className="flex items-center justify-between mb-8">
           <h1 className="text-3xl font-bold">캐싱 성능 모니터링</h1>
           <div className="flex gap-2">
-            <Button onClick={refreshStats} >
-              새로고침
-            </Button>
-            <Button onClick={() => setAutoRefresh(!autoRefresh)} variant={autoRefresh ? "destructive" : "default"}>
-              {autoRefresh ? "자동 새로고침 중지" : "자동 새로고침"}
-            </Button>
-            <Button onClick={handleSave} >
+            <Button onClick={handleSave} variant="default">
               통계 저장
             </Button>
             <Button onClick={handleReset} variant="destructive">
@@ -74,7 +75,7 @@ export default function CacheStatsPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
           <Card className="bg-gray-900 border-gray-700">
             <CardHeader>
-              <CardTitle className ="text-white">총 요청 수</CardTitle>
+              <CardTitle className="text-white">총 요청 수</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="text-4xl font-bold text-blue-400">{stats.totalRequests}</div>
@@ -83,7 +84,7 @@ export default function CacheStatsPage() {
 
           <Card className="bg-gray-900 border-gray-700">
             <CardHeader>
-              <CardTitle className ="text-white">평균 응답 시간</CardTitle>
+              <CardTitle className="text-white">평균 응답 시간</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="text-4xl font-bold text-green-400">{stats.responseTimes.average}</div>
@@ -96,7 +97,7 @@ export default function CacheStatsPage() {
 
         <Card className="bg-gray-900 border-gray-700 mb-6">
           <CardHeader>
-            <CardTitle className ="text-white">캐시 히트율</CardTitle>
+            <CardTitle className="text-white">캐시 히트율</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
@@ -147,7 +148,7 @@ export default function CacheStatsPage() {
 
         <Card className="bg-gray-900 border-gray-700">
           <CardHeader>
-            <CardTitle className ="text-white">측정 방법</CardTitle>
+            <CardTitle className="text-white">측정 방법</CardTitle>
           </CardHeader>
           <CardContent className="text-gray-300">
             <ol className="list-decimal list-inside space-y-2">

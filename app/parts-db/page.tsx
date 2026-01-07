@@ -340,18 +340,7 @@ export default function PartsDB() {
         setLoadingStage(`${selectedType} 카테고리 로딩 중...`)
         const startTime = performance.now()
 
-        // Use cached data if available
-        if (components[selectedType]) {
-          console.log(`💾 메모리에서 즉시 로드: ${selectedType}`)
-          setCurrentComponents(components[selectedType])
-          setLoading(false)
-          setLoadingStage("")
-          const loadTime = performance.now() - startTime
-          setPerformanceInfo(`메모리 로딩: ${loadTime.toFixed(2)}ms`)
-          return
-        }
-
-        // Otherwise fetch with enhanced cache
+        // 항상 fetchComponentsByCategory를 호출하여 캐시 시스템이 작동하도록 함
         console.log(`🚀 강화된 캐시로 ${selectedType} 로딩...`)
         const categoryComponents = await fetchComponentsByCategory(selectedType)
         const loadTime = performance.now() - startTime
@@ -364,7 +353,7 @@ export default function PartsDB() {
 
         setCurrentComponents(categoryComponents)
 
-        // Update the components state
+        // Update the components state for reference
         setComponents((prev) => ({
           ...prev,
           [selectedType]: categoryComponents,
@@ -381,7 +370,7 @@ export default function PartsDB() {
     }
 
     loadCategoryComponents()
-  }, [selectedType, components])
+  }, [selectedType])
 
   // 컴포넌트가 로드될 때 필터 생성
   useEffect(() => {
