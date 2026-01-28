@@ -9,6 +9,8 @@ import { useAuthState } from "react-firebase-hooks/auth"
 import { auth } from "@/lib/firebase"
 import { fetchComponents, type FirebaseComponentData } from "@/lib/fetch-components"
 import { findCpuBenchmark, findGpuBenchmark, findSsdBenchmark, findMemoryBenchmark, getCpuSocket } from "@/lib/benchmark-data"
+import { CompatibilityFlowDiagram } from "@/components/compatibility-flow-diagram"
+import { getPurposeLabel, getBudgetLabel, getBrandLabel, getDesignLabel, getPerformanceLabel, getSizeLabel } from "@/lib/survey-labels"
 
 interface RecommendedPC {
   name: string
@@ -264,6 +266,7 @@ async function getRecommendedComponents(
 
     // CPU 소켓 판별
     const cpuSocket = getCpuSocket(selectedCpu?.name || "")
+    console.log("[v0] 선택된 CPU:", selectedCpu?.name, "/ 소켓:", cpuSocket)
     
     // 2단계: 메인보드 선택 (CPU 소켓과 호환되는 것만)
     const mbComponents = firebaseData["M.B"] || []
@@ -311,9 +314,13 @@ async function getRecommendedComponents(
       })
     }
     
+    console.log("[v0] 호환되는 메인보드 개수:", filteredMbs.length)
     if (filteredMbs.length > 0) {
       filteredMbs.sort((a, b) => b.price - a.price) // 예산 내 최고가
       selectedComponents["mb"] = filteredMbs[0]
+      console.log("[v0] 선택된 메인보드:", filteredMbs[0].name)
+    } else {
+      console.log("[v0] 호환되는 메인보드를 찾을 수 없습니다! CPU 소켓:", cpuSocket)
     }
 
     // 3단계: 나머지 부품 선택 (벤치마크 있는 부품 우선)
@@ -396,7 +403,7 @@ function RecommendResultContent() {
   const [aiAnalysis, setAiAnalysis] = useState<AIAnalysisResult | null>(null)
   const [aiLoading, setAiLoading] = useState(false)
   const [aiError, setAiError] = useState<string | null>(null)
-  const [useAISelection, setUseAISelection] = useState(true) // AI 함수 호출 방식 사용 (기본값)
+  const [useAISelection, setUseAISelection] = useState(false) // 템플릿 기반 방식 사용 (안정적)
   const [aiSelectionLoading, setAiSelectionLoading] = useState(false)
   const [aiSelectedComponents, setAiSelectedComponents] = useState<Record<string, any> | null>(null)
 
@@ -555,18 +562,24 @@ function RecommendResultContent() {
         // AI 함수 호출 방식
         await requestAISelection()
       } else {
-        // 규칙 기반 방식
+        // 기존 규칙 기반 추천 (검증된 방식)
         try {
           const components = await getRecommendedComponents(purpose, budget)
           setActualComponents(components)
           setComponentsLoaded(true)
+          
+          const totalPrice = Object.values(components).reduce((sum, c) => sum + (c.price || 0), 0)
+          console.log("[v0] 추천 완료:", {
+            부품수: Object.keys(components).length,
+            총가격: totalPrice
+          })
           
           // 부품 로드 완료 후 AI 분석 요청
           if (components && Object.keys(components).length > 0) {
             requestAIAnalysis(components)
           }
         } catch (error) {
-          console.error("실제 추천 부품 로딩 실패:", error)
+          console.error("추천 실패:", error)
           setComponentsLoaded(true)
         }
       }
@@ -618,7 +631,7 @@ function RecommendResultContent() {
           ...baseConfig,
           name: "고성능 게이밍 PC",
           description: "최신 게임을 최고 옵션으로 즐길 수 있는 게이밍 전용 PC",
-          badge: "게이밍 특화",
+          badge: "게이��� 특화",
           components: {
             cpu: actualComponents?.cpu?.name || "AMD Ryzen 7 7700X",
             gpu: actualComponents?.vga?.name || "RTX 4070 Super",
@@ -1088,15 +1101,41 @@ function RecommendResultContent() {
               <div className="bg-gradient-to-br from-blue-500/10 to-blue-600/10 p-6 rounded-xl border border-blue-500/20">
                 <h3 className="font-bold text-lg text-white mb-4 flex items-center">
                   <Target className="w-6 h-6 text-blue-400 mr-2" />
-                  최적 용도
+                  귀하의 설문 답변
                 </h3>
                 <ul className="space-y-3">
-                  {recommendedPC.bestFor.map((use, index) => (
-                    <li key={index} className="flex items-start text-sm text-blue-200">
+                  <li className="flex items-start text-sm text-blue-200">
+                    <Star className="w-4 h-4 text-blue-400 mr-2 flex-shrink-0 mt-0.5" />
+                    <span><strong>용도:</strong> {getPurposeLabel(purpose)}</span>
+                  </li>
+                  <li className="flex items-start text-sm text-blue-200">
+                    <Star className="w-4 h-4 text-blue-400 mr-2 flex-shrink-0 mt-0.5" />
+                    <span><strong>예산:</strong> {getBudgetLabel(budget)}</span>
+                  </li>
+                  {brand && (
+                    <li className="flex items-start text-sm text-blue-200">
                       <Star className="w-4 h-4 text-blue-400 mr-2 flex-shrink-0 mt-0.5" />
-                      <span>{use}</span>
+                      <span><strong>브랜드:</strong> {getBrandLabel(brand)}</span>
                     </li>
-                  ))}
+                  )}
+                  {design && (
+                    <li className="flex items-start text-sm text-blue-200">
+                      <Star className="w-4 h-4 text-blue-400 mr-2 flex-shrink-0 mt-0.5" />
+                      <span><strong>디자인:</strong> {getDesignLabel(design)}</span>
+                    </li>
+                  )}
+                  {performance && (
+                    <li className="flex items-start text-sm text-blue-200">
+                      <Star className="w-4 h-4 text-blue-400 mr-2 flex-shrink-0 mt-0.5" />
+                      <span><strong>성능 우선:</strong> {getPerformanceLabel(performance)}</span>
+                    </li>
+                  )}
+                  {size && (
+                    <li className="flex items-start text-sm text-blue-200">
+                      <Star className="w-4 h-4 text-blue-400 mr-2 flex-shrink-0 mt-0.5" />
+                      <span><strong>크기:</strong> {getSizeLabel(size)}</span>
+                    </li>
+                  )}
                 </ul>
               </div>
             </div>
@@ -1171,27 +1210,18 @@ function RecommendResultContent() {
                     </div>
                   )}
                   
-                  {/* 호환성, 전력, 쿨러 */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    {/* 호환성 검증 */}
-                    <div className={`bg-white/5 p-4 rounded-lg border ${
-                      aiAnalysis.compatibility?.status === "pass" ? "border-green-500/30" :
-                      aiAnalysis.compatibility?.status === "warning" ? "border-yellow-500/30" : "border-red-500/30"
-                    }`}>
-                      <h4 className="font-semibold text-white mb-2 flex items-center">
-                        <Shield className={`w-5 h-5 mr-2 ${
-                          aiAnalysis.compatibility?.status === "pass" ? "text-green-400" :
-                          aiAnalysis.compatibility?.status === "warning" ? "text-yellow-400" : "text-red-400"
-                        }`} />
-                        호환성 검증
-                      </h4>
-                      <p className={`text-sm ${
-                        aiAnalysis.compatibility?.status === "pass" ? "text-green-300" :
-                        aiAnalysis.compatibility?.status === "warning" ? "text-yellow-300" : "text-red-300"
-                      }`}>
-                        {aiAnalysis.compatibility?.details || "호환성 정보 없음"}
-                      </p>
-                    </div>
+                  {/* 호환성 플로우 다이어그램 - 화살표로 연결 */}
+                  <div className="bg-white/5 p-6 rounded-xl border border-white/10">
+                    <CompatibilityFlowDiagram
+                      cpuSocket={actualComponents?.cpu ? getCpuSocket(actualComponents.cpu.name) : "Unknown"}
+                      mbSocket={actualComponents?.mb ? getCpuSocket(actualComponents.cpu?.name || "") : actualComponents?.mb ? getCpuSocket(actualComponents.mb.name) : "Unknown"}
+                      cpuName={actualComponents?.cpu?.name}
+                      mbName={actualComponents?.mb?.name}
+                    />
+                  </div>
+
+                  {/* 전력 및 쿨러 */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                     
                     {/* 권장 파워 */}
                     <div className="bg-white/5 p-4 rounded-lg border border-yellow-500/30">

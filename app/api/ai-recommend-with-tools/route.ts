@@ -286,7 +286,7 @@ ${JSON.stringify(coolerRec, null, 2)}
   }
 }
 
-// AI가 함수 호출로 직접 부품을 선택하는 핸들러
+// AI가 전문가 템플릿을 참고하여 함수 호출로 부품을 선택하는 핸들러
 async function handleAISelectionRequest(requestData: any) {
   const { purpose, budget, brand, performance, design, size } = requestData
 
@@ -296,14 +296,17 @@ async function handleAISelectionRequest(requestData: any) {
   // 예산 파싱
   let budgetValue = 0
   if (typeof budget === "string") {
-    if (budget.includes("mid-low")) budgetValue = 800000
-    else if (budget.includes("mid")) budgetValue = 1200000
-    else if (budget.includes("high")) budgetValue = 2000000
-    else if (budget.includes("premium")) budgetValue = 3500000
+    if (budget.includes("50만원 이하")) budgetValue = 500000
+    else if (budget.includes("50-100만원")) budgetValue = 800000
+    else if (budget.includes("100-200만원")) budgetValue = 1500000
+    else if (budget.includes("200-300만원")) budgetValue = 2500000
+    else if (budget.includes("300만원 이상")) budgetValue = 3500000
     else budgetValue = parseInt(budget.replace(/[^0-9]/g, "")) || 1500000
   } else {
     budgetValue = budget || 1500000
   }
+
+
 
   // 예산 배분 (유연한 가이드 - AI가 조정 가능)
   const budgetAllocation = {

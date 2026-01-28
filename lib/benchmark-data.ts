@@ -60,6 +60,8 @@ export const cpuBenchmarks: Record<string, { cpuMark: number; value: number; pri
   "amd ryzen 5 5600": { cpuMark: 21544, value: 171, priceUSD: 125.99 },
   "intel core i5-12400f": { cpuMark: 19569, value: 122.3, priceUSD: 159.99 },
   "amd ryzen 5 5500": { cpuMark: 19298, value: 235.4, priceUSD: 81.98 },
+  
+  "amd ryzen 5 4500": { cpuMark: 16026, value: 274.7, priceUSD: 58.33 },
   "intel core i3-14100f": { cpuMark: 15380, value: 139.2, priceUSD: 110.52 },
   "intel core i3-13100f": { cpuMark: 14664, value: 122.2, priceUSD: 119.99 },
   "intel core i3-12100f": { cpuMark: 13977, value: 155.3, priceUSD: 89.98 },
@@ -516,50 +518,75 @@ export function findSsdBenchmark(name: string): { readSpeed: number; writeSpeed:
   return null
 }
 
-// CPU 소켓 판별
+// CPU 소켓 판별 (강화 버전)
 export function getCpuSocket(cpuName: string): string {
   const name = cpuName.toLowerCase()
   
-  // Intel 12/13/14세대 (LGA1700)
-  if (name.includes("12") && (name.includes("i3") || name.includes("i5") || name.includes("i7") || name.includes("i9"))) {
+  // Intel 12/13/14세대 (LGA1700) - 더 정확한 패턴 매칭
+  if (name.match(/12\d00|13\d00|14\d00/) || 
+      (name.includes("-12") || name.includes("-13") || name.includes("-14")) ||
+      (name.includes("12세대") || name.includes("13세대") || name.includes("14세대"))) {
     return "LGA1700"
   }
-  if (name.includes("13") && (name.includes("i3") || name.includes("i5") || name.includes("i7") || name.includes("i9"))) {
+  if (name.includes("i3") && (name.includes("12") || name.includes("13") || name.includes("14"))) {
     return "LGA1700"
   }
-  if (name.includes("14") && (name.includes("i3") || name.includes("i5") || name.includes("i7") || name.includes("i9"))) {
+  if (name.includes("i5") && (name.includes("12") || name.includes("13") || name.includes("14"))) {
+    return "LGA1700"
+  }
+  if (name.includes("i7") && (name.includes("12") || name.includes("13") || name.includes("14"))) {
+    return "LGA1700"
+  }
+  if (name.includes("i9") && (name.includes("12") || name.includes("13") || name.includes("14"))) {
     return "LGA1700"
   }
   
-  // Intel 10/11세대 (LGA1200)
-  if (name.includes("10") && (name.includes("i3") || name.includes("i5") || name.includes("i7") || name.includes("i9"))) {
+  // Intel 10/11세대 (LGA1200) - 더 정확한 패턴 매칭
+  if (name.match(/10\d00|11\d00/) || 
+      (name.includes("-10") || name.includes("-11")) ||
+      (name.includes("10세대") || name.includes("11세대"))) {
     return "LGA1200"
   }
-  if (name.includes("11") && (name.includes("i3") || name.includes("i5") || name.includes("i7") || name.includes("i9"))) {
+  if (name.includes("10400") || name.includes("10500") || name.includes("10600") || 
+      name.includes("10700") || name.includes("10850") || name.includes("10900")) {
+    return "LGA1200"
+  }
+  if (name.includes("11400") || name.includes("11500") || name.includes("11600") || 
+      name.includes("11700") || name.includes("11900")) {
     return "LGA1200"
   }
   
-  // AMD Ryzen 7000/9000 시리즈 (AM5)
-  if (name.includes("ryzen") && (name.includes("7") || name.includes("9")) && 
-      (name.includes("7600") || name.includes("7700") || name.includes("7800") || name.includes("7900") || name.includes("7950") ||
-       name.includes("9600") || name.includes("9700") || name.includes("9800") || name.includes("9900") || name.includes("9950"))) {
+  // AMD Ryzen 7000/9000 시리즈 (AM5) - 더 정확한 패턴 매칭
+  if (name.includes("7700x") || name.includes("7800x") || name.includes("7900x") || name.includes("7950x")) {
+    return "AM5"
+  }
+  if (name.includes("9700x") || name.includes("9800x") || name.includes("9900x") || name.includes("9950x")) {
+    return "AM5"
+  }
+  if (name.includes("ryzen") && name.match(/7\d00|9\d00/)) {
     return "AM5"
   }
   
-  // AMD Ryzen 5000 이하 시리즈 (AM4)
-  if (name.includes("ryzen") && 
-      (name.includes("5600") || name.includes("5700") || name.includes("5800") || name.includes("5900") || name.includes("5950") ||
-       name.includes("3600") || name.includes("3700") || name.includes("3800") || name.includes("3900"))) {
+  // AMD Ryzen 5000 이하 시리즈 (AM4) - 더 정확한 패턴 매칭
+  if (name.includes("5600x") || name.includes("5700x") || name.includes("5800x") || 
+      name.includes("5900x") || name.includes("5950x")) {
+    return "AM4"
+  }
+  if (name.includes("3600") || name.includes("3700") || name.includes("3800") || name.includes("3900")) {
+    return "AM4"
+  }
+  if (name.includes("ryzen") && name.match(/5\d00|3\d00/)) {
     return "AM4"
   }
   
-  // 기본값
-  if (name.includes("intel") || name.includes("core")) {
-    return "LGA1700" // 최신 인텔 기본
+  // 기본값 (최신 세대로 추정)
+  if (name.includes("intel") || name.includes("core") || name.includes("코어")) {
+    return "LGA1700"
   }
-  if (name.includes("ryzen") || name.includes("amd")) {
-    return "AM5" // 최신 AMD 기본
+  if (name.includes("ryzen") || name.includes("amd") || name.includes("라이젠")) {
+    return "AM5"
   }
   
+  console.log("[v0] CPU 소켓 판별 실패:", cpuName)
   return "Unknown"
 }

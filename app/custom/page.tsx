@@ -640,7 +640,7 @@ export default function CustomBuild() {
 
         // 사용자별 견적 데이터 저장
         sessionStorage.setItem(customDataKey, JSON.stringify(quoteData))
-        console.log(`견적서 데이터 저장됨 [${userId || "guest"}]:`, Object.keys(quoteData))
+        console.log(`견적서 ���이터 저장됨 [${userId || "guest"}]:`, Object.keys(quoteData))
         router.push("/quote?source=custom")
       } catch (error) {
         console.error("견적서 데이터 저장 오류:", error)
