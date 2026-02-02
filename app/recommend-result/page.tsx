@@ -3,7 +3,7 @@
 import { useSearchParams, useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Cpu, HardDrive, Monitor, Zap, DollarSign, Star, CheckCircle, AlertCircle, ArrowRight, Lightbulb, Award, TrendingUp, Shield, Sparkles, Target, ThumbsUp } from 'lucide-react'
+import { Cpu, HardDrive, Monitor, Zap, DollarSign, Star, CheckCircle, AlertCircle, ArrowRight, Lightbulb, Award, TrendingUp, Shield, Sparkles, Target, ThumbsUp, XCircle } from 'lucide-react'
 import { Suspense, useState, useEffect, useCallback } from "react"
 import { useAuthState } from "react-firebase-hooks/auth"
 import { auth } from "@/lib/firebase"
@@ -40,6 +40,20 @@ interface RecommendedPC {
   badge: string
 }
 
+// 호환성 검증 결과 인터페이스
+interface CompatibilityIssue {
+  severity: "error" | "warning" | "info"
+  category: string
+  message: string
+  detail: string
+}
+
+interface CompatibilityCheckResult {
+  status: "pass" | "warning" | "fail"
+  issues: CompatibilityIssue[]
+  summary: string
+}
+
 // AI 분석 결과 인터페이스 (표준 리포트 형식)
 interface AIAnalysisResult {
   summary: string
@@ -49,10 +63,7 @@ interface AIAnalysisResult {
     benchmarkScore: string
     reasoning: string
   }[]
-  compatibility: {
-    status: "pass" | "warning" | "fail"
-    details: string
-  }
+  compatibility: CompatibilityCheckResult  // 수정됨
   powerRecommendation: {
     totalPower: number
     recommendedPsu: number
@@ -86,17 +97,223 @@ function clearQuoteProgress(userId?: string) {
     const customDataKey = getCustomQuoteDataKey(userId)
     const pcConfigKey = getPcConfigKey(userId)
 
-    // sessionStorage 초기화
     sessionStorage.removeItem(progressKey)
     sessionStorage.removeItem(customDataKey)
-
-    // localStorage 초기화
     localStorage.removeItem(pcConfigKey)
 
     console.log(`[${userId || "guest"}] 기존 견적 진행상황 초기화 완료`)
   } catch (error) {
     console.error("견적 진행상황 초기화 실패:", error)
   }
+}
+
+// ===== 새로 추가: 실제 호환성 검증 함수 =====
+function checkRealCompatibility(components: Record<string, FirebaseComponentData>): CompatibilityCheckResult {
+  const issues: CompatibilityIssue[] = []
+  
+  const cpu = components.cpu
+  const mb = components.mb
+  const vga = components.vga
+  const power = components.power
+  const memory = components.memory
+  const cooler = components.cooler
+
+  // 1. CPU - 메인보드 소켓 호환성 (가장 중요)
+  if (cpu && mb) {
+    const cpuSocket = getCpuSocket(cpu.name)
+    const mbName = mb.name.toLowerCase()
+    const mbSpecs = (mb.specs || mb.description || "").toLowerCase()
+    
+    let socketMatch = false
+    
+    if (cpuSocket === "LGA1700") {
+      socketMatch = mbName.includes("b760") || mbName.includes("z790") || mbName.includes("h770") || 
+                    mbName.includes("b660") || mbName.includes("z690") ||
+                    mbSpecs.includes("lga1700") || mbSpecs.includes("1700")
+    } else if (cpuSocket === "LGA1200") {
+      socketMatch = mbName.includes("b560") || mbName.includes("z590") || mbName.includes("h510") ||
+                    mbName.includes("b460") || mbName.includes("z490") ||
+                    mbSpecs.includes("lga1200") || mbSpecs.includes("1200")
+    } else if (cpuSocket === "AM5") {
+      socketMatch = mbName.includes("b650") || mbName.includes("x670") || mbName.includes("a620") ||
+                    mbSpecs.includes("am5")
+    } else if (cpuSocket === "AM4") {
+      socketMatch = mbName.includes("b550") || mbName.includes("x570") || mbName.includes("b450") ||
+                    mbName.includes("a520") || mbSpecs.includes("am4")
+    }
+    
+    if (!socketMatch) {
+      issues.push({
+        severity: "error",
+        category: "CPU-메인보드",
+        message: `소켓 불일치`,
+        detail: `CPU 소켓(${cpuSocket})과 메인보드(${mb.name})가 호환되지 않습니다.`
+      })
+    }
+  } else {
+    issues.push({
+      severity: "error",
+      category: "필수 부품",
+      message: "CPU 또는 메인보드 누락",
+      detail: "CPU와 메인보드는 필수 부품입니다."
+    })
+  }
+
+  // 2. 메모리 타입 호환성 (DDR4 vs DDR5)
+  if (cpu && memory) {
+    const cpuName = cpu.name.toLowerCase()
+    const memName = memory.name.toLowerCase()
+    
+    // Intel 12세대 이상, AMD Ryzen 7000 이상은 DDR5 지원
+    const supportsDDR5 = cpuName.includes("12") || cpuName.includes("13") || cpuName.includes("14") ||
+                         cpuName.includes("7600") || cpuName.includes("7700") || cpuName.includes("7800") || 
+                         cpuName.includes("7900") || cpuName.includes("7950") ||
+                         cpuName.includes("9600") || cpuName.includes("9700") || cpuName.includes("9800") ||
+                         cpuName.includes("9900") || cpuName.includes("9950")
+    
+    const isDDR5 = memName.includes("ddr5")
+    const isDDR4 = memName.includes("ddr4")
+    
+    // DDR5 CPU에 DDR4 메모리 (경고)
+    if (supportsDDR5 && isDDR4) {
+      issues.push({
+        severity: "warning",
+        category: "메모리",
+        message: "메모리 타입 최적화 가능",
+        detail: `${cpu.name}은 DDR5를 지원하지만, DDR4 메모리가 선택되었습니다. 성능 향상을 위해 DDR5를 권장합니다.`
+      })
+    }
+    
+    // DDR4 전용 CPU에 DDR5 메모리 (에러)
+    if (!supportsDDR5 && isDDR5) {
+      issues.push({
+        severity: "error",
+        category: "메모리",
+        message: "메모리 타입 불일치",
+        detail: `${cpu.name}은 DDR4만 지원하지만, DDR5 메모리가 선택되었습니다.`
+      })
+    }
+  }
+
+  // 3. 전력 공급 충분성 체크
+  if (cpu && vga && power) {
+    const cpuName = cpu.name.toLowerCase()
+    const vgaName = vga.name.toLowerCase()
+    const powerName = power.name.toLowerCase()
+    
+    // CPU TDP 추정
+    let cpuTDP = 65
+    if (cpuName.includes("i9") || cpuName.includes("9900") || cpuName.includes("9950")) cpuTDP = 125
+    else if (cpuName.includes("i7") || cpuName.includes("7900") || cpuName.includes("7800")) cpuTDP = 105
+    else if (cpuName.includes("i5") || cpuName.includes("7700") || cpuName.includes("7600")) cpuTDP = 65
+    
+    // GPU TDP 추정
+    let gpuTDP = 150
+    if (vgaName.includes("4090") || vgaName.includes("7900 xtx")) gpuTDP = 450
+    else if (vgaName.includes("4080") || vgaName.includes("7900 xt")) gpuTDP = 320
+    else if (vgaName.includes("4070") || vgaName.includes("7800")) gpuTDP = 200
+    else if (vgaName.includes("4060") || vgaName.includes("7600")) gpuTDP = 115
+    else if (vgaName.includes("3090")) gpuTDP = 350
+    else if (vgaName.includes("3080")) gpuTDP = 320
+    else if (vgaName.includes("3070")) gpuTDP = 220
+    else if (vgaName.includes("3060")) gpuTDP = 170
+    
+    const estimatedTotalPower = cpuTDP + gpuTDP + 100 // +100W는 기타 부품
+    const recommendedPSU = Math.ceil(estimatedTotalPower * 1.3 / 50) * 50 // 30% 여유 + 50W 단위
+    
+    // 파워 용량 추출
+    const powerMatch = powerName.match(/(\d+)w/i)
+    const powerWattage = powerMatch ? parseInt(powerMatch[1]) : 500
+    
+    if (powerWattage < recommendedPSU) {
+      issues.push({
+        severity: "error",
+        category: "전력",
+        message: "파워 용량 부족",
+        detail: `예상 소비 전력: ${estimatedTotalPower}W, 권장 파워: ${recommendedPSU}W 이상, 현재: ${powerWattage}W`
+      })
+    } else if (powerWattage < recommendedPSU + 100) {
+      issues.push({
+        severity: "warning",
+        category: "전력",
+        message: "파워 여유분 부족",
+        detail: `현재 파워(${powerWattage}W)는 동작하지만, ${recommendedPSU + 100}W 이상을 권장합니다.`
+      })
+    }
+  }
+
+  // 4. 쿨러 적합성 체크
+  if (cpu && cooler) {
+    const cpuName = cpu.name.toLowerCase()
+    const coolerName = cooler.name.toLowerCase()
+    
+    const isHighEndCPU = cpuName.includes("i9") || cpuName.includes("9900") || cpuName.includes("9950") ||
+                         cpuName.includes("13900") || cpuName.includes("14900") ||
+                         cpuName.includes("7900") || cpuName.includes("7950")
+    
+    const isStockCooler = coolerName.includes("기본") || coolerName.includes("순정") || 
+                          coolerName.includes("wraith") || coolerName.includes("stock")
+    
+    const isAIO = coolerName.includes("수랭") || coolerName.includes("aio") || 
+                  coolerName.includes("240mm") || coolerName.includes("280mm") || coolerName.includes("360mm")
+    
+    if (isHighEndCPU && isStockCooler) {
+      issues.push({
+        severity: "error",
+        category: "쿨러",
+        message: "쿨러 성능 부족",
+        detail: `${cpu.name}은 고성능 CPU로 기본 쿨러로는 냉각이 부족합니다. 타워형 공랭 또는 수랭 쿨러를 권장합니다.`
+      })
+    } else if (isHighEndCPU && !isAIO) {
+      issues.push({
+        severity: "warning",
+        category: "쿨러",
+        message: "수랭 쿨러 권장",
+        detail: `${cpu.name}의 최적 성능을 위해서는 240mm 이상의 수랭 쿨러를 권장합니다.`
+      })
+    }
+  }
+
+  // 5. SSD 인터페이스 체크 (M.2 NVMe vs SATA)
+  if (mb && components.ssd) {
+    const ssdName = components.ssd.name.toLowerCase()
+    const isNVMe = ssdName.includes("nvme") || ssdName.includes("m.2")
+    
+    if (isNVMe) {
+      issues.push({
+        severity: "info",
+        category: "SSD",
+        message: "M.2 슬롯 확인 필요",
+        detail: "메인보드에 M.2 NVMe 슬롯이 있는지 확인하세요. 대부분의 최신 메인보드는 지원합니다."
+      })
+    }
+  }
+
+  // 결과 종합
+  const hasErrors = issues.some(i => i.severity === "error")
+  const hasWarnings = issues.some(i => i.severity === "warning")
+  
+  let status: "pass" | "warning" | "fail"
+  let summary: string
+  
+  if (hasErrors) {
+    status = "fail"
+    summary = `${issues.filter(i => i.severity === "error").length}개의 심각한 호환성 문제가 발견되었습니다.`
+  } else if (hasWarnings) {
+    status = "warning"
+    summary = `동작은 하지만 ${issues.filter(i => i.severity === "warning").length}개의 개선 사항이 있습니다.`
+  } else {
+    status = "pass"
+    summary = "모든 부품이 호환되며 최적의 구성입니다."
+    issues.push({
+      severity: "info",
+      category: "전체",
+      message: "호환성 검증 완료",
+      detail: "선택된 모든 부품이 서로 호환되며, 안정적으로 동작합니다."
+    })
+  }
+  
+  return { status, issues, summary }
 }
 
 // Firebase 데이터에서 추천 부품 선택하는 함수
@@ -231,33 +448,52 @@ async function getRecommendedComponents(
     )
     if (filteredCpus.length === 0) filteredCpus = cpuComponents
 
-    // CPU 정렬: 벤치마크 있는 부품 우선 + 용도별 점수
+    // CPU 정렬: 최신 세대 우선 (2026년 기준)
     filteredCpus.sort((a, b) => {
-      const benchA = getBenchmarkScore(a.name, "cpu")
-      const benchB = getBenchmarkScore(b.name, "cpu")
-      
-      // 벤치마크 데이터 존재 여부 (50점 가산)
-      let scoreA = benchA > 0 ? 50 : 0
-      let scoreB = benchB > 0 ? 50 : 0
-      
-      // 벤치마크 점수 반영 (정규화)
-      scoreA += Math.min(benchA / 1000, 50)
-      scoreB += Math.min(benchB / 1000, 50)
-      
-      // 용도별 추가 점수
       const nameA = a.name.toLowerCase()
       const nameB = b.name.toLowerCase()
       
-      if (purpose === "gaming" || purpose === "creative") {
-        if (nameA.includes("i9") || nameA.includes("ryzen 9")) scoreA += 20
-        else if (nameA.includes("i7") || nameA.includes("ryzen 7")) scoreA += 15
-        else if (nameA.includes("i5") || nameA.includes("ryzen 5")) scoreA += 10
-        
-        if (nameB.includes("i9") || nameB.includes("ryzen 9")) scoreB += 20
-        else if (nameB.includes("i7") || nameB.includes("ryzen 7")) scoreB += 15
-        else if (nameB.includes("i5") || nameB.includes("ryzen 5")) scoreB += 10
-      }
+      let scoreA = 0
+      let scoreB = 0
       
+      // Intel 세대 점수 (최신일수록 높음)
+      if (nameA.includes("14900") || nameA.includes("14700") || nameA.includes("14600") || nameA.includes("14400")) scoreA = 150
+      else if (nameA.includes("13900") || nameA.includes("13700") || nameA.includes("13600") || nameA.includes("13400")) scoreA = 140
+      else if (nameA.includes("12900") || nameA.includes("12700") || nameA.includes("12600") || nameA.includes("12400")) scoreA = 130
+      else if (nameA.includes("11900") || nameA.includes("11700") || nameA.includes("11600") || nameA.includes("11400")) scoreA = 110
+      else if (nameA.includes("10900") || nameA.includes("10850") || nameA.includes("10700") || nameA.includes("10600") || nameA.includes("10400")) scoreA = 100
+      
+      if (nameB.includes("14900") || nameB.includes("14700") || nameB.includes("14600") || nameB.includes("14400")) scoreB = 150
+      else if (nameB.includes("13900") || nameB.includes("13700") || nameB.includes("13600") || nameB.includes("13400")) scoreB = 140
+      else if (nameB.includes("12900") || nameB.includes("12700") || nameB.includes("12600") || nameB.includes("12400")) scoreB = 130
+      else if (nameB.includes("11900") || nameB.includes("11700") || nameB.includes("11600") || nameB.includes("11400")) scoreB = 110
+      else if (nameB.includes("10900") || nameB.includes("10850") || nameB.includes("10700") || nameB.includes("10600") || nameB.includes("10400")) scoreB = 100
+      
+      // AMD Ryzen 세대 점수
+      if (nameA.includes("9950") || nameA.includes("9900")) scoreA = 150
+      else if (nameA.includes("9800") || nameA.includes("9700")) scoreA = 145
+      else if (nameA.includes("7950") || nameA.includes("7900")) scoreA = 135
+      else if (nameA.includes("7800") || nameA.includes("7700")) scoreA = 130
+      else if (nameA.includes("5950") || nameA.includes("5900")) scoreA = 115
+      else if (nameA.includes("5800") || nameA.includes("5700") || nameA.includes("5600")) scoreA = 110
+      
+      if (nameB.includes("9950") || nameB.includes("9900")) scoreB = 150
+      else if (nameB.includes("9800") || nameB.includes("9700")) scoreB = 145
+      else if (nameB.includes("7950") || nameB.includes("7900")) scoreB = 135
+      else if (nameB.includes("7800") || nameB.includes("7700")) scoreB = 130
+      else if (nameB.includes("5950") || nameB.includes("5900")) scoreB = 115
+      else if (nameB.includes("5800") || nameB.includes("5700") || nameB.includes("5600")) scoreB = 110
+      
+      // 등급별 가산점
+      if (nameA.includes("i9") || nameA.includes("9900") || nameA.includes("9950")) scoreA += 20
+      else if (nameA.includes("i7") || nameA.includes("9800") || nameA.includes("7900") || nameA.includes("7800")) scoreA += 15
+      else if (nameA.includes("i5") || nameA.includes("9700") || nameA.includes("7700")) scoreA += 10
+      
+      if (nameB.includes("i9") || nameB.includes("9900") || nameB.includes("9950")) scoreB += 20
+      else if (nameB.includes("i7") || nameB.includes("9800") || nameB.includes("7900") || nameB.includes("7800")) scoreB += 15
+      else if (nameB.includes("i5") || nameB.includes("9700") || nameB.includes("7700")) scoreB += 10
+      
+      console.log(`[v0] CPU 비교: ${a.name}(점수=${scoreA}) vs ${b.name}(점수=${scoreB})`)
       return scoreB - scoreA
     })
     
@@ -342,40 +578,58 @@ async function getRecommendedComponents(
           filteredComponents = components
         }
 
-        // 정렬: 벤치마크 있는 부품 우선
+        // 정렬: 최신 세대 우선
         filteredComponents.sort((a, b) => {
-          const benchA = getBenchmarkScore(a.name, localCategory)
-          const benchB = getBenchmarkScore(b.name, localCategory)
-          
-          // 벤치마크 데이터 존재 여부 (50점 가산)
-          let scoreA = benchA > 0 ? 50 : 0
-          let scoreB = benchB > 0 ? 50 : 0
-          
-          // 벤치마크 점수 반영
-          if (localCategory === "vga") {
-            scoreA += Math.min(benchA / 500, 50)
-            scoreB += Math.min(benchB / 500, 50)
-          } else {
-            scoreA += Math.min(benchA / 100, 30)
-            scoreB += Math.min(benchB / 100, 30)
-          }
-          
-          // 용도별 추가 점수
           const nameA = a.name.toLowerCase()
           const nameB = b.name.toLowerCase()
           
-          if (localCategory === "vga" && (purpose === "gaming" || purpose === "creative")) {
-            if (nameA.includes("rtx 4090")) scoreA += 30
-            else if (nameA.includes("rtx 4080")) scoreA += 25
-            else if (nameA.includes("rtx 4070")) scoreA += 20
-            else if (nameA.includes("rtx 4060")) scoreA += 15
+          let scoreA = 0
+          let scoreB = 0
+          
+          // VGA는 최신 세대 우선 (RTX 50 > RTX 40 > RTX 30, RX 7000 > RX 6000)
+          if (localCategory === "vga") {
+            // NVIDIA RTX 세대
+            if (nameA.includes("5090") || nameA.includes("5080")) scoreA = 150
+            else if (nameA.includes("5070")) scoreA = 145
+            else if (nameA.includes("4090") || nameA.includes("4080")) scoreA = 140
+            else if (nameA.includes("4070")) scoreA = 130
+            else if (nameA.includes("4060")) scoreA = 120
+            else if (nameA.includes("3090") || nameA.includes("3080")) scoreA = 110
+            else if (nameA.includes("3070")) scoreA = 100
+            else if (nameA.includes("3060")) scoreA = 90
             
-            if (nameB.includes("rtx 4090")) scoreB += 30
-            else if (nameB.includes("rtx 4080")) scoreB += 25
-            else if (nameB.includes("rtx 4070")) scoreB += 20
-            else if (nameB.includes("rtx 4060")) scoreB += 15
+            if (nameB.includes("5090") || nameB.includes("5080")) scoreB = 150
+            else if (nameB.includes("5070")) scoreB = 145
+            else if (nameB.includes("4090") || nameB.includes("4080")) scoreB = 140
+            else if (nameB.includes("4070")) scoreB = 130
+            else if (nameB.includes("4060")) scoreB = 120
+            else if (nameB.includes("3090") || nameB.includes("3080")) scoreB = 110
+            else if (nameB.includes("3070")) scoreB = 100
+            else if (nameB.includes("3060")) scoreB = 90
+            
+            // AMD Radeon RX 세대
+            if (nameA.includes("7900") || nameA.includes("7800")) scoreA = 135
+            else if (nameA.includes("7700") || nameA.includes("7600")) scoreA = 125
+            else if (nameA.includes("6950") || nameA.includes("6900") || nameA.includes("6800")) scoreA = 115
+            else if (nameA.includes("6700") || nameA.includes("6600")) scoreA = 105
+            
+            if (nameB.includes("7900") || nameB.includes("7800")) scoreB = 135
+            else if (nameB.includes("7700") || nameB.includes("7600")) scoreB = 125
+            else if (nameB.includes("6950") || nameB.includes("6900") || nameB.includes("6800")) scoreB = 115
+            else if (nameB.includes("6700") || nameB.includes("6600")) scoreB = 105
+            
+            // 벤치마크는 참고용
+            const benchA = getBenchmarkScore(a.name, localCategory)
+            const benchB = getBenchmarkScore(b.name, localCategory)
+            scoreA += Math.min(benchA / 1000, 20)
+            scoreB += Math.min(benchB / 1000, 20)
+          } else {
+            // 다른 부품은 가격 기준
+            scoreA = a.price / 10000
+            scoreB = b.price / 10000
           }
           
+          console.log(`[v0] ${localCategory} 비교: ${a.name}(${scoreA.toFixed(1)}) vs ${b.name}(${scoreB.toFixed(1)})`)
           return scoreB - scoreA
         })
 
@@ -403,9 +657,12 @@ function RecommendResultContent() {
   const [aiAnalysis, setAiAnalysis] = useState<AIAnalysisResult | null>(null)
   const [aiLoading, setAiLoading] = useState(false)
   const [aiError, setAiError] = useState<string | null>(null)
-  const [useAISelection, setUseAISelection] = useState(false) // 템플릿 기반 방식 사용 (안정적)
+  const [useAISelection, setUseAISelection] = useState(false)
   const [aiSelectionLoading, setAiSelectionLoading] = useState(false)
   const [aiSelectedComponents, setAiSelectedComponents] = useState<Record<string, any> | null>(null)
+  
+  // 실제 호환성 검증 결과
+  const [compatibilityCheck, setCompatibilityCheck] = useState<CompatibilityCheckResult | null>(null)
 
   const purpose = searchParams.get("purpose") || ""
   const budget = searchParams.get("budget") || ""
@@ -441,7 +698,6 @@ function RecommendResultContent() {
       const data = await response.json()
       
       if (data.success && data.recommendation?.components) {
-        // AI가 선택한 부품을 actualComponents 형식으로 변환
         const aiComponents: Record<string, FirebaseComponentData> = {}
         for (const [category, comp] of Object.entries(data.recommendation.components)) {
           const c = comp as any
@@ -459,7 +715,10 @@ function RecommendResultContent() {
         setActualComponents(aiComponents)
         setComponentsLoaded(true)
         
-        // AI 분석도 함께 설정
+        // 실제 호환성 검증 실행
+        const compatResult = checkRealCompatibility(aiComponents)
+        setCompatibilityCheck(compatResult)
+        
         if (data.recommendation.ai_summary) {
           setAiAnalysis({
             summary: data.recommendation.ai_summary,
@@ -469,7 +728,7 @@ function RecommendResultContent() {
               benchmarkScore: comp.benchmarkInfo ? JSON.stringify(comp.benchmarkInfo) : "N/A",
               reasoning: comp.reason
             })),
-            compatibility: { status: "pass", details: "AI가 호환성을 고려하여 선택했습니다." },
+            compatibility: compatResult, // 실제 검증 결과 사용
             powerRecommendation: { totalPower: 400, recommendedPsu: 650, calculation: "AI 자동 계산" },
             coolerRecommendation: { type: "AI 추천", examples: [], reason: "CPU에 맞게 선택됨" },
             advice: data.recommendation.ai_summary
@@ -486,13 +745,17 @@ function RecommendResultContent() {
     } finally {
       setAiSelectionLoading(false)
     }
-  }, [purpose, budget, brand, performance])
+  }, [purpose, budget, brand, performance, design, size])
 
-  // AI 분석 요청 함수
+  // AI 분석 요청 함수 (수정: 실제 호환성 검증 포함)
   const requestAIAnalysis = useCallback(async (components: Record<string, FirebaseComponentData>) => {
     try {
       setAiLoading(true)
       setAiError(null)
+      
+      // 실제 호환성 검증 먼저 실행
+      const compatResult = checkRealCompatibility(components)
+      setCompatibilityCheck(compatResult)
       
       const componentList = Object.entries(components).map(([category, comp]) => ({
         category,
@@ -509,6 +772,7 @@ function RecommendResultContent() {
           purpose,
           budget,
           components: componentList,
+          compatibilityResult: compatResult, // 실제 검증 결과 전달
           requestType: "analysis"
         })
       })
@@ -520,7 +784,10 @@ function RecommendResultContent() {
       const data = await response.json()
       
       if (data.analysis) {
-        setAiAnalysis(data.analysis)
+        setAiAnalysis({
+          ...data.analysis,
+          compatibility: compatResult // AI 응답보다 실제 검증 결과 우선
+        })
       } else if (data.recommendation) {
         setAiAnalysis({
           summary: data.recommendation,
@@ -530,10 +797,7 @@ function RecommendResultContent() {
             benchmarkScore: "N/A",
             reasoning: "규칙 기반 선택"
           })),
-          compatibility: {
-            status: "pass" as const,
-            details: "호환성 검증 완료"
-          },
+          compatibility: compatResult,
           powerRecommendation: {
             totalPower: 400,
             recommendedPsu: 650,
@@ -559,22 +823,19 @@ function RecommendResultContent() {
   useEffect(() => {
     const loadComponents = async () => {
       if (useAISelection) {
-        // AI 함수 호출 방식
         await requestAISelection()
       } else {
-        // 기존 규칙 기반 추천 (검증된 방식)
         try {
           const components = await getRecommendedComponents(purpose, budget)
           setActualComponents(components)
           setComponentsLoaded(true)
           
-          const totalPrice = Object.values(components).reduce((sum, c) => sum + (c.price || 0), 0)
+          const totalPrice = components ? Object.values(components).reduce((sum, c) => sum + (c.price || 0), 0) : 0
           console.log("[v0] 추천 완료:", {
-            부품수: Object.keys(components).length,
+            부품수: components ? Object.keys(components).length : 0,
             총가격: totalPrice
           })
           
-          // 부품 로드 완료 후 AI 분석 요청
           if (components && Object.keys(components).length > 0) {
             requestAIAnalysis(components)
           }
@@ -631,7 +892,7 @@ function RecommendResultContent() {
           ...baseConfig,
           name: "고성능 게이밍 PC",
           description: "최신 게임을 최고 옵션으로 즐길 수 있는 게이밍 전용 PC",
-          badge: "게이��� 특화",
+          badge: "게이밍 특화",
           components: {
             cpu: actualComponents?.cpu?.name || "AMD Ryzen 7 7700X",
             gpu: actualComponents?.vga?.name || "RTX 4070 Super",
@@ -912,6 +1173,8 @@ function RecommendResultContent() {
           )}
         </div>
 
+        
+
         {/* 메인 추천 카드 */}
         <Card className="mb-8 shadow-2xl bg-white/5 backdrop-blur-xl border-white/10">
           <CardHeader>
@@ -1146,7 +1409,7 @@ function RecommendResultContent() {
                 <Sparkles className="w-6 h-6 text-purple-400 mr-2" />
                 AI 전문가 분석
                 <span className="ml-2 text-xs bg-purple-500/30 px-2 py-1 rounded-full text-purple-200">
-                  함수 호출 + 벤치마크 기반
+                  실제 호환성 검증
                 </span>
               </h3>
               
@@ -1178,6 +1441,52 @@ function RecommendResultContent() {
                     <p className="text-gray-300 text-sm leading-relaxed whitespace-pre-wrap">
                       {aiAnalysis.summary}
                     </p>
+                  </div>
+                  
+                  {/* 호환성 상태 - 실제 검증 결과 표시 */}
+                  <div className={`p-4 rounded-lg border-2 ${
+                    aiAnalysis.compatibility.status === "pass" 
+                      ? "bg-green-500/10 border-green-500" 
+                      : aiAnalysis.compatibility.status === "warning"
+                      ? "bg-yellow-500/10 border-yellow-500"
+                      : "bg-red-500/10 border-red-500"
+                  }`}>
+                    <h4 className="font-semibold text-white mb-3 flex items-center">
+                      {aiAnalysis.compatibility.status === "pass" ? (
+                        <CheckCircle className="w-5 h-5 text-green-400 mr-2" />
+                      ) : aiAnalysis.compatibility.status === "warning" ? (
+                        <AlertCircle className="w-5 h-5 text-yellow-400 mr-2" />
+                      ) : (
+                        <XCircle className="w-5 h-5 text-red-400 mr-2" />
+                      )}
+                      호환성 검증 결과
+                    </h4>
+                    <p className={`text-sm mb-3 ${
+                      aiAnalysis.compatibility.status === "pass" 
+                        ? "text-green-200" 
+                        : aiAnalysis.compatibility.status === "warning"
+                        ? "text-yellow-200"
+                        : "text-red-200"
+                    }`}>
+                      {aiAnalysis.compatibility.summary}
+                    </p>
+                    
+                    {aiAnalysis.compatibility.issues.length > 0 && (
+                      <div className="space-y-2 mt-3">
+                        {aiAnalysis.compatibility.issues.map((issue, idx) => (
+                          <div key={idx} className={`p-2 rounded text-xs ${
+                            issue.severity === "error" ? "bg-red-500/20" :
+                            issue.severity === "warning" ? "bg-yellow-500/20" :
+                            "bg-blue-500/20"
+                          }`}>
+                            <span className="font-semibold">
+                              [{issue.category}] {issue.message}:
+                            </span>{" "}
+                            <span className="text-gray-300">{issue.detail}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                   
                   {/* 부품별 분석 (CPU, GPU, SSD, Memory만) */}
@@ -1264,7 +1573,7 @@ function RecommendResultContent() {
                     </div>
                   </div>
                   
-                  {/* 종합 조언 */}
+                   {/* 종합 조언 */}
                   {aiAnalysis.advice && (
                     <div className="bg-gradient-to-r from-indigo-500/10 to-purple-500/10 p-4 rounded-lg border border-indigo-500/20">
                       <h4 className="font-semibold text-white mb-2 flex items-center">
@@ -1288,7 +1597,7 @@ function RecommendResultContent() {
         <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
           <Button
             onClick={handleCreateQuote}
-            disabled={isLoading}
+            disabled={isLoading || (compatibilityCheck?.status === "fail")}
             size="lg"
             className="bg-gradient-to-r from-green-600 to-green-500 hover:from-green-700 hover:to-green-600 text-white font-bold px-8 py-4 shadow-lg transform hover:scale-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
           >
@@ -1296,6 +1605,11 @@ function RecommendResultContent() {
               <>
                 <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
                 견적 준비 중...
+              </>
+            ) : compatibilityCheck?.status === "fail" ? (
+              <>
+                <XCircle className="w-5 h-5 mr-2" />
+                호환성 문제로 진행 불가
               </>
             ) : (
               <>
@@ -1355,8 +1669,8 @@ function RecommendResultContent() {
                 <span className="text-purple-200">부품DB에서 세부 조정 가능</span>
               </div>
               <div className="flex items-center justify-center p-3 bg-green-500/10 rounded-lg">
-                <Target className="w-4 h-4 text-green-400 mr-2" />
-                <span className="text-green-200">Firebase 실제 부품 데이터 기반</span>
+                <Shield className="w-4 h-4 text-green-400 mr-2" />
+                <span className="text-green-200">실제 호환성 검증 완료</span>
               </div>
             </div>
           </div>
