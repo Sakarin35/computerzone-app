@@ -12,6 +12,7 @@ import { findCpuBenchmark, findGpuBenchmark, findSsdBenchmark, findMemoryBenchma
 import { CompatibilityFlowDiagram } from "@/components/compatibility-flow-diagram"
 import { getPurposeLabel, getBudgetLabel, getBrandLabel, getDesignLabel, getPerformanceLabel, getSizeLabel } from "@/lib/survey-labels"
 import { checkFullCompatibility, type CompatibilityResult } from "@/lib/compatibility-checker"
+import { recommendFromPresets } from "@/lib/preset-based-recommender"
 
 interface RecommendedPC {
   name: string
@@ -100,165 +101,140 @@ function clearQuoteProgress(userId?: string) {
   }
 }
 
-// Firebase 데이터에서 추천 부품 선택하는 함수
+// Category mapping
+const categoryMapping: Record<string, string> = {
+  cpu: "Cpu",
+  vga: "Vga",
+  memory: "Memory",
+  ssd: "Ssd",
+  mb: "M.B",
+  power: "Power",
+  case: "Case",
+  cooler: "Cooler"
+}
+
+// Firebase 데이터에서 추천 부품 선택하는 함수 (프리셋 기반)
 async function getRecommendedComponents(
   purpose: string,
   budget: string,
   brand: string,
-  size?: string
+  size?: string,
+  performance?: string
 ): Promise<Record<string, FirebaseComponentData> | null> {
+  console.log("[v0] ===== 프리셋 기반 추천 시작 =====")
+  console.log("[v0] 요청 파라미터:", { purpose, budget, brand, size, performance })
   try {
     console.log(`추천 부품 검색 시작 - 용도: ${purpose}, 예산: ${budget}`)
     
     const firebaseData = await fetchComponents()
     const hasFirebaseData = Object.values(firebaseData).some((arr) => arr.length > 0)
+    
+    // 선택된 부품을 저장할 객체
+    const selectedComponents: Record<string, FirebaseComponentData> = {}
 
     if (!hasFirebaseData) {
       console.log("Firebase 데이터가 없어서 기본 구성 사용")
       return null
     }
 
-    const selectedComponents: Record<string, FirebaseComponentData> = {}
-
-    // Firebase 카테고리 매핑
-    const categoryMapping: Record<string, string> = {
-      cpu: "Cpu",
-      vga: "Vga", 
-      memory: "Memory",
-      ssd: "SSD",
-      mb: "M.B",
-      power: "Power",
-      case: "Case",
-      cooler: "Cooler",
-    }
-
-    // 예산별 가격 범위 설정
-    let priceRanges: Record<string, { min: number; max: number }> = {
-      cpu: { min: 0, max: Number.POSITIVE_INFINITY },
-      vga: { min: 0, max: Number.POSITIVE_INFINITY },
-      memory: { min: 0, max: Number.POSITIVE_INFINITY },
-      ssd: { min: 0, max: Number.POSITIVE_INFINITY },
-      mb: { min: 0, max: Number.POSITIVE_INFINITY },
-      power: { min: 0, max: Number.POSITIVE_INFINITY },
-      case: { min: 0, max: Number.POSITIVE_INFINITY },
-      cooler: { min: 0, max: Number.POSITIVE_INFINITY },
-    }
-
-    // 성능 우선도에 따른 예산 배분 조정
-    let budgetMultiplier = {
-      cpu: 1.0,
-      vga: 1.0,
-      memory: 1.0,
-      ssd: 1.0,
-      mb: 1.0,
-      power: 1.0,
-      case: 1.0,
-      cooler: 1.0,
+    // ===== 전문가 프리셋 기반 추천만 사용 =====
+    console.log("[v0] 전문가 프리셋 매칭 시작...")
+    console.log("[v0] 요청: budget=" + budget + ", purpose=" + purpose + ", brand=" + brand)
+    
+    const presetRecommendation = recommendFromPresets(budget, purpose, brand, firebaseData, size, performance)
+    
+    if (presetRecommendation && Object.keys(presetRecommendation).length >= 6) {
+      console.log("[v0] ✅ 프리셋 추천 성공! 부품:", Object.keys(presetRecommendation))
+      console.log("[v0] CPU:", presetRecommendation.cpu?.name)
+      console.log("[v0] GPU:", presetRecommendation.vga?.name)
+      console.log("[v0] RAM:", presetRecommendation.memory?.name)
+      return presetRecommendation
     }
     
-    if (performance === "cpu") {
-      budgetMultiplier.cpu = 1.3  // CPU에 30% 더 투자
-      budgetMultiplier.vga = 0.85
-    } else if (performance === "gpu") {
-      budgetMultiplier.vga = 1.3  // GPU에 30% 더 투자
-      budgetMultiplier.cpu = 0.85
-    } else if (performance === "memory") {
-      budgetMultiplier.memory = 1.4  // 메모리에 40% 더 투자
-      budgetMultiplier.ssd = 1.2
-    } else if (performance === "storage") {
-      budgetMultiplier.ssd = 1.4  // SSD에 40% 더 투자
-      budgetMultiplier.memory = 0.9
-    }
-    
-    switch (budget) {
-      case "low": // 50만원 이하
-        priceRanges = {
-          cpu: { min: 0, max: Math.floor(150000 * budgetMultiplier.cpu) },
-          vga: { min: 0, max: Math.floor(200000 * budgetMultiplier.vga) },
-          memory: { min: 0, max: Math.floor(80000 * budgetMultiplier.memory) },
-          ssd: { min: 0, max: Math.floor(80000 * budgetMultiplier.ssd) },
-          mb: { min: 0, max: 100000 },
-          power: { min: 0, max: 80000 },
-          case: { min: 0, max: 60000 },
-          cooler: { min: 0, max: 40000 },
-        }
-        break
-      case "mid-low": // 50-100만원
-        priceRanges = {
-          cpu: { min: 100000, max: Math.floor(250000 * budgetMultiplier.cpu) },
-          vga: { min: 150000, max: Math.floor(400000 * budgetMultiplier.vga) },
-          memory: { min: 60000, max: Math.floor(120000 * budgetMultiplier.memory) },
-          ssd: { min: 60000, max: Math.floor(120000 * budgetMultiplier.ssd) },
-          mb: { min: 80000, max: 150000 },
-          power: { min: 60000, max: 120000 },
-          case: { min: 40000, max: 100000 },
-          cooler: { min: 30000, max: 80000 },
-        }
-        break
-      case "mid": // 100-200만원
-        priceRanges = {
-          cpu: { min: 200000, max: Math.floor(400000 * budgetMultiplier.cpu) },
-          vga: { min: 300000, max: Math.floor(700000 * budgetMultiplier.vga) },
-          memory: { min: 100000, max: Math.floor(200000 * budgetMultiplier.memory) },
-          ssd: { min: 80000, max: Math.floor(200000 * budgetMultiplier.ssd) },
-          mb: { min: 120000, max: 250000 },
-          power: { min: 100000, max: 200000 },
-          case: { min: 80000, max: 150000 },
-          cooler: { min: 50000, max: 150000 },
-        }
-        break
-      case "high": // 200-300만원
-        priceRanges = {
-          cpu: { min: 300000, max: Math.floor(600000 * budgetMultiplier.cpu) },
-          vga: { min: 600000, max: Math.floor(1200000 * budgetMultiplier.vga) },
-          memory: { min: 150000, max: Math.floor(300000 * budgetMultiplier.memory) },
-          ssd: { min: 150000, max: Math.floor(300000 * budgetMultiplier.ssd) },
-          mb: { min: 200000, max: 400000 },
-          power: { min: 150000, max: 300000 },
-          case: { min: 100000, max: 250000 },
-          cooler: { min: 100000, max: 250000 },
-        }
-        break
-      case "premium": // 300만원 이상
-        priceRanges = {
-          cpu: { min: 500000, max: Number.POSITIVE_INFINITY },
-          vga: { min: 1000000, max: Number.POSITIVE_INFINITY },
-          memory: { min: 250000, max: Number.POSITIVE_INFINITY },
-          ssd: { min: 200000, max: Number.POSITIVE_INFINITY },
-          mb: { min: 300000, max: Number.POSITIVE_INFINITY },
-          power: { min: 200000, max: Number.POSITIVE_INFINITY },
-          case: { min: 150000, max: Number.POSITIVE_INFINITY },
-          cooler: { min: 150000, max: Number.POSITIVE_INFINITY },
-        }
-        break
-    }
-    
-    console.log("[v0] 성능 우선도:", performance, "/ 예산 배분 배율:", budgetMultiplier)
+    console.log("[v0] ❌ 프리셋 매칭 완전 실패 - 데이터 부족 또는 Firebase 연결 문제")
+    return null
+  } catch (error) {
+    console.error("[v0] 추천 부품 선택 실패:", error)
+    return null
+  }
+}
 
-    // 벤치마크 점수 가져오기 함수
-    const getBenchmarkScore = (name: string, category: string): number => {
-      const lowerName = name.toLowerCase()
-      if (category === "cpu") {
-        const bench = findCpuBenchmark(lowerName)
-        return bench?.cpuMark || 0
-      } else if (category === "vga") {
-        const bench = findGpuBenchmark(lowerName)
-        return bench?.g3dMark || 0
-      } else if (category === "ssd") {
-        const bench = findSsdBenchmark(lowerName)
-        return bench?.readSpeed || 0
-      } else if (category === "memory") {
-        const bench = findMemoryBenchmark(lowerName)
-        return bench?.score || 0
+// ===== getRecommendedComponents 함수 종료 =====
+
+// 추천 결과 페이지 컴포넌트
+function RecommendResultContent() {
+  const searchParams = useSearchParams()
+  const router = useRouter()
+  const [user] = useAuthState(auth)
+  const [isLoading, setIsLoading] = useState(false)
+  const [actualComponents, setActualComponents] = useState<Record<string, FirebaseComponentData> | null>(null)
+  const [componentsLoaded, setComponentsLoaded] = useState(false)
+  
+  // 호환성 체크 상태
+  const [compatibilityResult, setCompatibilityResult] = useState<CompatibilityResult | null>(null)
+  
+  // AI 분석 상태
+  const [aiAnalysis, setAiAnalysis] = useState<AIAnalysisResult | null>(null)
+  const [aiLoading, setAiLoading] = useState(false)
+  const [aiError, setAiError] = useState<string | null>(null)
+  const [useAISelection, setUseAISelection] = useState(false) // 템플릿 기반 방식 사용 (안정적)
+  const [aiSelectionLoading, setAiSelectionLoading] = useState(false)
+  const [aiSelectedComponents, setAiSelectedComponents] = useState<Record<string, any> | null>(null)
+
+  const purpose = searchParams.get("purpose") || ""
+  const budget = searchParams.get("budget") || ""
+  const brand = searchParams.get("brand") || ""
+  const performance = searchParams.get("performance") || ""
+  const design = searchParams.get("design") || ""
+  const size = searchParams.get("size") || ""
+
+  // 실제 Firebase 부품 데이터 로드
+  useEffect(() => {
+    const loadComponents = async () => {
+      if (useAISelection) {
+        // AI 함수 호출 방식
+        await requestAISelection()
+      } else {
+        // 기존 규칙 기반 추천 (검증된 방식)
+        try {
+          const components = await getRecommendedComponents(purpose, budget, brand, size, performance)
+          setActualComponents(components)
+          setComponentsLoaded(true)
+          
+          const totalPrice = Object.values(components).reduce((sum, c) => sum + (c.price || 0), 0)
+          console.log("[v0] 추천 완료:", {
+            부품수: Object.keys(components).length,
+            총가격: totalPrice
+          })
+          
+          // 부품 로드 완료 후 호환성 체크 실행
+          if (components && Object.keys(components).length > 0) {
+            const performancePriority = performance && ["cpu", "gpu", "memory", "storage"].includes(performance) 
+              ? (performance as "cpu" | "gpu" | "memory" | "storage")
+              : undefined
+            const compatResult = checkFullCompatibility(components, performancePriority)
+            setCompatibilityResult(compatResult)
+            console.log("[v0] 호환성 체크 결과:", {
+              호환여부: compatResult.isCompatible,
+              점수: compatResult.score,
+              치명적문제: compatResult.issues.length,
+              경고: compatResult.warnings.length
+            })
+            
+            // AI 분석도 요청
+            requestAIAnalysis(components)
+          }
+        } catch (error) {
+          console.error("추천 실패:", error)
+          setComponentsLoaded(true)
+        }
       }
-      return 0
     }
 
-    // 헬퍼 함수: 노트북용 부품 체크
-    const isLaptopComponent = (comp: FirebaseComponentData): boolean => {
-      const text = `${comp.name} ${comp.description || ""} ${comp.specs || ""}`.toLowerCase()
-      return text.includes("노트북") || text.includes("laptop") || text.includes("sodimm") || text.includes("so-dimm")
+    if (purpose && budget) {
+      loadComponents()
     }
+  }, [purpose, budget, useAISelection, requestAIAnalysis, requestAISelection])
     
     // 헬퍼 함수: 폼팩터 추출
     const getFormFactor = (text: string): string[] => {
@@ -468,40 +444,6 @@ async function getRecommendedComponents(
       }
     })
 
-    console.log(`추천 부품 선택 완료: ${Object.keys(selectedComponents).length}개 카테고리`)
-    return selectedComponents
-  } catch (error) {
-    console.error("추천 부품 선택 실패:", error)
-    return null
-  }
-}
-
-function RecommendResultContent() {
-  const searchParams = useSearchParams()
-  const router = useRouter()
-  const [user] = useAuthState(auth)
-  const [isLoading, setIsLoading] = useState(false)
-  const [actualComponents, setActualComponents] = useState<Record<string, FirebaseComponentData> | null>(null)
-  const [componentsLoaded, setComponentsLoaded] = useState(false)
-  
-  // 호환성 체크 상태
-  const [compatibilityResult, setCompatibilityResult] = useState<CompatibilityResult | null>(null)
-  
-  // AI 분석 상태
-  const [aiAnalysis, setAiAnalysis] = useState<AIAnalysisResult | null>(null)
-  const [aiLoading, setAiLoading] = useState(false)
-  const [aiError, setAiError] = useState<string | null>(null)
-  const [useAISelection, setUseAISelection] = useState(false) // 템플릿 기반 방식 사용 (안정적)
-  const [aiSelectionLoading, setAiSelectionLoading] = useState(false)
-  const [aiSelectedComponents, setAiSelectedComponents] = useState<Record<string, any> | null>(null)
-
-  const purpose = searchParams.get("purpose") || ""
-  const budget = searchParams.get("budget") || ""
-  const brand = searchParams.get("brand") || ""
-  const performance = searchParams.get("performance") || ""
-  const design = searchParams.get("design") || ""
-  const size = searchParams.get("size") || ""
-
   // AI 함수 호출 방식으로 부품 선택 요청
   const requestAISelection = useCallback(async () => {
     try {
@@ -652,7 +594,7 @@ function RecommendResultContent() {
       } else {
         // 기존 규칙 기반 추천 (검증된 방식)
         try {
-          const components = await getRecommendedComponents(purpose, budget, brand)
+          const components = await getRecommendedComponents(purpose, budget, brand, size, performance)
           setActualComponents(components)
           setComponentsLoaded(true)
           
@@ -664,7 +606,10 @@ function RecommendResultContent() {
           
           // 부품 로드 완료 후 호환성 체크 실행
           if (components && Object.keys(components).length > 0) {
-            const compatResult = checkFullCompatibility(components)
+            const performancePriority = performance && ["cpu", "gpu", "memory", "storage"].includes(performance) 
+              ? (performance as "cpu" | "gpu" | "memory" | "storage")
+              : undefined
+            const compatResult = checkFullCompatibility(components, performancePriority)
             setCompatibilityResult(compatResult)
             console.log("[v0] 호환성 체크 결과:", {
               호환여부: compatResult.isCompatible,
@@ -1574,4 +1519,4 @@ export default function RecommendResult() {
       <RecommendResultContent />
     </Suspense>
   )
-}
+}\

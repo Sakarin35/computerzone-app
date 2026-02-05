@@ -1,0 +1,136 @@
+export interface ExpertPreset {
+  id: string
+  price: number
+  cpu: string
+  ram: string
+  gpu: string
+  purpose: "gaming" | "office" | "creative" | "general"
+  priceRange: "low" | "mid-low" | "mid" | "high" | "premium"
+}
+
+export const expertPresets: ExpertPreset[] = [
+  // 💰 100만원 미만 (가성비·사무용)
+  { id: "PC_i51912", price: 623000, cpu: "i5-12400", ram: "8GB", gpu: "내장그래픽", purpose: "office", priceRange: "low" },
+  { id: "PC_i51654", price: 684000, cpu: "i5-12400", ram: "8GB", gpu: "내장그래픽", purpose: "office", priceRange: "low" },
+  { id: "PC_i51612", price: 809000, cpu: "i5-12400", ram: "8GB", gpu: "내장그래픽", purpose: "office", priceRange: "low" },
+  { id: "PC_i51599", price: 828000, cpu: "울트라 5 225", ram: "8GB", gpu: "내장그래픽", purpose: "office", priceRange: "low" },
+  { id: "PC_R7810", price: 849000, cpu: "라이젠7 7745", ram: "8GB", gpu: "내장그래픽", purpose: "office", priceRange: "low" },
+  { id: "PC_R7812", price: 876000, cpu: "라이젠7 7745", ram: "8GB", gpu: "내장그래픽", purpose: "office", priceRange: "low" },
+  { id: "PC_R51894", price: 881000, cpu: "라이젠5 5600", ram: "8GB", gpu: "RTX 3050", purpose: "gaming", priceRange: "low" },
+  { id: "PC_R51893", price: 885000, cpu: "라이젠5 5600", ram: "8GB", gpu: "GTX 1660 SUPER", purpose: "gaming", priceRange: "low" },
+  { id: "PC_R51892", price: 890000, cpu: "라이젠5 5600", ram: "8GB", gpu: "RX 6600", purpose: "gaming", priceRange: "low" },
+  { id: "PC_i51624", price: 953000, cpu: "울트라 5 225", ram: "16GB", gpu: "내장그래픽", purpose: "office", priceRange: "low" },
+  { id: "PC_R51931", price: 960000, cpu: "라이젠5 5600", ram: "8GB", gpu: "RX 6600", purpose: "gaming", priceRange: "low" },
+
+  // 💸 100만원대 (게이밍 입문·중급)
+  { id: "PC_i51617", price: 1013000, cpu: "i5-14400F", ram: "16GB", gpu: "RTX 3050", purpose: "gaming", priceRange: "mid-low" },
+  { id: "PC_R51891", price: 1142000, cpu: "라이젠5 7400F", ram: "8GB", gpu: "RX 7600", purpose: "gaming", priceRange: "mid-low" },
+  { id: "PC_i51657", price: 1164000, cpu: "i5-14400F", ram: "16GB", gpu: "RTX 3050", purpose: "gaming", priceRange: "mid-low" },
+  { id: "PC_j51640", price: 1246000, cpu: "i5-14400F", ram: "16GB", gpu: "RTX 3050", purpose: "gaming", priceRange: "mid-low" },
+  { id: "PC_R51859", price: 1252000, cpu: "라이젠5 7645", ram: "8GB", gpu: "RTX 5060", purpose: "gaming", priceRange: "mid-low" },
+  { id: "PC_i51627", price: 1302000, cpu: "i5-14400F", ram: "16GB", gpu: "RTX 3050", purpose: "gaming", priceRange: "mid-low" },
+  { id: "PC_i51655", price: 1324000, cpu: "i5-14400F", ram: "16GB", gpu: "RTX 5060", purpose: "gaming", priceRange: "mid-low" },
+  { id: "PC_R51939", price: 1383000, cpu: "라이젠5 7645", ram: "8GB", gpu: "RTX 5060", purpose: "gaming", priceRange: "mid-low" },
+  { id: "PC_i51656", price: 1392000, cpu: "i5-14400F", ram: "16GB", gpu: "RTX 5060", purpose: "gaming", priceRange: "mid-low" },
+  { id: "PC_R51941", price: 1400000, cpu: "라이젠5 7645", ram: "16GB", gpu: "RX 9060", purpose: "gaming", priceRange: "mid-low" },
+  { id: "PC_R51847", price: 1444000, cpu: "라이젠5 7645", ram: "16GB", gpu: "RX 9060", purpose: "gaming", priceRange: "mid-low" },
+  { id: "PC_R51845", price: 1475000, cpu: "라이젠5 7645", ram: "16GB", gpu: "RX 9060", purpose: "gaming", priceRange: "mid-low" },
+  { id: "PC_R51945", price: 1538000, cpu: "라이젠5 7500X3D", ram: "16GB", gpu: "RTX 5060", purpose: "gaming", priceRange: "mid-low" },
+  { id: "PC_R51947", price: 1563000, cpu: "라이젠5 7500X3D", ram: "16GB", gpu: "RTX 5060", purpose: "gaming", priceRange: "mid-low" },
+  { id: "PC_i51623", price: 1601000, cpu: "울트라 5 225F", ram: "32GB", gpu: "RTX 5060", purpose: "creative", priceRange: "mid-low" },
+  { id: "PC_R51932", price: 1639000, cpu: "라이젠5 7500F", ram: "16GB", gpu: "RTX 5060 Ti", purpose: "gaming", priceRange: "mid-low" },
+  { id: "PC_R51928", price: 1688000, cpu: "라이젠5 7400F", ram: "32GB", gpu: "RTX 5060", purpose: "creative", priceRange: "mid-low" },
+  { id: "PC_R7815", price: 1690000, cpu: "라이젠7 7800X3D", ram: "16GB", gpu: "RX 9060 XT", purpose: "gaming", priceRange: "mid-low" },
+  { id: "PC_i51594", price: 1709000, cpu: "울트라 5 225F", ram: "32GB", gpu: "RTX 5060", purpose: "creative", priceRange: "mid-low" },
+  { id: "PC_R51937", price: 1722000, cpu: "라이젠5 9600X", ram: "16GB", gpu: "RTX 5060", purpose: "gaming", priceRange: "mid-low" },
+  { id: "PC_R51883", price: 1751000, cpu: "라이젠5 9600X", ram: "16GB", gpu: "RX 9060 XT", purpose: "gaming", priceRange: "mid-low" },
+  { id: "PC_R51873", price: 1772000, cpu: "라이젠5 9600X", ram: "16GB", gpu: "RTX 5060", purpose: "gaming", priceRange: "mid-low" },
+  { id: "PC_R51897", price: 1773000, cpu: "울트라 5 225", ram: "16GB", gpu: "RTX 5060", purpose: "gaming", priceRange: "mid-low" },
+  { id: "PC_R51903", price: 1853000, cpu: "라이젠5 9600X", ram: "16GB", gpu: "RTX 5060", purpose: "gaming", priceRange: "mid-low" },
+  { id: "PC_i7751", price: 1890000, cpu: "울트라 7 265K", ram: "16GB", gpu: "RTX 5060", purpose: "gaming", priceRange: "mid-low" },
+  { id: "PC_R51851", price: 1904000, cpu: "라이젠5 7645", ram: "16GB", gpu: "RTX 5060", purpose: "gaming", priceRange: "mid-low" },
+  { id: "PC_R7814", price: 1983000, cpu: "라이젠7 7800X3D", ram: "16GB", gpu: "RTX 5060 Ti", purpose: "gaming", priceRange: "mid-low" },
+
+  // 💎 200만원대 이상 (고성능 게이밍·작업용)
+  { id: "PC_R51930", price: 2043000, cpu: "라이젠5 9600X", ram: "32GB", gpu: "RTX 5060 Ti", purpose: "creative", priceRange: "mid" },
+  { id: "PC_R51912", price: 2051000, cpu: "라이젠5 7400F", ram: "32GB", gpu: "RTX 5060", purpose: "creative", priceRange: "mid" },
+  { id: "PC_i7752", price: 2071000, cpu: "울트라 7 265K", ram: "16GB", gpu: "RTX 5060 Ti", purpose: "gaming", priceRange: "mid" },
+  { id: "PC_R7813", price: 2083000, cpu: "라이젠7 7745", ram: "16GB", gpu: "RTX 5070", purpose: "gaming", priceRange: "mid" },
+  { id: "PC_i51633", price: 2201000, cpu: "울트라 5 245KF", ram: "32GB", gpu: "RTX 5060 Ti", purpose: "creative", priceRange: "mid" },
+  { id: "PC_R7796", price: 2252000, cpu: "라이젠7 7800X3D", ram: "16GB", gpu: "RX 9060 XT", purpose: "gaming", priceRange: "mid" },
+  { id: "PC_R7780", price: 2310000, cpu: "라이젠7 7800X3D", ram: "16GB", gpu: "RTX 5060", purpose: "gaming", priceRange: "mid" },
+  { id: "PC_i51649", price: 2378000, cpu: "울트라 5 225F", ram: "16GB", gpu: "RTX 5070", purpose: "gaming", priceRange: "mid" },
+  { id: "PC_R7806", price: 2412000, cpu: "라이젠7 9700X", ram: "16GB", gpu: "RX 9070", purpose: "gaming", priceRange: "mid" },
+  { id: "PC_i7740", price: 2445000, cpu: "울트라 7 265KF", ram: "32GB", gpu: "RTX 5060 Ti", purpose: "creative", priceRange: "mid" },
+  { id: "PC_R51953", price: 2473000, cpu: "라이젠5 9600X", ram: "32GB", gpu: "RTX 5070", purpose: "creative", priceRange: "mid" },
+  { id: "PC_R7794", price: 2479000, cpu: "라이젠7 7745", ram: "16GB", gpu: "RTX 5060 Ti", purpose: "gaming", priceRange: "mid" },
+  { id: "PC_i7753", price: 2515000, cpu: "울트라 7 265K", ram: "16GB", gpu: "RTX 5070", purpose: "gaming", priceRange: "mid" },
+  { id: "PC_i7735", price: 2574000, cpu: "울트라 7 265K", ram: "16GB", gpu: "RTX 5060 Ti", purpose: "gaming", priceRange: "mid" },
+  { id: "PC_R9202", price: 2789000, cpu: "라이젠9 7945", ram: "32GB", gpu: "RTX 5070", purpose: "creative", priceRange: "mid" },
+  { id: "PC_R7800", price: 2904000, cpu: "라이젠7 7800X3D", ram: "16GB", gpu: "RTX 5070", purpose: "gaming", priceRange: "high" },
+  { id: "PC_R7801", price: 2918000, cpu: "라이젠7 7800X3D", ram: "32GB", gpu: "RTX 5070", purpose: "creative", priceRange: "high" },
+  { id: "PC_R7777", price: 3091000, cpu: "라이젠7 7800X3D", ram: "32GB", gpu: "RX 9070 XT", purpose: "creative", priceRange: "high" },
+  { id: "PC_R7798", price: 3124000, cpu: "라이젠7 7800X3D", ram: "16GB", gpu: "RTX 5070", purpose: "gaming", priceRange: "high" },
+  { id: "PC_R7805", price: 3209000, cpu: "라이젠7 9800X3D", ram: "32GB", gpu: "RX 9070 XT", purpose: "creative", priceRange: "high" },
+  { id: "PC_R7793", price: 3214000, cpu: "라이젠7 7800X3D", ram: "32GB", gpu: "RTX 5070", purpose: "creative", priceRange: "high" },
+  { id: "PC_R7788", price: 3240000, cpu: "라이젠7 9800X3D", ram: "32GB", gpu: "RTX 5070", purpose: "creative", priceRange: "high" },
+  { id: "PC_R7758", price: 3317000, cpu: "라이젠7 9800X3D", ram: "32GB", gpu: "RX 9070 XT", purpose: "creative", priceRange: "high" },
+  { id: "PC_i7731W", price: 3378000, cpu: "울트라 7 265K", ram: "32GB", gpu: "RTX 5060", purpose: "creative", priceRange: "high" },
+  { id: "PC_R7807", price: 3450000, cpu: "라이젠7 7800X3D", ram: "32GB", gpu: "RTX 5070 Ti", purpose: "creative", priceRange: "high" },
+  { id: "PC_R7769W", price: 3559000, cpu: "라이젠7 9700X", ram: "32GB", gpu: "RTX 5060 Ti", purpose: "creative", priceRange: "premium" },
+  { id: "PC_i7748W", price: 3626000, cpu: "울트라 7 265K", ram: "32GB", gpu: "RTX 5060 Ti", purpose: "creative", priceRange: "premium" },
+]
+
+// 프리셋 검색 함수
+export function findMatchingPresets(
+  budget: string,
+  purpose: string,
+  brand?: string,
+  maxResults: number = 5
+): ExpertPreset[] {
+  // 예산 범위 매핑 (사용자 설문지와 정확히 일치)
+  const budgetRanges: Record<string, { min: number; max: number }> = {
+    low: { min: 0, max: 500000 },           // 50만원 이하
+    "mid-low": { min: 500000, max: 1000000 }, // 50-100만원
+    mid: { min: 1000000, max: 2000000 },      // 100-200만원
+    high: { min: 2000000, max: 3000000 },     // 200-300만원
+    premium: { min: 3000000, max: 10000000 }, // 300만원 이상
+  }
+
+  const range = budgetRanges[budget] || budgetRanges["mid"]
+
+  // 용도 매핑 (사용자 입력 -> 프리셋 용도)
+  const purposeMap: Record<string, string[]> = {
+    gaming: ["gaming"],
+    office: ["office"],
+    creative: ["creative", "general"],
+    general: ["general", "office"],
+  }
+
+  const targetPurposes = purposeMap[purpose] || ["general"]
+
+  // 필터링
+  let filtered = expertPresets.filter((preset) => {
+    const inBudget = preset.price >= range.min && preset.price <= range.max
+    const matchPurpose = targetPurposes.includes(preset.purpose)
+
+    // 브랜드 필터링
+    let matchBrand = true
+    if (brand && brand !== "no-preference" && brand !== "dont-care") {
+      const cpuLower = preset.cpu.toLowerCase()
+      if (brand === "intel-nvidia") {
+        matchBrand = cpuLower.includes("i5") || cpuLower.includes("i7") || cpuLower.includes("i9") || cpuLower.includes("울트라")
+      } else if (brand === "amd-radeon") {
+        matchBrand = cpuLower.includes("라이젠") || cpuLower.includes("ryzen")
+      }
+    }
+
+    return inBudget && matchPurpose && matchBrand
+  })
+
+  // 가격순 정렬
+  filtered.sort((a, b) => b.price - a.price)
+
+  // 상위 N개 반환
+  return filtered.slice(0, maxResults)
+}

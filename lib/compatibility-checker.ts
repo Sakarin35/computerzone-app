@@ -17,6 +17,8 @@ export interface CompatibilityResult {
   info: CompatibilityIssue[]
 }
 
+export type PerformancePriority = "cpu" | "gpu" | "memory" | "storage" | null
+
 /**
  * 종합 호환성 체크 함수
  * - CPU-메인보드 소켓 호환성
@@ -26,7 +28,8 @@ export interface CompatibilityResult {
  * - 파워 용량 체크
  */
 export function checkFullCompatibility(
-  components: Record<string, FirebaseComponentData>
+  components: Record<string, FirebaseComponentData>,
+  performance?: PerformancePriority
 ): CompatibilityResult {
   const issues: CompatibilityIssue[] = []
   const warnings: CompatibilityIssue[] = []

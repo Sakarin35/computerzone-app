@@ -1,7 +1,7 @@
 // 2026년 최신 벤치마크 데이터 (PassMark 기준)
 
 // CPU 벤치마크 데이터
-export const cpuBenchmarks: Record<string, { cpuMark: number; value: number; priceUSD: number }> = {
+export const cpuBenchmarks: Record<string, { cpuMark: number; value: number; priceUSD: number; socket?: string }> = {
   // Intel Core Ultra (최신)
   "intel core ultra 9 285k": { cpuMark: 67423, value: 130.7, priceUSD: 516 },
   "intel core ultra 9 285": { cpuMark: 57344, value: 106.8, priceUSD: 536.99 },
@@ -154,7 +154,7 @@ export const gpuBenchmarks: Record<string, { g3dMark: number; value: number; pri
 }
 
 // SSD 벤치마크 데이터
-export const ssdBenchmarks: Record<string, { diskRating: number; value: number; priceUSD: number }> = {
+export const ssdBenchmarks: Record<string, { diskRating: number; value: number; priceUSD: number; readSpeed?: number }> = {
   "samsung 9100 pro 4tb": { diskRating: 87541, value: 145.9, priceUSD: 599.99 },
   "samsung 9100 pro 2tb": { diskRating: 86065, value: 273.2, priceUSD: 314.99 },
   "crucial t705 4tb": { diskRating: 77065, value: 167.5, priceUSD: 459.99 },
@@ -177,7 +177,7 @@ export const ssdBenchmarks: Record<string, { diskRating: number; value: number; 
 }
 
 // Memory 벤치마크 데이터
-export const memoryBenchmarks: Record<string, { memMark: number; value: number; priceUSD: number }> = {
+export const memoryBenchmarks: Record<string, { memMark: number; value: number; priceUSD: number; score?: number }> = {
   "corsair vengeance rgb ddr5-6400": { memMark: 4285, value: 35.9, priceUSD: 119.45 },
   "g.skill trident z5 ddr5-6400": { memMark: 4230, value: 37.8, priceUSD: 111.99 },
   "kingston fury beast ddr5-6000": { memMark: 3980, value: 42.1, priceUSD: 94.52 },

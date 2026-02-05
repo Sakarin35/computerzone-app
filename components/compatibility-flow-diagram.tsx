@@ -23,7 +23,7 @@ export function CompatibilityFlowDiagram({
     <div className="space-y-6">
       <h3 className="text-lg font-semibold flex items-center gap-2 text-white">
         <Box className="w-5 h-5 text-primary text-white" />
-        호환성 체크 다이어그램
+        호환성 확인
       </h3>
 
       {/* CPU → 메인보드 호환성 */}
