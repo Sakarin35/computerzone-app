@@ -234,215 +234,7 @@ function RecommendResultContent() {
     if (purpose && budget) {
       loadComponents()
     }
-  }, [purpose, budget, useAISelection, requestAIAnalysis, requestAISelection])
-    
-    // 헬퍼 함수: 폼팩터 추출
-    const getFormFactor = (text: string): string[] => {
-      const lower = text.toLowerCase()
-      const factors: string[] = []
-      if (lower.includes("e-atx") || lower.includes("eatx")) factors.push("E-ATX")
-      if (lower.includes("atx") && !lower.includes("e-atx") && !lower.includes("m-atx") && !lower.includes("micro")) factors.push("ATX")
-      if (lower.includes("m-atx") || lower.includes("micro atx") || lower.includes("micro-atx") || lower.includes("matx")) factors.push("M-ATX")
-      if (lower.includes("mini-itx") || lower.includes("mini itx") || lower.includes("mitx")) factors.push("Mini-ITX")
-      return factors
-    }
-    
-    // 1단계: CPU 먼저 선택 (데스크탑용만, 브랜드 필터링)
-    const cpuComponents = firebaseData["Cpu"] || []
-    const cpuPriceRange = priceRanges["cpu"]
-    let filteredCpus = cpuComponents.filter((comp) => {
-      const inPriceRange = comp.price >= cpuPriceRange.min && comp.price <= cpuPriceRange.max
-      const isDesktop = !isLaptopComponent(comp)
-      
-      // 브랜드 필터링
-      let brandMatch = true
-      if (brand && brand !== "no-preference") {
-        const compText = `${comp.name} ${comp.description || ""}`.toLowerCase()
-        if (brand === "intel-nvidia") {
-          brandMatch = compText.includes("intel") || compText.includes("인텔")
-        } else if (brand === "amd-radeon") {
-          brandMatch = compText.includes("amd") || compText.includes("ryzen") || compText.includes("라이젠")
-        } else if (brand === "intel-amd") {
-          brandMatch = compText.includes("intel") || compText.includes("인텔") || compText.includes("amd") || compText.includes("ryzen")
-        }
-      }
-      
-      return inPriceRange && isDesktop && brandMatch
-    })
-    if (filteredCpus.length === 0) {
-      filteredCpus = cpuComponents.filter((comp) => !isLaptopComponent(comp))
-    }
-
-    // CPU 정렬: 벤치마크 점수 기반 (PassMark cpuMark 순)
-    filteredCpus.sort((a, b) => {
-      const benchA = findCpuBenchmark(a.name)
-      const benchB = findCpuBenchmark(b.name)
-      
-      const scoreA = benchA?.cpuMark || 0
-      const scoreB = benchB?.cpuMark || 0
-      
-      console.log(`[v0] CPU 비교: ${a.name}(벤치=${scoreA}) vs ${b.name}(벤치=${scoreB})`)
-      return scoreB - scoreA
-    })
-    
-    const selectedCpu = filteredCpus[0]
-    if (selectedCpu) selectedComponents["cpu"] = selectedCpu
-
-    // CPU 소켓 판별
-    const cpuSocket = getCpuSocket(selectedCpu?.name || "")
-    console.log("[v0] 선택된 CPU:", selectedCpu?.name, "/ 소켓:", cpuSocket)
-    
-    // 2단계: 메인보드 선택 (CPU 소켓과 호환되는 것만)
-    const mbComponents = firebaseData["M.B"] || []
-    const mbPriceRange = priceRanges["mb"]
-    let filteredMbs = mbComponents.filter((comp) => {
-      const inPriceRange = comp.price >= mbPriceRange.min && comp.price <= mbPriceRange.max
-      const mbName = comp.name.toLowerCase()
-      const mbSpecs = (comp.specs || comp.description || "").toLowerCase()
-      
-      // 소켓 호환성 체크
-      let socketMatch = true
-      if (cpuSocket === "LGA1700") {
-        socketMatch = mbName.includes("b760") || mbName.includes("z790") || mbName.includes("h770") || 
-                      mbSpecs.includes("lga1700") || mbSpecs.includes("1700")
-      } else if (cpuSocket === "LGA1200") {
-        socketMatch = mbName.includes("b560") || mbName.includes("z590") || mbName.includes("h510") ||
-                      mbSpecs.includes("lga1200") || mbSpecs.includes("1200")
-      } else if (cpuSocket === "AM5") {
-        socketMatch = mbName.includes("b650") || mbName.includes("x670") || mbName.includes("a620") ||
-                      mbSpecs.includes("am5")
-      } else if (cpuSocket === "AM4") {
-        socketMatch = mbName.includes("b550") || mbName.includes("x570") || mbName.includes("b450") ||
-                      mbSpecs.includes("am4")
-      }
-      
-      return inPriceRange && socketMatch
-    })
-    
-    // 호환되는 메인보드가 없으면 소켓 조건만으로 재검색
-    if (filteredMbs.length === 0) {
-      filteredMbs = mbComponents.filter((comp) => {
-        const mbName = comp.name.toLowerCase()
-        const mbSpecs = (comp.specs || comp.description || "").toLowerCase()
-        
-        if (cpuSocket === "LGA1700") {
-          return mbName.includes("b760") || mbName.includes("z790") || mbName.includes("h770") || mbSpecs.includes("lga1700")
-        } else if (cpuSocket === "LGA1200") {
-          return mbName.includes("b560") || mbName.includes("z590") || mbName.includes("h510") || mbSpecs.includes("lga1200")
-        } else if (cpuSocket === "AM5") {
-          return mbName.includes("b650") || mbName.includes("x670") || mbName.includes("a620") || mbSpecs.includes("am5")
-        } else if (cpuSocket === "AM4") {
-          return mbName.includes("b550") || mbName.includes("x570") || mbName.includes("b450") || mbSpecs.includes("am4")
-        }
-        return true
-      })
-    }
-    
-    console.log("[v0] 호환되는 메인보드 개수:", filteredMbs.length)
-    if (filteredMbs.length > 0) {
-      filteredMbs.sort((a, b) => b.price - a.price) // 예산 내 최고가
-      selectedComponents["mb"] = filteredMbs[0]
-      console.log("[v0] 선택된 메인보드:", filteredMbs[0].name)
-    } else {
-      console.log("[v0] 호환되는 메인보드를 찾을 수 없습니다! CPU 소켓:", cpuSocket)
-    }
-
-    // 메인보드 폼팩터 추출 (케이스 매칭에 사용)
-    const selectedMbFormFactors = getFormFactor(`${selectedComponents["mb"]?.name || ""} ${selectedComponents["mb"]?.specs || ""}`)
-    console.log("[v0] 선택된 메인보드 폼팩터:", selectedMbFormFactors)
-    
-    // 3단계: 나머지 부품 선택 (데스크탑용만, 브랜드/크기/성능 필터링)
-    const remainingCategories = ["vga", "memory", "ssd", "power", "case", "cooler"]
-    
-    remainingCategories.forEach((localCategory) => {
-      const firebaseCategory = categoryMapping[localCategory]
-      const components = firebaseData[firebaseCategory]
-      
-      if (components && components.length > 0) {
-        let filteredComponents = [...components]
-        const priceRange = priceRanges[localCategory]
-
-        filteredComponents = filteredComponents.filter((comp) => {
-          const inPriceRange = comp.price >= priceRange.min && comp.price <= priceRange.max
-          const isDesktop = !isLaptopComponent(comp)
-          
-          // 브랜드 필터링 (VGA만)
-          let brandMatch = true
-          if (localCategory === "vga" && brand && brand !== "no-preference") {
-            const compText = `${comp.name} ${comp.description || ""}`.toLowerCase()
-            if (brand === "intel-nvidia") {
-              brandMatch = compText.includes("nvidia") || compText.includes("geforce") || compText.includes("rtx") || compText.includes("gtx")
-            } else if (brand === "amd-radeon") {
-              brandMatch = compText.includes("amd") || compText.includes("radeon") || compText.includes("rx")
-            }
-          }
-          
-          // 케이스 크기 필터링 (메인보드 폼팩터와 호환되는 케이스만)
-          let sizeMatch = true
-          if (localCategory === "case" && selectedMbFormFactors.length > 0) {
-            const caseFormFactors = getFormFactor(`${comp.name} ${comp.description || ""} ${comp.specs || ""}`)
-            console.log(`[v0] 케이스 ${comp.name} 지원 폼팩터:`, caseFormFactors)
-            
-            // 케이스가 메인보드 폼팩터를 지원하는지 확인
-            sizeMatch = selectedMbFormFactors.some(mbFf => caseFormFactors.includes(mbFf))
-            
-            // 사용자가 크기를 지정한 경우 추가 필터링
-            if (size && size !== "no-preference") {
-              const sizeText = `${comp.name} ${comp.description || ""}`.toLowerCase()
-              if (size === "full-tower") {
-                sizeMatch = sizeMatch && (sizeText.includes("풀타워") || sizeText.includes("full tower"))
-              } else if (size === "mid-tower") {
-                sizeMatch = sizeMatch && (sizeText.includes("미드타워") || sizeText.includes("mid tower"))
-              } else if (size === "compact") {
-                sizeMatch = sizeMatch && (sizeText.includes("컴팩트") || sizeText.includes("compact") || sizeText.includes("mini"))
-              }
-            }
-          }
-          
-          return inPriceRange && isDesktop && brandMatch && sizeMatch
-        })
-
-        if (filteredComponents.length === 0) {
-          // 필터링 결과가 없으면 데스크탑용만이라도 선택
-          filteredComponents = components.filter((comp) => !isLaptopComponent(comp))
-        }
-
-        // 정렬: 벤치마크 점수 기반
-        filteredComponents.sort((a, b) => {
-          let scoreA = 0
-          let scoreB = 0
-          
-          if (localCategory === "vga") {
-            // VGA는 벤치마크 점수 (G3D Mark) 기반
-            const benchA = findGpuBenchmark(a.name)
-            const benchB = findGpuBenchmark(b.name)
-            scoreA = benchA?.g3dMark || 0
-            scoreB = benchB?.g3dMark || 0
-          } else if (localCategory === "ssd") {
-            // SSD는 벤치마크 점수 (Disk Rating) 기반
-            const benchA = findSsdBenchmark(a.name)
-            const benchB = findSsdBenchmark(b.name)
-            scoreA = benchA?.diskRating || 0
-            scoreB = benchB?.diskRating || 0
-          } else if (localCategory === "memory") {
-            // Memory는 벤치마크 점수 기반
-            const benchA = findMemoryBenchmark(a.name)
-            const benchB = findMemoryBenchmark(b.name)
-            scoreA = benchA?.memMark || 0
-            scoreB = benchB?.memMark || 0
-          } else {
-            // 벤치마크 데이터가 없는 부품(파워, 케이스, 쿨러)은 가격 기준
-            scoreA = a.price
-            scoreB = b.price
-          }
-          
-          console.log(`[v0] ${localCategory} 비교: ${a.name}(벤치=${scoreA}) vs ${b.name}(벤치=${scoreB})`)
-          return scoreB - scoreA
-        })
-
-        selectedComponents[localCategory] = filteredComponents[0]
-      }
-    })
+  }, [purpose, budget, brand, size, performance, useAISelection])
 
   // AI 함수 호출 방식으로 부품 선택 요청
   const requestAISelection = useCallback(async () => {
@@ -471,7 +263,6 @@ function RecommendResultContent() {
       const data = await response.json()
       
       if (data.success && data.recommendation?.components) {
-        // AI가 선택한 부품을 actualComponents 형식으로 변환
         const aiComponents: Record<string, FirebaseComponentData> = {}
         for (const [category, comp] of Object.entries(data.recommendation.components)) {
           const c = comp as any
@@ -489,7 +280,6 @@ function RecommendResultContent() {
         setActualComponents(aiComponents)
         setComponentsLoaded(true)
         
-        // AI 분석도 함께 설정
         if (data.recommendation.ai_summary) {
           setAiAnalysis({
             summary: data.recommendation.ai_summary,
@@ -507,16 +297,15 @@ function RecommendResultContent() {
         }
         
         console.log("[v0] AI 선택 완료:", data.recommendation)
-        console.log("[v0] 함수 호출 횟수:", data.metadata?.function_calls_count)
       }
     } catch (error) {
       console.error("AI 선택 오류:", error)
-      setAiError("AI 추천을 가져오는데 실패했습니다. 규칙 기반으로 전환합니다.")
+      setAiError("AI 추천을 가져오는데 실패했습니다.")
       setUseAISelection(false)
     } finally {
       setAiSelectionLoading(false)
     }
-  }, [purpose, budget, brand, performance])
+  }, [purpose, budget, brand, performance, design, size])
 
   // AI 분석 요청 함수
   const requestAIAnalysis = useCallback(async (components: Record<string, FirebaseComponentData>) => {
@@ -1519,4 +1308,4 @@ export default function RecommendResult() {
       <RecommendResultContent />
     </Suspense>
   )
-}\
+}
