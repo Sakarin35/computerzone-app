@@ -3,7 +3,11 @@
 import { useSearchParams, useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+<<<<<<< HEAD
 import { Cpu, HardDrive, Monitor, Zap, DollarSign, Star, CheckCircle, AlertCircle, ArrowRight, Lightbulb, Award, TrendingUp, Shield, Sparkles, Target, ThumbsUp, Info } from 'lucide-react'
+=======
+import { Cpu, HardDrive, Monitor, Zap, DollarSign, Star, CheckCircle, AlertCircle, ArrowRight, Lightbulb, Award, TrendingUp, Shield, Sparkles, Target, ThumbsUp } from 'lucide-react'
+>>>>>>> parent of c0d6cb9 (2.03)
 import { Suspense, useState, useEffect, useCallback } from "react"
 import { useAuthState } from "react-firebase-hooks/auth"
 import { auth } from "@/lib/firebase"
@@ -101,6 +105,7 @@ function clearQuoteProgress(userId?: string) {
   }
 }
 
+<<<<<<< HEAD
 // Category mapping
 const categoryMapping: Record<string, string> = {
   cpu: "Cpu",
@@ -114,6 +119,9 @@ const categoryMapping: Record<string, string> = {
 }
 
 // Firebase 데이터에서 추천 부품 선택하는 함수 (프리셋 기반)
+=======
+// Firebase 데이터에서 추천 부품 선택하는 함수
+>>>>>>> parent of c0d6cb9 (2.03)
 async function getRecommendedComponents(
   purpose: string,
   budget: string,
@@ -137,9 +145,157 @@ async function getRecommendedComponents(
       return null
     }
 
+<<<<<<< HEAD
     // ===== 전문가 프리셋 기반 추천만 사용 =====
     console.log("[v0] 전문가 프리셋 매칭 시작...")
     console.log("[v0] 요청: budget=" + budget + ", purpose=" + purpose + ", brand=" + brand)
+=======
+    const selectedComponents: Record<string, FirebaseComponentData> = {}
+
+    // Firebase 카테고리 매핑
+    const categoryMapping: Record<string, string> = {
+      cpu: "Cpu",
+      vga: "Vga", 
+      memory: "Memory",
+      ssd: "SSD",
+      mb: "M.B",
+      power: "Power",
+      case: "Case",
+      cooler: "Cooler",
+    }
+
+    // 예산별 가격 범위 설정
+    let priceRanges: Record<string, { min: number; max: number }> = {
+      cpu: { min: 0, max: Number.POSITIVE_INFINITY },
+      vga: { min: 0, max: Number.POSITIVE_INFINITY },
+      memory: { min: 0, max: Number.POSITIVE_INFINITY },
+      ssd: { min: 0, max: Number.POSITIVE_INFINITY },
+      mb: { min: 0, max: Number.POSITIVE_INFINITY },
+      power: { min: 0, max: Number.POSITIVE_INFINITY },
+      case: { min: 0, max: Number.POSITIVE_INFINITY },
+      cooler: { min: 0, max: Number.POSITIVE_INFINITY },
+    }
+
+    switch (budget) {
+      case "low": // 50만원 이하
+        priceRanges = {
+          cpu: { min: 0, max: 150000 },
+          vga: { min: 0, max: 200000 },
+          memory: { min: 0, max: 80000 },
+          ssd: { min: 0, max: 80000 },
+          mb: { min: 0, max: 100000 },
+          power: { min: 0, max: 80000 },
+          case: { min: 0, max: 60000 },
+          cooler: { min: 0, max: 40000 },
+        }
+        break
+      case "mid-low": // 50-100만원
+        priceRanges = {
+          cpu: { min: 100000, max: 250000 },
+          vga: { min: 150000, max: 400000 },
+          memory: { min: 60000, max: 120000 },
+          ssd: { min: 60000, max: 120000 },
+          mb: { min: 80000, max: 150000 },
+          power: { min: 60000, max: 120000 },
+          case: { min: 40000, max: 100000 },
+          cooler: { min: 30000, max: 80000 },
+        }
+        break
+      case "mid": // 100-200만원
+        priceRanges = {
+          cpu: { min: 200000, max: 400000 },
+          vga: { min: 300000, max: 700000 },
+          memory: { min: 100000, max: 200000 },
+          ssd: { min: 80000, max: 200000 },
+          mb: { min: 120000, max: 250000 },
+          power: { min: 100000, max: 200000 },
+          case: { min: 80000, max: 150000 },
+          cooler: { min: 50000, max: 150000 },
+        }
+        break
+      case "high": // 200-300만원
+        priceRanges = {
+          cpu: { min: 300000, max: 600000 },
+          vga: { min: 600000, max: 1200000 },
+          memory: { min: 150000, max: 300000 },
+          ssd: { min: 150000, max: 300000 },
+          mb: { min: 200000, max: 400000 },
+          power: { min: 150000, max: 300000 },
+          case: { min: 100000, max: 250000 },
+          cooler: { min: 100000, max: 250000 },
+        }
+        break
+      case "premium": // 300만원 이상
+        priceRanges = {
+          cpu: { min: 500000, max: Number.POSITIVE_INFINITY },
+          vga: { min: 1000000, max: Number.POSITIVE_INFINITY },
+          memory: { min: 250000, max: Number.POSITIVE_INFINITY },
+          ssd: { min: 200000, max: Number.POSITIVE_INFINITY },
+          mb: { min: 300000, max: Number.POSITIVE_INFINITY },
+          power: { min: 200000, max: Number.POSITIVE_INFINITY },
+          case: { min: 150000, max: Number.POSITIVE_INFINITY },
+          cooler: { min: 150000, max: Number.POSITIVE_INFINITY },
+        }
+        break
+    }
+
+    // 벤치마크 점수 가져오기 함수
+    const getBenchmarkScore = (name: string, category: string): number => {
+      const lowerName = name.toLowerCase()
+      if (category === "cpu") {
+        const bench = findCpuBenchmark(lowerName)
+        return bench?.cpuMark || 0
+      } else if (category === "vga") {
+        const bench = findGpuBenchmark(lowerName)
+        return bench?.g3dMark || 0
+      } else if (category === "ssd") {
+        const bench = findSsdBenchmark(lowerName)
+        return bench?.readSpeed || 0
+      } else if (category === "memory") {
+        const bench = findMemoryBenchmark(lowerName)
+        return bench?.score || 0
+      }
+      return 0
+    }
+
+    // 1단계: CPU 먼저 선택 (벤치마크 있는 부품 우선)
+    const cpuComponents = firebaseData["Cpu"] || []
+    const cpuPriceRange = priceRanges["cpu"]
+    let filteredCpus = cpuComponents.filter(
+      (comp) => comp.price >= cpuPriceRange.min && comp.price <= cpuPriceRange.max
+    )
+    if (filteredCpus.length === 0) filteredCpus = cpuComponents
+
+    // CPU 정렬: 벤치마크 있는 부품 우선 + 용도별 점수
+    filteredCpus.sort((a, b) => {
+      const benchA = getBenchmarkScore(a.name, "cpu")
+      const benchB = getBenchmarkScore(b.name, "cpu")
+      
+      // 벤치마크 데이터 존재 여부 (50점 가산)
+      let scoreA = benchA > 0 ? 50 : 0
+      let scoreB = benchB > 0 ? 50 : 0
+      
+      // 벤치마크 점수 반영 (정규화)
+      scoreA += Math.min(benchA / 1000, 50)
+      scoreB += Math.min(benchB / 1000, 50)
+      
+      // 용도별 추가 점수
+      const nameA = a.name.toLowerCase()
+      const nameB = b.name.toLowerCase()
+      
+      if (purpose === "gaming" || purpose === "creative") {
+        if (nameA.includes("i9") || nameA.includes("ryzen 9")) scoreA += 20
+        else if (nameA.includes("i7") || nameA.includes("ryzen 7")) scoreA += 15
+        else if (nameA.includes("i5") || nameA.includes("ryzen 5")) scoreA += 10
+        
+        if (nameB.includes("i9") || nameB.includes("ryzen 9")) scoreB += 20
+        else if (nameB.includes("i7") || nameB.includes("ryzen 7")) scoreB += 15
+        else if (nameB.includes("i5") || nameB.includes("ryzen 5")) scoreB += 10
+      }
+      
+      return scoreB - scoreA
+    })
+>>>>>>> parent of c0d6cb9 (2.03)
     
     const presetRecommendation = recommendFromPresets(budget, purpose, brand, firebaseData, size, performance)
     
@@ -151,8 +307,82 @@ async function getRecommendedComponents(
       return presetRecommendation
     }
     
+<<<<<<< HEAD
     console.log("[v0] ❌ 프리셋 매칭 완전 실패 - 데이터 부족 또는 Firebase 연결 문제")
     return null
+=======
+    console.log("[v0] 호환되는 메인보드 개수:", filteredMbs.length)
+    if (filteredMbs.length > 0) {
+      filteredMbs.sort((a, b) => b.price - a.price) // 예산 내 최고가
+      selectedComponents["mb"] = filteredMbs[0]
+      console.log("[v0] 선택된 메인보드:", filteredMbs[0].name)
+    } else {
+      console.log("[v0] 호환되는 메인보드를 찾을 수 없습니다! CPU 소켓:", cpuSocket)
+    }
+
+    // 3단계: 나머지 부품 선택 (벤치마크 있는 부품 우선)
+    const remainingCategories = ["vga", "memory", "ssd", "power", "case", "cooler"]
+    
+    remainingCategories.forEach((localCategory) => {
+      const firebaseCategory = categoryMapping[localCategory]
+      const components = firebaseData[firebaseCategory]
+      
+      if (components && components.length > 0) {
+        let filteredComponents = [...components]
+        const priceRange = priceRanges[localCategory]
+
+        filteredComponents = filteredComponents.filter(
+          (comp) => comp.price >= priceRange.min && comp.price <= priceRange.max
+        )
+
+        if (filteredComponents.length === 0) {
+          filteredComponents = components
+        }
+
+        // 정렬: 벤치마크 있는 부품 우선
+        filteredComponents.sort((a, b) => {
+          const benchA = getBenchmarkScore(a.name, localCategory)
+          const benchB = getBenchmarkScore(b.name, localCategory)
+          
+          // 벤치마크 데이터 존재 여부 (50점 가산)
+          let scoreA = benchA > 0 ? 50 : 0
+          let scoreB = benchB > 0 ? 50 : 0
+          
+          // 벤치마크 점수 반영
+          if (localCategory === "vga") {
+            scoreA += Math.min(benchA / 500, 50)
+            scoreB += Math.min(benchB / 500, 50)
+          } else {
+            scoreA += Math.min(benchA / 100, 30)
+            scoreB += Math.min(benchB / 100, 30)
+          }
+          
+          // 용도별 추가 점수
+          const nameA = a.name.toLowerCase()
+          const nameB = b.name.toLowerCase()
+          
+          if (localCategory === "vga" && (purpose === "gaming" || purpose === "creative")) {
+            if (nameA.includes("rtx 4090")) scoreA += 30
+            else if (nameA.includes("rtx 4080")) scoreA += 25
+            else if (nameA.includes("rtx 4070")) scoreA += 20
+            else if (nameA.includes("rtx 4060")) scoreA += 15
+            
+            if (nameB.includes("rtx 4090")) scoreB += 30
+            else if (nameB.includes("rtx 4080")) scoreB += 25
+            else if (nameB.includes("rtx 4070")) scoreB += 20
+            else if (nameB.includes("rtx 4060")) scoreB += 15
+          }
+          
+          return scoreB - scoreA
+        })
+
+        selectedComponents[localCategory] = filteredComponents[0]
+      }
+    })
+
+    console.log(`추천 부품 선택 완료: ${Object.keys(selectedComponents).length}개 카테고리`)
+    return selectedComponents
+>>>>>>> parent of c0d6cb9 (2.03)
   } catch (error) {
     console.error("[v0] 추천 부품 선택 실패:", error)
     return null
@@ -263,6 +493,7 @@ function RecommendResultContent() {
       const data = await response.json()
       
       if (data.success && data.recommendation?.components) {
+        // AI가 선택한 부품을 actualComponents 형식으로 변환
         const aiComponents: Record<string, FirebaseComponentData> = {}
         for (const [category, comp] of Object.entries(data.recommendation.components)) {
           const c = comp as any
@@ -280,6 +511,10 @@ function RecommendResultContent() {
         setActualComponents(aiComponents)
         setComponentsLoaded(true)
         
+<<<<<<< HEAD
+=======
+        // AI 분석도 함께 설정
+>>>>>>> parent of c0d6cb9 (2.03)
         if (data.recommendation.ai_summary) {
           setAiAnalysis({
             summary: data.recommendation.ai_summary,
@@ -305,7 +540,7 @@ function RecommendResultContent() {
     } finally {
       setAiSelectionLoading(false)
     }
-  }, [purpose, budget, brand, performance, design, size])
+  }, [purpose, budget, brand, performance])
 
   // AI 분석 요청 함수
   const requestAIAnalysis = useCallback(async (components: Record<string, FirebaseComponentData>) => {
@@ -393,7 +628,11 @@ function RecommendResultContent() {
             총가격: totalPrice
           })
           
+<<<<<<< HEAD
           // 부품 로드 완료 후 호환성 체크 실행
+=======
+          // 부품 로드 완료 후 AI 분석 요청
+>>>>>>> parent of c0d6cb9 (2.03)
           if (components && Object.keys(components).length > 0) {
             const performancePriority = performance && ["cpu", "gpu", "memory", "storage"].includes(performance) 
               ? (performance as "cpu" | "gpu" | "memory" | "storage")
@@ -463,7 +702,7 @@ function RecommendResultContent() {
           ...baseConfig,
           name: "고성능 게이밍 PC",
           description: "최신 게임을 최고 옵션으로 즐길 수 있는 게이밍 전용 PC",
-          badge: "게이밍 특화",
+          badge: "게이��� 특화",
           components: {
             cpu: actualComponents?.cpu?.name || "AMD Ryzen 7 7700X",
             gpu: actualComponents?.vga?.name || "RTX 4070 Super",
