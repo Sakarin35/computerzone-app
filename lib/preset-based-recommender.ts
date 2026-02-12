@@ -209,22 +209,41 @@ export function matchComponentsFromPreset(
 
   // 4. CPU 소켓에 맞는 메인보드 선택
   const cpuSocket = getCpuSocket(result.cpu.name) || "LGA1700"
+  console.log(`[v0] CPU 소켓 판별: ${result.cpu.name} -> ${cpuSocket}`)
 
-  const mbComponents = firebaseData.M_B || []
+  const mbComponents = firebaseData["M.B"] || []
+  console.log(`[v0] 메인보드 전체 개수: ${mbComponents.length}`)
+  
+  // 소켓 호환성 매칭 (더 유연한 방식)
   const mbMatches = mbComponents.filter((comp) => {
-    const text = `${comp.name} ${comp.specs || ""}`.toLowerCase()
-    return text.includes(cpuSocket.toLowerCase())
+    const text = `${comp.name} ${comp.specs || ""} ${comp.description || ""}`.toLowerCase()
+    
+    // 소켓별 칩셋 매칭
+    if (cpuSocket === "LGA1700") {
+      return text.includes("lga1700") || text.includes("b760") || text.includes("z790") || 
+             text.includes("h770") || text.includes("b660") || text.includes("z690")
+    } else if (cpuSocket === "LGA1200") {
+      return text.includes("lga1200") || text.includes("b560") || text.includes("z590") || text.includes("h510")
+    } else if (cpuSocket === "AM5") {
+      return text.includes("am5") || text.includes("b650") || text.includes("x670") || text.includes("a620")
+    } else if (cpuSocket === "AM4") {
+      return text.includes("am4") || text.includes("b550") || text.includes("x570") || text.includes("b450")
+    }
+    
+    return false
   })
 
+  console.log(`[v0] ${cpuSocket} 호환 메인보드: ${mbMatches.length}개`)
+  
   if (mbMatches.length > 0) {
     // 가격 중간 정도의 메인보드 선택
     mbMatches.sort((a, b) => a.price - b.price)
     const midIndex = Math.floor(mbMatches.length / 2)
     result.mb = mbMatches[midIndex]
-    console.log(`[v0] 메인보드 매칭: ${cpuSocket} -> ${result.mb.name}`)
+    console.log(`[v0] ✅ 메인보드 매칭 성공: ${cpuSocket} -> ${result.mb.name} (${mbMatches.length}개 중 선택)`)
   } else {
-    console.log(`[v0] 메인보드 매칭 실패: ${cpuSocket}`)
-    return null
+    // 메인보드 매칭 실패해도 계속 진행 (메인보드 없이도 추천 가능)
+    console.log(`[v0] ⚠️ ${cpuSocket} 호환 메인보드 없음, 메인보드 없이 진행`)
   }
 
   // 5. SSD 선택 (500GB 이상, NVMe 우선)
@@ -244,26 +263,71 @@ export function matchComponentsFromPreset(
     result.ssd = ssdComponents[0]
   }
 
-  // 6. 파워 선택 (예상 소비 전력 기준)
-  let estimatedWattage = 150 // 기본 (CPU, 메인보드, 기타)
-  if (result.vga) {
-    const gpuBench = findGpuBenchmark(result.vga.name)
-    estimatedWattage += gpuBench ? 200 : 150 // GPU 전력
+  // 6. 파워 선택 (정확한 CPU+GPU 전력 계산)
+  let cpuPower = 65
+  let gpuPower = 0
+  let basePower = 150 // MB, RAM, SSD, 팬 등
+  
+  // CPU 전력 계산
+  if (result.cpu) {
+    const cpuName = result.cpu.name.toLowerCase()
+    if (cpuName.includes("14900") || cpuName.includes("13900") || cpuName.includes("9950") || cpuName.includes("9900")) {
+      cpuPower = 250
+    } else if (cpuName.includes("i9") || cpuName.includes("9800") || cpuName.includes("7950") || cpuName.includes("7900")) {
+      cpuPower = 170
+    } else if (cpuName.includes("i7") || cpuName.includes("라이젠 7") || cpuName.includes("ryzen 7") || 
+               cpuName.includes("7800") || cpuName.includes("7700") || cpuName.includes("7500")) {
+      cpuPower = 120
+    } else {
+      cpuPower = 65
+    }
   }
-  const recommendedPower = Math.ceil(estimatedWattage * 1.3 / 50) * 50 // 30% 여유, 50W 단위
+  
+  // GPU 전력 계산 (RTX 5000 시리즈 포함)
+  if (result.vga) {
+    const gpuName = result.vga.name.toLowerCase()
+    if (gpuName.includes("5090") || gpuName.includes("4090")) {
+      gpuPower = 450
+    } else if (gpuName.includes("5080") || gpuName.includes("5070") || gpuName.includes("4080") || gpuName.includes("4070")) {
+      gpuPower = 320
+    } else if (gpuName.includes("5060") || gpuName.includes("3090") || gpuName.includes("3080") || gpuName.includes("3070")) {
+      gpuPower = 250
+    } else if (gpuName.includes("4060") || gpuName.includes("3060")) {
+      gpuPower = 170
+    } else {
+      gpuPower = 150
+    }
+  }
+  
+  const totalPower = cpuPower + gpuPower + basePower
+  const recommendedPower = Math.ceil(totalPower * 1.2 / 50) * 50 // 20% 여유, 50W 단위
+  console.log(`[v0] 파워 계산: CPU ${cpuPower}W + GPU ${gpuPower}W + 기타 ${basePower}W = ${totalPower}W -> 권장 ${recommendedPower}W`)
 
   const powerComponents = firebaseData.Power || []
   const powerMatches = powerComponents.filter((comp) => {
     const wattage = Number.parseInt(comp.name.match(/(\d+)w/i)?.[1] || "0")
-    return wattage >= recommendedPower && wattage <= recommendedPower + 200
+    return wattage >= recommendedPower && wattage <= recommendedPower + 250
   })
 
   if (powerMatches.length > 0) {
     powerMatches.sort((a, b) => a.price - b.price)
     result.power = powerMatches[0]
-    console.log(`[v0] 파워 매칭: ${estimatedWattage}W 예상 -> ${result.power.name}`)
-  } else if (powerComponents.length > 0) {
-    result.power = powerComponents[0]
+    console.log(`[v0] ✅ 파워 매칭 성공: ${result.power.name}`)
+  } else {
+    // 매칭 실패 시 권장 용량 이상 중 가장 저렴한 것
+    const fallbackMatches = powerComponents.filter(comp => {
+      const wattage = Number.parseInt(comp.name.match(/(\d+)w/i)?.[1] || "0")
+      return wattage >= recommendedPower
+    })
+    if (fallbackMatches.length > 0) {
+      fallbackMatches.sort((a, b) => a.price - b.price)
+      result.power = fallbackMatches[0]
+      console.log(`[v0] ✅ 파워 대체 매칭: ${result.power.name} (${recommendedPower}W 이상)`)
+    } else if (powerComponents.length > 0) {
+      powerComponents.sort((a, b) => b.price - a.price)
+      result.power = powerComponents[0]
+      console.log(`[v0] ⚠️ 파워 매칭 실패, 최고 용량 선택: ${result.power.name}`)
+    }
   }
 
   // 7. 케이스 선택 (메인보드 폼팩터 호환)
@@ -274,24 +338,34 @@ export function matchComponentsFromPreset(
     console.log(`[v0] 케이스 매칭: ${result.case.name}`)
   }
 
-  // 8. 쿨러 선택
+  // 8. 쿨러 선택 (CPU TDP/등급 기반)
   const coolerComponents = firebaseData.Cooler || []
-  if (coolerComponents.length > 0) {
+  if (coolerComponents.length > 0 && result.cpu) {
     const cpuTier = result.cpu.name.toLowerCase()
     let coolerIndex = 0
+    let coolerTier = "보급형"
 
-    // CPU 등급에 따라 쿨러 선택
-    if (cpuTier.includes("i9") || cpuTier.includes("ryzen 9") || cpuTier.includes("9900") || cpuTier.includes("9800")) {
-      coolerIndex = Math.floor(coolerComponents.length * 0.7) // 상급 쿨러
-    } else if (cpuTier.includes("i7") || cpuTier.includes("ryzen 7")) {
-      coolerIndex = Math.floor(coolerComponents.length * 0.5) // 중급 쿨러
+    // CPU 등급에 따라 쿨러 선택 (TDP 추정)
+    if (cpuTier.includes("14900") || cpuTier.includes("13900") || cpuTier.includes("i9") || 
+        cpuTier.includes("9950") || cpuTier.includes("9900") || cpuTier.includes("9800")) {
+      coolerIndex = Math.floor(coolerComponents.length * 0.75) // 최상급 쿨러 (TDP 150W+)
+      coolerTier = "최상급"
+    } else if (cpuTier.includes("i7") || cpuTier.includes("라이젠 7") || cpuTier.includes("ryzen 7") ||
+               cpuTier.includes("7800") || cpuTier.includes("7900") || cpuTier.includes("7700")) {
+      coolerIndex = Math.floor(coolerComponents.length * 0.55) // 상급 쿨러 (TDP 105-125W)
+      coolerTier = "상급"
+    } else if (cpuTier.includes("i5") || cpuTier.includes("라이젠 5") || cpuTier.includes("ryzen 5") ||
+               cpuTier.includes("7600") || cpuTier.includes("7500")) {
+      coolerIndex = Math.floor(coolerComponents.length * 0.35) // 중급 쿨러 (TDP 65-95W)
+      coolerTier = "중급"
     } else {
-      coolerIndex = Math.floor(coolerComponents.length * 0.3) // 보급형 쿨러
+      coolerIndex = Math.floor(coolerComponents.length * 0.2) // 보급형 쿨러 (TDP ~65W)
+      coolerTier = "보급형"
     }
 
     coolerComponents.sort((a, b) => a.price - b.price)
     result.cooler = coolerComponents[Math.min(coolerIndex, coolerComponents.length - 1)]
-    console.log(`[v0] 쿨러 매칭: ${result.cooler.name}`)
+    console.log(`[v0] ✅ 쿨러 매칭: ${coolerTier} (${result.cpu.name} 기준) -> ${result.cooler.name}`)
   }
 
   console.log(`[v0] 프리셋 매칭 완료: 총 ${Object.keys(result).length}개 부품`)
@@ -323,10 +397,20 @@ export function recommendFromPresets(
   for (const preset of matchingPresets) {
     const components = matchComponentsFromPreset(preset, firebaseData)
 
-    if (components && Object.keys(components).length >= 6) {
-      // 최소 6개 부품 (CPU, MB, RAM, SSD, Power, Case)
-      console.log(`[v0] 프리셋 ${preset.id} 매칭 성공!`)
-      return components
+    if (components) {
+      // 필수 부품(CPU, RAM) 체크 - VGA는 내장그래픽 가능
+      const hasCpu = components.cpu !== undefined
+      const hasRam = components.memory !== undefined
+      const componentCount = Object.keys(components).length
+      
+      if (hasCpu && hasRam && componentCount >= 3) {
+        // 최소 3개 부품 (CPU, RAM, 그리고 하나 더)
+        console.log(`[v0] ✅ 프리셋 ${preset.id} 매칭 성공! (${componentCount}개 부품)`)
+        console.log(`[v0] 부품: ${Object.keys(components).join(", ")}`)
+        return components
+      } else {
+        console.log(`[v0] ⚠️ 프리셋 ${preset.id} 필수 부품 부족 (CPU: ${hasCpu}, RAM: ${hasRam}, 총: ${componentCount}개)`)
+      }
     }
   }
 
