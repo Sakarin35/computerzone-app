@@ -12,15 +12,15 @@ export function getPurposeLabel(value: string): string {
 
 export function getBudgetLabel(value: string): string {
   const labels: Record<string, string> = {
-    "low": "50만원 이하",
     "mid-low": "50-100만원",
-    "mid": "100-200만원",
-    "mid-high": "200-300만원",
-    "high": "300만원 이상",
+    "mid-a":   "100-150만원",
+    "mid-b":   "150-200만원",
+    "mid-c":   "200-250만원",
+    "mid-d":   "250-300만원",
+    "high":    "300만원 이상",
   }
   return labels[value] || value
 }
-
 export function getBrandLabel(value: string): string {
   const labels: Record<string, string> = {
     "intel-nvidia": "Intel + NVIDIA",

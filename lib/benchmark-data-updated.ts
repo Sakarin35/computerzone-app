@@ -241,15 +241,18 @@ export function findMemoryBenchmark(memoryName: string) {
 // CPU 소켓 판별 함수
 export function getCpuSocket(cpuName: string): string {
   const name = cpuName.toLowerCase()
+  console.log(`[v0] getCpuSocket 입력: "${cpuName}" -> 소문자: "${name}"`)
   
   // Intel Ultra 시리즈 (LGA1851)
   if (name.includes("ultra")) {
+    console.log(`[v0] → LGA1851 (Ultra 감지)`)
     return "LGA1851"
   }
   
   // Intel 14/13/12세대 (LGA1700)
   if (name.includes("14") || name.includes("13") || name.includes("12")) {
     if (name.includes("i9") || name.includes("i7") || name.includes("i5") || name.includes("i3")) {
+      console.log(`[v0] → LGA1700 (Intel 12-14세대)`)
       return "LGA1700"
     }
   }
@@ -257,25 +260,49 @@ export function getCpuSocket(cpuName: string): string {
   // Intel 11/10세대 (LGA1200)
   if (name.includes("11") || name.includes("10")) {
     if (name.includes("i9") || name.includes("i7") || name.includes("i5") || name.includes("i3")) {
+      console.log(`[v0] → LGA1200 (Intel 10-11세대)`)
       return "LGA1200"
     }
   }
   
-  // AMD Ryzen 9000/7000 (AM5)
-  if (name.includes("9950") || name.includes("9900") || name.includes("9800") || name.includes("9700") || name.includes("9600")) {
-    return "AM5"
+  // AMD Ryzen 9000/7000 (AM5) - X3D 모델 우선 확인
+  if (name.includes("x3d")) {
+    if (name.includes("9") || name.includes("7")) {
+      console.log(`[v0] → AM5 (Ryzen X3D 감지: 9xxx/7xxx)`)
+      return "AM5"
+    }
   }
-  if (name.includes("7950") || name.includes("7900") || name.includes("7800") || name.includes("7700") || name.includes("7600")) {
+  
+  // AMD Ryzen 9000 시리즈 (AM5)
+  if (name.includes("9950") || name.includes("9900") || name.includes("9800") || name.includes("9700") || name.includes("9600")) {
+    console.log(`[v0] → AM5 (Ryzen 9000 시리즈)`)
     return "AM5"
   }
   
-  // AMD Ryzen 5000/3000 (AM4)
+  // AMD Ryzen 7000 시리즈 (AM5)
+  if (name.includes("7950") || name.includes("7900") || name.includes("7800") || name.includes("7700") || 
+      name.includes("7600") || name.includes("7500")) {
+    console.log(`[v0] → AM5 (Ryzen 7000 시리즈)`)
+    return "AM5"
+  }
+  
+  // AM5 세대 키워드 체크
+  if ((name.includes("라이젠") || name.includes("ryzen")) && 
+      (name.includes("5세대") || name.includes("7세대"))) {
+    console.log(`[v0] → AM5 (세대 키워드)`)
+    return "AM5"
+  }
+  
+  // AMD Ryzen 5000/3000 시리즈 (AM4)
   if (name.includes("5950") || name.includes("5900") || name.includes("5800") || name.includes("5700") || name.includes("5600") || name.includes("5500")) {
+    console.log(`[v0] → AM4 (Ryzen 5000)`)
     return "AM4"
   }
   if (name.includes("3900") || name.includes("3800") || name.includes("3700") || name.includes("3600")) {
+    console.log(`[v0] → AM4 (Ryzen 3000)`)
     return "AM4"
   }
   
+  console.log(`[v0] → Unknown (매칭 실패)`)
   return "Unknown"
 }

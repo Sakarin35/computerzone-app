@@ -97,28 +97,40 @@ export function checkFullCompatibility(
     const mbText = `${components.mb.name} ${components.mb.specs || ""} ${components.mb.description || ""}`.toLowerCase()
     const caseText = `${components.case.name} ${components.case.specs || ""} ${components.case.description || ""}`.toLowerCase()
     
-    const mbFormFactor = mbText.includes("e-atx") || mbText.includes("eatx") ? "E-ATX"
-      : mbText.includes("m-atx") || mbText.includes("micro atx") || mbText.includes("matx") ? "M-ATX"
-      : mbText.includes("mini-itx") || mbText.includes("mini itx") ? "Mini-ITX"
-      : mbText.includes("atx") ? "ATX"
-      : "Unknown"
-    
-    const caseSupportsATX = caseText.includes("atx") && !caseText.includes("m-atx") && !caseText.includes("micro")
+       // MB 폼팩터 감지 (ATX 키워드 + 칩셋 이름 보완)
+    const mbIsMatx = mbText.includes("m-atx") || mbText.includes("micro atx") || mbText.includes("matx")
+      || mbText.includes("b650m") || mbText.includes("b760m") || mbText.includes("b550m") || mbText.includes("a520m")
+    const mbIsItx = mbText.includes("mini-itx") || mbText.includes("mini itx")
+    const mbIsEatx = mbText.includes("e-atx") || mbText.includes("eatx")
+    const mbIsAtx = !mbIsMatx && !mbIsItx && !mbIsEatx && mbText.includes("atx")
+    const mbFormFactor = mbIsEatx ? "E-ATX" : mbIsMatx ? "M-ATX" : mbIsItx ? "Mini-ITX" : mbIsAtx ? "ATX" : "Unknown"
+
+    // 케이스 폼팩터 지원 감지
     const caseSupportsEATX = caseText.includes("e-atx") || caseText.includes("eatx")
-    const caseSupportsMATX = caseText.includes("m-atx") || caseText.includes("micro atx") || caseText.includes("matx")
-    const caseSupportsITX = caseText.includes("mini-itx") || caseText.includes("mini itx") || caseText.includes("mitx")
-    
-    console.log(`[v0] 메인보드 폼팩터: ${mbFormFactor}, 케이스 지원: ATX=${caseSupportsATX}, E-ATX=${caseSupportsEATX}, M-ATX=${caseSupportsMATX}, ITX=${caseSupportsITX}`)
-    
+    const isMidTower = caseText.includes("mid") || caseText.includes("미들") || caseText.includes("미드") || caseText.includes("tower")
+    const hasMicroAtx = caseText.includes("matx") || caseText.includes("m-atx") || caseText.includes("micro atx")
+    const hasPureAtx = caseText.replace(/m-?atx|micro\s*atx|matx/g, "").includes("atx")
+    const caseSupportsATX = hasPureAtx || isMidTower || caseSupportsEATX
+    const caseSupportsMATX = hasMicroAtx || caseSupportsATX
+    const caseSupportsITX = caseText.includes("mini-itx") || caseText.includes("mini itx") || caseText.includes("mitx") || caseSupportsMATX
+
+    // 폼팩터를 판별할 수 없으면 체크 생략 (오탐 방지)
+    const caseFormFactorKnown = hasPureAtx || isMidTower || hasMicroAtx || caseSupportsEATX || caseSupportsITX
+
+    console.log(`[v0] MB폼팩터: ${mbFormFactor}, 케이스(${components.case.name}) ATX=${caseSupportsATX} 미드타워=${isMidTower} 판별가능=${caseFormFactorKnown}`)
+
     let formFactorMatched = true
-    if (mbFormFactor === "E-ATX" && !caseSupportsEATX) {
+    if (mbFormFactor === "Unknown" || !caseFormFactorKnown) {
+      // 판별 불가 시 오류 생략
+      formFactorMatched = true
+    } else if (mbFormFactor === "E-ATX" && !caseSupportsEATX) {
       formFactorMatched = false
     } else if (mbFormFactor === "ATX" && !(caseSupportsATX || caseSupportsEATX)) {
       formFactorMatched = false
     } else if (mbFormFactor === "M-ATX" && !(caseSupportsMATX || caseSupportsATX || caseSupportsEATX)) {
       formFactorMatched = false
     }
-    
+
     if (!formFactorMatched) {
       issues.push({
         level: "critical",
@@ -215,7 +227,8 @@ export function checkFullCompatibility(
       
       console.log(`[v0] 전력 체크 - 파워:${powerWattage}W, 예상소비:${estimatedPower}W, 권장:${recommendedPower}W`)
       
-      if (powerWattage < estimatedPower) {
+      // 권장 용량보다 적으면 경고
+if (powerWattage < recommendedPower) {
         warnings.push({
           level: "warning",
           category: "파워 부족",
@@ -234,8 +247,40 @@ export function checkFullCompatibility(
       }
     }
   }
+   // 6. 케이스-메인보드 폼팩터 호환성 체크
+  if (components.case && components.mb) {
+    const caseText = `${components.case.name} ${components.case.description || ""}`.toLowerCase()
+    const mbText = `${components.mb.name} ${components.mb.specs || ""}`.toLowerCase()
+    
+    const isMicroATX = mbText.includes("micro") || mbText.includes("matx") || mbText.includes("m-atx") || mbText.includes("b650m") || mbText.includes("b760m")
+    const isMiniITX = mbText.includes("mini") || mbText.includes("itx")
+    const isATX = !isMicroATX && !isMiniITX
+    
+    const supportsMicroATX = caseText.includes("micro") || caseText.includes("matx") || caseText.includes("m-atx")
+    const supportsMiniITX = caseText.includes("mini") || caseText.includes("itx")
+    const supportsATX = caseText.includes("atx") && !supportsMicroATX && !supportsMiniITX
+    
+    if (isATX && (supportsMicroATX || supportsMiniITX) && !supportsATX) {
+      issues.push({
+        level: "critical",
+        category: "케이스 호환성",
+        title: "메인보드가 케이스에 들어가지 않습니다",
+        description: `선택한 케이스는 ${supportsMicroATX ? 'Micro-ATX' : 'Mini-ITX'} 전용이지만, 메인보드는 ATX 규격입니다. 케이스 크기가 작아서 메인보드를 장착할 수 없습니다.`,
+        affected: [components.case.name, components.mb.name]
+      })
+    } else if (isMicroATX && supportsMiniITX && !supportsMicroATX) {
+      issues.push({
+        level: "critical",
+        category: "케이스 호환성",
+        title: "메인보드가 케이스에 들어가지 않습니다",
+        description: `선택한 케이스는 Mini-ITX 전용이지만, 메인보드는 Micro-ATX 규격입니다.`,
+        affected: [components.case.name, components.mb.name]
+      })
+    }
+  }
 
-  // 6. 쿨러 체크 (정보)
+
+  // 7. 쿨러 체크 (정보)
   if (components.cpu && components.cooler) {
     const cpuName = components.cpu.name.toLowerCase()
     const coolerText = `${components.cooler.name} ${components.cooler.description || ""}`.toLowerCase()
@@ -279,7 +324,7 @@ export function calculatePowerRequirement(components: Record<string, FirebaseCom
 } {
   let cpuPower = 0
   let gpuPower = 0
-  const otherPower = 150  // 기본 시스템 (메인보드, RAM, SSD, 팬 등)
+  const otherPower = 150
   
   if (components.cpu) {
     const cpuName = components.cpu.name.toLowerCase()
@@ -313,7 +358,7 @@ export function calculatePowerRequirement(components: Record<string, FirebaseCom
   }
   
   const totalPower = cpuPower + gpuPower + otherPower
-  const recommendedPsu = Math.ceil(totalPower * 1.2 / 50) * 50  // 20% 여유, 50W 단위
+  const recommendedPsu = Math.ceil(totalPower * 1.2 / 50) * 50
   
   return {
     totalPower,
@@ -336,52 +381,34 @@ export function generateCoolerRecommendation(components: Record<string, Firebase
     }
   }
 
-  const cpuName = components.cpu.name.toLowerCase()
+    const cpuName = components.cpu.name.toLowerCase()
+  console.log(`[v0] generateCoolerRecommendation - CPU: "${components.cpu.name}"`)
+  
   let tdp = 65
   let tdpRange = "65W"
   
-  // CPU TDP 추정
+  // 고성능 CPU (200W+)
   if (cpuName.includes("14900") || cpuName.includes("13900") || cpuName.includes("9950") || cpuName.includes("9900")) {
     tdp = 250
     tdpRange = "200-250W"
-  } else if (cpuName.includes("i9") || cpuName.includes("9800") || cpuName.includes("7950") || cpuName.includes("7900")) {
+  }
+  // 중고성능 CPU (150-170W)
+  else if (cpuName.includes("i9") || cpuName.includes("9800") || cpuName.includes("7950") || cpuName.includes("7900")) {
     tdp = 170
     tdpRange = "150-170W"
-  } else if (cpuName.includes("i7") || cpuName.includes("라이젠 7") || cpuName.includes("ryzen 7") || 
-             cpuName.includes("7800") || cpuName.includes("7700") || cpuName.includes("7500")) {
+  }
+  // 중급 CPU (105-120W) - i7, 라이젠7, X3D 포함
+  else if (cpuName.includes("i7") || cpuName.includes("라이젠7") || cpuName.includes("라이젠 7") || cpuName.includes("ryzen 7") || cpuName.includes("ryzen7") ||
+           cpuName.includes("7800") || cpuName.includes("7700") || cpuName.includes("7600") || cpuName.includes("7500") || cpuName.includes("x3d")) {
     tdp = 120
     tdpRange = "105-120W"
-  } else if (cpuName.includes("i5") || cpuName.includes("라이젠 5") || cpuName.includes("ryzen 5") || 
-             cpuName.includes("7600") || cpuName.includes("5600")) {
+  }
+  // 중저급 CPU (65-95W)
+  else if (cpuName.includes("i5") || cpuName.includes("라이젠5") || cpuName.includes("라이젠 5") || cpuName.includes("ryzen 5") || cpuName.includes("ryzen5") ||
+           cpuName.includes("5600")) {
     tdp = 95
     tdpRange = "65-95W"
   }
   
-  // TDP 기반 쿨러 추천
-  if (tdp >= 200) {
-    return {
-      type: "360mm 수랭 또는 대형 타워형 공랭",
-      examples: ["NZXT Kraken X73", "Arctic Liquid Freezer II 360", "Noctua NH-D15"],
-      reason: `CPU TDP ${tdpRange}로 발열이 매우 높아 고급 쿨링이 필수입니다.`
-    }
-  } else if (tdp >= 125) {
-    return {
-      type: "240mm 수랭 또는 대형 타워형 공랭",
-      examples: ["DEEPCOOL AK620", "Thermalright Peerless Assassin 120 SE", "Arctic Liquid Freezer II 240"],
-      reason: `CPU TDP ${tdpRange}로 적절한 쿨링 성능이 필요합니다.`
-    }
-  } else if (tdp >= 90) {
-    return {
-      type: "타워형 공랭",
-      examples: ["DEEPCOOL AK400", "Thermalright Assassin X 120 Refined SE"],
-      reason: `CPU TDP ${tdpRange}로 중급 쿨러가 적합합니다.`
-    }
-  } else {
-    return {
-      type: "타워형 공랭 또는 저소음 공랭",
-      examples: ["ID-COOLING SE-224-XT", "DEEPCOOL GAMMAXX 400"],
-      reason: `CPU TDP ${tdpRange}로 보급형 쿨러로 충분합니다.`
-    }
-  }
+  console.log(`[v0] → CPU TDP: ${tdp}W (${tdpRange})`)
 }
-

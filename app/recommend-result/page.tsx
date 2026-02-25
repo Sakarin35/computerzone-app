@@ -13,6 +13,7 @@ import { CompatibilityFlowDiagram } from "@/components/compatibility-flow-diagra
 import { getPurposeLabel, getBudgetLabel, getBrandLabel, getDesignLabel, getPerformanceLabel, getSizeLabel } from "@/lib/survey-labels"
 import { checkFullCompatibility, calculatePowerRequirement, generateCoolerRecommendation, type CompatibilityResult } from "@/lib/compatibility-checker"
 import { recommendFromPresets } from "@/lib/preset-based-recommender"
+import { getMbSocket } from "@/lib/get-mb-socket"
 
 interface RecommendedPC {
   name: string
@@ -188,54 +189,6 @@ function RecommendResultContent() {
   const design = searchParams.get("design") || ""
   const size = searchParams.get("size") || ""
 
-  // 실제 Firebase 부품 데이터 로드
-  useEffect(() => {
-    const loadComponents = async () => {
-      if (useAISelection) {
-        // AI 함수 호출 방식
-        await requestAISelection()
-      } else {
-        // 기존 규칙 기반 추천 (검증된 방식)
-        try {
-          const components = await getRecommendedComponents(purpose, budget, brand, size, performance)
-          setActualComponents(components)
-          setComponentsLoaded(true)
-          
-          const totalPrice = Object.values(components).reduce((sum, c) => sum + (c.price || 0), 0)
-          console.log("[v0] 추천 완료:", {
-            부품수: Object.keys(components).length,
-            총가격: totalPrice
-          })
-          
-          // 부품 로드 완료 후 호환성 체크 실행
-          if (components && Object.keys(components).length > 0) {
-            const performancePriority = performance && ["cpu", "gpu", "memory", "storage"].includes(performance) 
-              ? (performance as "cpu" | "gpu" | "memory" | "storage")
-              : undefined
-            const compatResult = checkFullCompatibility(components, performancePriority)
-            setCompatibilityResult(compatResult)
-            console.log("[v0] 호환성 체크 결과:", {
-              호환여부: compatResult.isCompatible,
-              점수: compatResult.score,
-              치명적문제: compatResult.issues.length,
-              경고: compatResult.warnings.length
-            })
-            
-            // AI 분석도 요청
-            requestAIAnalysis(components)
-          }
-        } catch (error) {
-          console.error("추천 실패:", error)
-          setComponentsLoaded(true)
-        }
-      }
-    }
-
-    if (purpose && budget) {
-      loadComponents()
-    }
-  }, [purpose, budget, brand, size, performance, useAISelection])
-
   // AI 함수 호출 방식으로 부품 선택 요청
   const requestAISelection = useCallback(async () => {
     try {
@@ -376,18 +329,22 @@ function RecommendResultContent() {
         // 기존 규칙 기반 추천 (검증된 방식)
         try {
           const components = await getRecommendedComponents(purpose, budget, brand, size, performance)
+          if (!components || Object.keys(components).length === 0) {
+              console.log("[v0] 추천 결과 없음 - 부품 데이터 부족")
+              setComponentsLoaded(true)
+              return
+            }
           setActualComponents(components)
           setComponentsLoaded(true)
-          
+
           const totalPrice = Object.values(components).reduce((sum, c) => sum + (c.price || 0), 0)
-          console.log("[v0] 추천 완료:", {
-            부품수: Object.keys(components).length,
-            총가격: totalPrice
+            console.log("[v0] 추천 완료:", {
+              부품수: Object.keys(components).length,
+              총가격: totalPrice
           })
           
           // 부품 로드 완료 후 호환성 체크 실행
-          if (components && Object.keys(components).length > 0) {
-            const performancePriority = performance && ["cpu", "gpu", "memory", "storage"].includes(performance) 
+          const performancePriority = performance && ["cpu", "gpu", "memory", "storage"].includes(performance)
               ? (performance as "cpu" | "gpu" | "memory" | "storage")
               : undefined
             const compatResult = checkFullCompatibility(components, performancePriority)
@@ -401,7 +358,7 @@ function RecommendResultContent() {
             
             // AI 분석도 요청
             requestAIAnalysis(components)
-          }
+          
         } catch (error) {
           console.error("추천 실패:", error)
           setComponentsLoaded(true)
@@ -420,7 +377,7 @@ function RecommendResultContent() {
       name: "균형잡힌 올라운드 PC",
       description: "다양한 작업에 적합한 균형잡힌 성능의 PC",
       totalPrice: "1,200,000원",
-      priceRange: "100-150만원",
+      priceRange: getBudgetLabel(budget),
       badge: "추천",
       components: {
         cpu: actualComponents?.cpu?.name || "AMD Ryzen 5 7600",
@@ -1113,7 +1070,7 @@ function RecommendResultContent() {
                   <div className="bg-white/5 p-6 rounded-xl border border-white/10">
                     <CompatibilityFlowDiagram
                       cpuSocket={actualComponents?.cpu ? getCpuSocket(actualComponents.cpu.name) : "Unknown"}
-                      mbSocket={actualComponents?.mb ? getCpuSocket(actualComponents.cpu?.name || "") : actualComponents?.mb ? getCpuSocket(actualComponents.mb.name) : "Unknown"}
+                      mbSocket={actualComponents?.mb ? getMbSocket(actualComponents.mb.name, actualComponents.mb.specs, actualComponents.mb.description) : "Unknown"}
                       cpuName={actualComponents?.cpu?.name}
                       mbName={actualComponents?.mb?.name}
                     />

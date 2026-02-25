@@ -89,14 +89,27 @@ export function findMatchingPresets(
   maxResults: number = 5
 ): ExpertPreset[] {
   // 예산 범위 매핑 (사용자 설문지와 정확히 일치)
-  const budgetRanges: Record<string, { min: number; max: number }> = {
-    low: { min: 0, max: 500000 },           // 50만원 이하
-    "mid-low": { min: 500000, max: 1000000 }, // 50-100만원
-    mid: { min: 1000000, max: 2000000 },      // 100-200만원
-    high: { min: 2000000, max: 3000000 },     // 200-300만원
-    premium: { min: 3000000, max: 10000000 }, // 300만원 이상
-  }
-
+    const budgetRanges: Record<string, { min: number; max: number }> = {
+  // 현재 키
+  "mid-low":  { min: 500000,  max: 1000000  }, // 50-100만원
+  "mid-a":    { min: 1000000, max: 1500000  }, // 100-150만원
+  "mid-b":    { min: 1500000, max: 2000000  }, // 150-200만원
+  "mid-c":    { min: 2000000, max: 2500000  }, // 200-250만원
+  "mid-d":    { min: 2500000, max: 3000000  }, // 250-300만원
+  "high":     { min: 3000000, max: 10000000 }, // 300만원 이상
+  // 구형 키 호환 (이전 URL 파라미터 대응)
+  "budget-1": { min: 500000,  max: 1000000  },
+  "budget-2": { min: 1000000, max: 1500000  },
+  "budget-3": { min: 1500000, max: 2000000  },
+  "budget-4": { min: 2000000, max: 2500000  },
+  "budget-5": { min: 2500000, max: 3000000  },
+  "budget-6": { min: 3000000, max: 10000000 },
+  // 더 구형 키 호환
+  "low":      { min: 0,       max: 1000000  },
+  "mid":      { min: 1000000, max: 2000000  },
+  "mid-high": { min: 2000000, max: 3000000  },
+  "premium":  { min: 3000000, max: 10000000 },
+}
   const range = budgetRanges[budget] || budgetRanges["mid"]
 
   // 용도 매핑 (사용자 입력 -> 프리셋 용도)
