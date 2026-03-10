@@ -9,11 +9,11 @@ import { useAuthState } from "react-firebase-hooks/auth"
 import { auth } from "@/lib/firebase"
 import { fetchComponents, type FirebaseComponentData } from "@/lib/fetch-components"
 import { findCpuBenchmark, findGpuBenchmark, findSsdBenchmark, findMemoryBenchmark, getCpuSocket } from "@/lib/benchmark-data-updated"
+import { getMbSocket } from "@/lib/get-mb-socket"
 import { CompatibilityFlowDiagram } from "@/components/compatibility-flow-diagram"
 import { getPurposeLabel, getBudgetLabel, getBrandLabel, getDesignLabel, getPerformanceLabel, getSizeLabel } from "@/lib/survey-labels"
 import { checkFullCompatibility, calculatePowerRequirement, generateCoolerRecommendation, type CompatibilityResult } from "@/lib/compatibility-checker"
 import { recommendFromPresets } from "@/lib/preset-based-recommender"
-import { getMbSocket } from "@/lib/get-mb-socket"
 
 interface RecommendedPC {
   name: string
@@ -329,36 +329,46 @@ function RecommendResultContent() {
         // 기존 규칙 기반 추천 (검증된 방식)
         try {
           const components = await getRecommendedComponents(purpose, budget, brand, size, performance)
+
           if (!components || Object.keys(components).length === 0) {
-              console.log("[v0] 추천 결과 없음 - 부품 데이터 부족")
-              setComponentsLoaded(true)
-              return
-            }
+            console.log("[v0] 추천 결과 없음 - 부품 데이터 부족")
+            setComponentsLoaded(true)
+            return
+          }
+
           setActualComponents(components)
           setComponentsLoaded(true)
-
+          
           const totalPrice = Object.values(components).reduce((sum, c) => sum + (c.price || 0), 0)
-            console.log("[v0] 추천 완료:", {
-              부품수: Object.keys(components).length,
-              총가격: totalPrice
+          console.log("[v0] 추천 완료:", {
+            부품수: Object.keys(components).length,
+            총가격: totalPrice
           })
           
-          // 부품 로드 완료 후 호환성 체크 실행
-          const performancePriority = performance && ["cpu", "gpu", "memory", "storage"].includes(performance)
+          // 부품 로드 완료 후 호환성 체크 실행 (GPT API 우선, 실패 시 로컬 폴백)
+          try {
+            const res = await fetch("/api/compatibility-check", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ components }),
+            })
+            if (res.ok) {
+              const compatResult = await res.json()
+              setCompatibilityResult(compatResult)
+            } else {
+              throw new Error("API 응답 오류")
+            }
+          } catch {
+            // GPT API 실패 시 기존 로컬 체크로 폴백
+            const performancePriority = performance && ["cpu", "gpu", "memory", "storage"].includes(performance)
               ? (performance as "cpu" | "gpu" | "memory" | "storage")
               : undefined
             const compatResult = checkFullCompatibility(components, performancePriority)
             setCompatibilityResult(compatResult)
-            console.log("[v0] 호환성 체크 결과:", {
-              호환여부: compatResult.isCompatible,
-              점수: compatResult.score,
-              치명적문제: compatResult.issues.length,
-              경고: compatResult.warnings.length
-            })
-            
-            // AI 분석도 요청
-            requestAIAnalysis(components)
+          }
           
+          // AI 분석도 요청
+          requestAIAnalysis(components)
         } catch (error) {
           console.error("추천 실패:", error)
           setComponentsLoaded(true)
@@ -1001,9 +1011,9 @@ function RecommendResultContent() {
                       )}
                       
                       {/* 정보 */}
-                      {compatibilityResult.info.length > 0 && (
+                      {(compatibilityResult.info ?? []).length > 0 && (
                         <div className="space-y-2">
-                          {compatibilityResult.info.map((info, idx) => (
+                          {(compatibilityResult.info ?? []).map((info, idx) => (
                             <div key={idx} className="bg-blue-500/20 border border-blue-400/50 rounded-lg p-3">
                               <div className="flex items-start gap-3">
                                 <Info className="w-4 h-4 text-blue-300 flex-shrink-0 mt-0.5" />
