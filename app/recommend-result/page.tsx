@@ -107,7 +107,7 @@ const categoryMapping: Record<string, string> = {
   cpu: "Cpu",
   vga: "Vga",
   memory: "Memory",
-  ssd: "Ssd",
+  ssd: "SSD",
   mb: "M.B",
   power: "Power",
   case: "Case",
@@ -126,10 +126,10 @@ async function getRecommendedComponents(
   console.log("[v0] 요청 파라미터:", { purpose, budget, brand, size, performance })
   try {
     console.log(`추천 부품 검색 시작 - 용도: ${purpose}, 예산: ${budget}`)
-    
+
     const firebaseData = await fetchComponents()
     const hasFirebaseData = Object.values(firebaseData).some((arr) => arr.length > 0)
-    
+
     // 선택된 부품을 저장할 객체
     const selectedComponents: Record<string, FirebaseComponentData> = {}
 
@@ -141,9 +141,9 @@ async function getRecommendedComponents(
     // ===== 전문가 프리셋 기반 추천만 사용 =====
     console.log("[v0] 전문가 프리셋 매칭 시작...")
     console.log("[v0] 요청: budget=" + budget + ", purpose=" + purpose + ", brand=" + brand)
-    
+
     const presetRecommendation = recommendFromPresets(budget, purpose, brand, firebaseData, size, performance)
-    
+
     if (presetRecommendation && Object.keys(presetRecommendation).length >= 6) {
       console.log("[v0] ✅ 프리셋 추천 성공! 부품:", Object.keys(presetRecommendation))
       console.log("[v0] CPU:", presetRecommendation.cpu?.name)
@@ -151,7 +151,7 @@ async function getRecommendedComponents(
       console.log("[v0] RAM:", presetRecommendation.memory?.name)
       return presetRecommendation
     }
-    
+
     console.log("[v0] ❌ 프리셋 매칭 완전 실패 - 데이터 부족 또는 Firebase 연결 문제")
     return null
   } catch (error) {
@@ -170,10 +170,10 @@ function RecommendResultContent() {
   const [isLoading, setIsLoading] = useState(false)
   const [actualComponents, setActualComponents] = useState<Record<string, FirebaseComponentData> | null>(null)
   const [componentsLoaded, setComponentsLoaded] = useState(false)
-  
+
   // 호환성 체크 상태
   const [compatibilityResult, setCompatibilityResult] = useState<CompatibilityResult | null>(null)
-  
+
   // AI 분석 상태
   const [aiAnalysis, setAiAnalysis] = useState<AIAnalysisResult | null>(null)
   const [aiLoading, setAiLoading] = useState(false)
@@ -194,7 +194,7 @@ function RecommendResultContent() {
     try {
       setAiSelectionLoading(true)
       setAiError(null)
-      
+
       const response = await fetch("/api/ai-recommend-with-tools", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -208,13 +208,13 @@ function RecommendResultContent() {
           requestType: "ai_selection"
         })
       })
-      
+
       if (!response.ok) {
         throw new Error("AI 추천 요청 실패")
       }
-      
+
       const data = await response.json()
-      
+
       if (data.success && data.recommendation?.components) {
         const aiComponents: Record<string, FirebaseComponentData> = {}
         for (const [category, comp] of Object.entries(data.recommendation.components)) {
@@ -228,11 +228,11 @@ function RecommendResultContent() {
             description: c.reason
           }
         }
-        
+
         setAiSelectedComponents(data.recommendation.components)
         setActualComponents(aiComponents)
         setComponentsLoaded(true)
-        
+
         if (data.recommendation.ai_summary) {
           setAiAnalysis({
             summary: data.recommendation.ai_summary,
@@ -248,7 +248,7 @@ function RecommendResultContent() {
             advice: data.recommendation.ai_summary
           })
         }
-        
+
         console.log("[v0] AI 선택 완료:", data.recommendation)
       }
     } catch (error) {
@@ -265,7 +265,7 @@ function RecommendResultContent() {
     try {
       setAiLoading(true)
       setAiError(null)
-      
+
       const componentList = Object.entries(components).map(([category, comp]) => ({
         category,
         id: comp.id,
@@ -273,7 +273,7 @@ function RecommendResultContent() {
         price: comp.price,
         specs: comp.specs || comp.description || ""
       }))
-      
+
       const response = await fetch("/api/ai-recommend-with-tools", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -284,13 +284,13 @@ function RecommendResultContent() {
           requestType: "analysis"
         })
       })
-      
+
       if (!response.ok) {
         throw new Error("AI 분석 요청 실패")
       }
-      
+
       const data = await response.json()
-      
+
       if (data.analysis) {
         setAiAnalysis(data.analysis)
       } else if (data.recommendation) {
@@ -338,13 +338,13 @@ function RecommendResultContent() {
 
           setActualComponents(components)
           setComponentsLoaded(true)
-          
+
           const totalPrice = Object.values(components).reduce((sum, c) => sum + (c.price || 0), 0)
           console.log("[v0] 추천 완료:", {
             부품수: Object.keys(components).length,
             총가격: totalPrice
           })
-          
+
           // 부품 로드 완료 후 호환성 체크 실행 (GPT API 우선, 실패 시 로컬 폴백)
           try {
             const res = await fetch("/api/compatibility-check", {
@@ -366,7 +366,7 @@ function RecommendResultContent() {
             const compatResult = checkFullCompatibility(components, performancePriority)
             setCompatibilityResult(compatResult)
           }
-          
+
           // AI 분석도 요청
           requestAIAnalysis(components)
         } catch (error) {
@@ -537,7 +537,7 @@ function RecommendResultContent() {
     if (actualComponents) {
       const totalPrice = Object.values(actualComponents).reduce((sum, comp) => sum + (comp.price || 0), 0)
       baseConfig.totalPrice = `${totalPrice.toLocaleString()}원`
-      
+
       // priceRange는 설문에서 선택한 예산 범위를 사용 (URL 파라미터)
       baseConfig.priceRange = getBudgetLabel(budget)
     }
@@ -625,7 +625,7 @@ function RecommendResultContent() {
 
   const handleCreateQuote = async () => {
     const savedComponents = await saveRecommendedQuote()
-    
+
     if (savedComponents) {
       router.push("/quote?source=recommend")
     } else {
@@ -639,7 +639,7 @@ function RecommendResultContent() {
 
   const handleCustomBuild = async () => {
     const savedComponents = await saveRecommendedQuote()
-    
+
     if (savedComponents) {
       router.push("/custom")
     } else {
@@ -709,9 +709,8 @@ function RecommendResultContent() {
                     {[...Array(5)].map((_, i) => (
                       <Star
                         key={i}
-                        className={`w-5 h-5 ${
-                          i < Math.floor(recommendedPC.rating) ? "text-yellow-400 fill-current" : "text-gray-400"
-                        }`}
+                        className={`w-5 h-5 ${i < Math.floor(recommendedPC.rating) ? "text-yellow-400 fill-current" : "text-gray-400"
+                          }`}
                       />
                     ))}
                     <span className="text-white ml-2 font-semibold">{recommendedPC.rating}</span>
@@ -931,7 +930,7 @@ function RecommendResultContent() {
                   함수 호출 + 벤치마크 기반
                 </span>
               </h3>
-              
+
               {aiLoading ? (
                 <div className="flex items-center justify-center py-8">
                   <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-400 mr-3"></div>
@@ -953,15 +952,13 @@ function RecommendResultContent() {
                 <div className="space-y-6">
                   {/* 호환성 체크 결과 */}
                   {compatibilityResult && (
-                    <div className={`p-5 rounded-xl border-2 ${
-                      compatibilityResult.isCompatible
+                    <div className={`p-5 rounded-xl border-2 ${compatibilityResult.isCompatible
                         ? "bg-gradient-to-br from-green-500/10 to-green-600/10 border-green-400/40"
                         : "bg-gradient-to-br from-red-500/10 to-red-600/10 border-red-400/40"
-                    }`}>
+                      }`}>
                       <div className="flex items-center justify-between mb-4">
-                        <h4 className={`font-bold text-lg flex items-center ${
-                          compatibilityResult.isCompatible ? "text-green-300" : "text-red-300"
-                        }`}>
+                        <h4 className={`font-bold text-lg flex items-center ${compatibilityResult.isCompatible ? "text-green-300" : "text-red-300"
+                          }`}>
                           {compatibilityResult.isCompatible ? (
                             <><CheckCircle className="w-6 h-6 mr-2" /> 호환성 검증 통과</>
                           ) : (
@@ -972,7 +969,7 @@ function RecommendResultContent() {
                           {compatibilityResult.score}<span className="text-sm text-gray-400">/100</span>
                         </div>
                       </div>
-                      
+
                       {/* 치명적 문제 */}
                       {compatibilityResult.issues.length > 0 && (
                         <div className="space-y-3 mb-4">
@@ -992,7 +989,7 @@ function RecommendResultContent() {
                           ))}
                         </div>
                       )}
-                      
+
                       {/* 경고 */}
                       {compatibilityResult.warnings.length > 0 && (
                         <div className="space-y-2 mb-4">
@@ -1009,7 +1006,7 @@ function RecommendResultContent() {
                           ))}
                         </div>
                       )}
-                      
+
                       {/* 정보 */}
                       {(compatibilityResult.info ?? []).length > 0 && (
                         <div className="space-y-2">
@@ -1026,7 +1023,7 @@ function RecommendResultContent() {
                           ))}
                         </div>
                       )}
-                      
+
                       {compatibilityResult.isCompatible && compatibilityResult.warnings.length === 0 && (
                         <p className="text-green-200 text-sm">
                           모든 부품이 호환되며, 문제없이 작동합니다.
@@ -1034,7 +1031,7 @@ function RecommendResultContent() {
                       )}
                     </div>
                   )}
-                
+
                   {/* AI 종합 요약 */}
                   <div className="bg-white/5 p-4 rounded-lg">
                     <h4 className="font-semibold text-white mb-2 flex items-center">
@@ -1045,7 +1042,7 @@ function RecommendResultContent() {
                       {aiAnalysis.summary}
                     </p>
                   </div>
-                  
+
                   {/* 부품별 분석 (CPU, GPU, SSD, Memory만) */}
                   {aiAnalysis.componentAnalysis && aiAnalysis.componentAnalysis.length > 0 && (
                     <div>
@@ -1057,25 +1054,25 @@ function RecommendResultContent() {
                         {aiAnalysis.componentAnalysis
                           .filter(comp => ["cpu", "vga", "gpu", "ssd", "memory", "ram", "storage"].includes(comp.category.toLowerCase()))
                           .map((comp, index) => (
-                          <div key={index} className="bg-white/5 p-3 rounded-lg">
-                            <div className="flex items-center justify-between mb-1">
-                              <span className="text-purple-300 font-medium text-sm">
-                                {comp.category.toUpperCase()}
-                              </span>
-                              {comp.benchmarkScore && comp.benchmarkScore !== "N/A" && (
-                                <span className="text-xs bg-green-500/20 text-green-300 px-2 py-0.5 rounded">
-                                  {comp.benchmarkScore}
+                            <div key={index} className="bg-white/5 p-3 rounded-lg">
+                              <div className="flex items-center justify-between mb-1">
+                                <span className="text-purple-300 font-medium text-sm">
+                                  {comp.category.toUpperCase()}
                                 </span>
-                              )}
+                                {comp.benchmarkScore && comp.benchmarkScore !== "N/A" && (
+                                  <span className="text-xs bg-green-500/20 text-green-300 px-2 py-0.5 rounded">
+                                    {comp.benchmarkScore}
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-white text-sm font-semibold">{comp.name}</p>
+                              <p className="text-gray-400 text-xs mt-1">{comp.reasoning}</p>
                             </div>
-                            <p className="text-white text-sm font-semibold">{comp.name}</p>
-                            <p className="text-gray-400 text-xs mt-1">{comp.reasoning}</p>
-                          </div>
-                        ))}
+                          ))}
                       </div>
                     </div>
                   )}
-                  
+
                   {/* 호환성 플로우 다이어그램 - 화살표로 연결 */}
                   <div className="bg-white/5 p-6 rounded-xl border border-white/10">
                     <CompatibilityFlowDiagram
@@ -1088,7 +1085,7 @@ function RecommendResultContent() {
 
                   {/* 전력 및 쿨러 */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-                    
+
                     {/* 권장 파워 */}
                     <div className="bg-white/5 p-4 rounded-lg border border-yellow-500/30">
                       <h4 className="font-semibold text-white mb-2 flex items-center">
@@ -1108,7 +1105,7 @@ function RecommendResultContent() {
                         <p className="text-yellow-300 text-sm">전력 정보 없음</p>
                       )}
                     </div>
-                    
+
                     {/* 쿨러 추천 */}
                     <div className="bg-white/5 p-4 rounded-lg border border-blue-500/30">
                       <h4 className="font-semibold text-white mb-2 flex items-center">
@@ -1129,7 +1126,7 @@ function RecommendResultContent() {
                       )}
                     </div>
                   </div>
-                  
+
                   {/* 종합 조언 */}
                   {aiAnalysis.advice && (
                     <div className="bg-gradient-to-r from-indigo-500/10 to-purple-500/10 p-4 rounded-lg border border-indigo-500/20">

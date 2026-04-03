@@ -40,8 +40,8 @@ export class AITrendManager {
       const uniqueCategories = new Set<string>()
 
       for (const [category, components] of Object.entries(allComponents)) {
-        // Ssd를 SSD로 정규화
-        const normalizedCategory = category === "Ssd" ? "SSD" : category
+        // 이미 SSD로 통일되어 있으므로 별도 정규화 불필요
+        const normalizedCategory = category
         uniqueCategories.add(normalizedCategory)
 
         totalComponents += components.length

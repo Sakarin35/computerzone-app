@@ -26,7 +26,7 @@ export interface FirebaseComponentData {
 
 // ——— 여기에 실제 DB에 있는 카테고리 ID들을 넣어두세요 ———
 // (첫 글자만 대문자, 나머지 소문자 형태로)
-const FALLBACK_CATEGORY_IDS = ["Ssd", "Cpu", "Memory", "SSD", "Case", "Cooler", "Power", "Vga", "M.B"]
+const FALLBACK_CATEGORY_IDS = ["SSD", "Cpu", "Memory", "Case", "Cooler", "Power", "Vga", "M.B"]
 
 /** Fetch all components from all categories */
 export async function fetchComponents(): Promise<Record<string, FirebaseComponentData[]>> {
@@ -54,14 +54,19 @@ export async function fetchComponents(): Promise<Record<string, FirebaseComponen
 
   for (const categoryId of categoryIds) {
     const key = categoryId
-    console.log(`Fetching components for category: ${categoryId}`)
+    console.log(`[v0] Fetching components for category: ${categoryId}`)
 
     try {
+      // 먼저 카테고리 문서 자체가 존재하는지 확인
+      const categoryDocRef = doc(db, "crawled_components", categoryId)
+      const categoryDoc = await getDoc(categoryDocRef)
+      console.log(`[v0] 카테고리 '${categoryId}' 문서 존재: ${categoryDoc.exists()}`)
+      
       const itemsCollectionRef = collection(db, "crawled_components", categoryId, "items")
       const itemsQuery = query(itemsCollectionRef, limit(1000))
       const componentsSnapshot = await getDocs(itemsQuery)
 
-      console.log(`카테고리 '${categoryId}'의 items 컬렉션 확인: ${componentsSnapshot.size}개 문서 발견`)
+      console.log(`[v0] 카테고리 '${categoryId}'의 items 서브컬렉션: ${componentsSnapshot.size}개 문서 발견`)
 
       if (!componentsSnapshot.empty) {
         const components = componentsSnapshot.docs.map((doc) => {
