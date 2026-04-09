@@ -3,10 +3,11 @@
 import { useSearchParams, useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Cpu, HardDrive, Monitor, Zap, DollarSign, Star, CheckCircle, AlertCircle, ArrowRight, Lightbulb, Award, TrendingUp, Shield, Sparkles, Target, ThumbsUp, Info } from 'lucide-react'
+import { Cpu, HardDrive, Monitor, Zap, DollarSign, Star, CheckCircle, AlertCircle, ArrowRight, Lightbulb, Award, TrendingUp, Shield, Sparkles, Target, ThumbsUp, Info, BarChart3, Layers, Settings2 } from 'lucide-react'
 import { Suspense, useState, useEffect, useCallback } from "react"
 import { useAuthState } from "react-firebase-hooks/auth"
-import { auth } from "@/lib/firebase"
+import { auth, db } from "@/lib/firebase"
+import { collection, addDoc, serverTimestamp } from "firebase/firestore"
 import { fetchComponents, type FirebaseComponentData } from "@/lib/fetch-components"
 import { findCpuBenchmark, findGpuBenchmark, findSsdBenchmark, findMemoryBenchmark, getCpuSocket } from "@/lib/benchmark-data-updated"
 import { getMbSocket } from "@/lib/get-mb-socket"
@@ -14,6 +15,7 @@ import { CompatibilityFlowDiagram } from "@/components/compatibility-flow-diagra
 import { getPurposeLabel, getBudgetLabel, getBrandLabel, getDesignLabel, getPerformanceLabel, getSizeLabel } from "@/lib/survey-labels"
 import { checkFullCompatibility, calculatePowerRequirement, generateCoolerRecommendation, type CompatibilityResult } from "@/lib/compatibility-checker"
 import { recommendFromPresets } from "@/lib/preset-based-recommender"
+import { RatingDialog } from "@/components/rating-dialog"
 
 interface RecommendedPC {
   name: string
@@ -31,10 +33,11 @@ interface RecommendedPC {
     cooler: string
   }
   performance: {
-    gaming: number
-    productivity: number
-    value: number
-    overall: number
+    value: number        // 가성비 (0-20)
+    balance: number      // 균형 및 호환성 (0-20)
+    stability: number    // 안정성 및 빌드 퀄리티 (0-20)
+    purposeFit: number   // 용도 적합성 (0-20)
+    upgradability: number // 확장성 및 미래 가치 (0-20)
   }
   pros: string[]
   considerations: string[]
@@ -168,6 +171,12 @@ function RecommendResultContent() {
   const router = useRouter()
   const [user] = useAuthState(auth)
   const [isLoading, setIsLoading] = useState(false)
+  const [ratingOpen, setRatingOpen] = useState(false)
+  const [userRating, setUserRating] = useState<{
+    scores: { value: number; balance: number; stability: number; purposeFit: number; upgradability: number }
+    totalScore: number
+    comment: string
+  } | null>(null)
   const [actualComponents, setActualComponents] = useState<Record<string, FirebaseComponentData> | null>(null)
   const [componentsLoaded, setComponentsLoaded] = useState(false)
 
@@ -400,10 +409,11 @@ function RecommendResultContent() {
         cooler: actualComponents?.cooler?.name || "공랭 쿨러",
       },
       performance: {
-        gaming: 75,
-        productivity: 70,
-        value: 85,
-        overall: 77,
+        value: 17,
+        balance: 14,
+        stability: 14,
+        purposeFit: 15,
+        upgradability: 16,
       },
       pros: ["뛰어난 가성비", "안정적인 성능", "업그레이드 용이"],
       considerations: ["고사양 게임에서 제한적", "전문 작업용으로는 부족"],
@@ -434,10 +444,11 @@ function RecommendResultContent() {
             cooler: actualComponents?.cooler?.name || "AIO 수랭 쿨러",
           },
           performance: {
-            gaming: 92,
-            productivity: 80,
-            value: 78,
-            overall: 85,
+            value: 15,
+            balance: 18,
+            stability: 17,
+            purposeFit: 19,
+            upgradability: 16,
           },
           pros: ["4K 게이밍 가능", "높은 프레임률", "RGB 조명", "우수한 쿨링"],
           considerations: ["높은 전력 소모", "소음 발생 가능"],
@@ -463,10 +474,11 @@ function RecommendResultContent() {
             cooler: actualComponents?.cooler?.name || "고성능 AIO 수랭",
           },
           performance: {
-            gaming: 88,
-            productivity: 96,
-            value: 72,
-            overall: 89,
+            value: 13,
+            balance: 18,
+            stability: 18,
+            purposeFit: 19,
+            upgradability: 17,
           },
           pros: ["빠른 렌더링", "대용량 메모리", "전문 소프트웨어 최적화", "안정적인 성능"],
           considerations: ["높은 초기 비용", "전력 소모량 많음", "발열 관리 필요"],
@@ -492,10 +504,11 @@ function RecommendResultContent() {
             cooler: actualComponents?.cooler?.name || "기본 공랭 쿨러",
           },
           performance: {
-            gaming: 35,
-            productivity: 82,
-            value: 95,
-            overall: 71,
+            value: 19,
+            balance: 16,
+            stability: 17,
+            purposeFit: 17,
+            upgradability: 14,
           },
           pros: ["저전력 소모", "조용한 동작", "경제적", "컴팩트한 크기"],
           considerations: ["게임 성능 제한적", "그래픽 작업 어려움", "확장성 제한"],
@@ -521,10 +534,11 @@ function RecommendResultContent() {
             cooler: actualComponents?.cooler?.name || "240mm AIO 수랭",
           },
           performance: {
-            gaming: 85,
-            productivity: 92,
-            value: 80,
-            overall: 86,
+            value: 15,
+            balance: 17,
+            stability: 17,
+            purposeFit: 18,
+            upgradability: 16,
           },
           pros: ["우수한 인코딩 성능", "멀티태스킹 강함", "안정적인 방송", "빠른 업로드"],
           considerations: ["네트워크 환경 중요", "추가 장비 필요", "높은 전력 소모"],
@@ -705,20 +719,19 @@ function RecommendResultContent() {
                 </div>
                 <p className="text-blue-200 text-lg mb-4">{recommendedPC.description}</p>
                 <div className="flex items-center space-x-4">
-                  <div className="flex items-center">
-                    {[...Array(5)].map((_, i) => (
-                      <Star
-                        key={i}
-                        className={`w-5 h-5 ${i < Math.floor(recommendedPC.rating) ? "text-yellow-400 fill-current" : "text-gray-400"
-                          }`}
-                      />
-                    ))}
-                    <span className="text-white ml-2 font-semibold">{recommendedPC.rating}</span>
-                  </div>
-                  <div className="text-blue-300">
-                    <TrendingUp className="w-4 h-4 inline mr-1" />
-                    추천도 {recommendedPC.performance.overall}%
-                  </div>
+                  {userRating ? (
+                    <div className="flex flex-col gap-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-yellow-300 font-bold text-2xl">{userRating.totalScore}</span>
+                        <span className="text-gray-400 text-sm">/ 100점</span>
+                      </div>
+                      {userRating.comment && (
+                        <p className="text-gray-300 text-sm italic">&ldquo;{userRating.comment}&rdquo;</p>
+                      )}
+                    </div>
+                  ) : (
+                    <span className="text-gray-400 text-sm">평가 전</span>
+                  )}
                 </div>
               </div>
               <div className="text-right">
@@ -730,64 +743,39 @@ function RecommendResultContent() {
             </div>
           </CardHeader>
           <CardContent className="space-y-8">
-            {/* 성능 지표 */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-              <div className="text-center p-4 bg-white/5 rounded-xl">
-                <div className="flex items-center justify-center mb-3">
-                  <Monitor className="w-6 h-6 text-blue-400 mr-2" />
-                  <span className="font-semibold text-white">게이밍</span>
-                </div>
-                <div className="w-full bg-gray-700 rounded-full h-3 mb-2">
-                  <div
-                    className="bg-gradient-to-r from-blue-500 to-blue-400 h-3 rounded-full transition-all duration-1000"
-                    style={{ width: `${recommendedPC.performance.gaming}%` }}
-                  />
-                </div>
-                <span className="text-blue-300 font-bold text-lg">{recommendedPC.performance.gaming}</span>
-                <span className="text-gray-400 text-sm">/100</span>
-              </div>
-              <div className="text-center p-4 bg-white/5 rounded-xl">
-                <div className="flex items-center justify-center mb-3">
-                  <Cpu className="w-6 h-6 text-green-400 mr-2" />
-                  <span className="font-semibold text-white">생산성</span>
-                </div>
-                <div className="w-full bg-gray-700 rounded-full h-3 mb-2">
-                  <div
-                    className="bg-gradient-to-r from-green-500 to-green-400 h-3 rounded-full transition-all duration-1000"
-                    style={{ width: `${recommendedPC.performance.productivity}%` }}
-                  />
-                </div>
-                <span className="text-green-300 font-bold text-lg">{recommendedPC.performance.productivity}</span>
-                <span className="text-gray-400 text-sm">/100</span>
-              </div>
-              <div className="text-center p-4 bg-white/5 rounded-xl">
-                <div className="flex items-center justify-center mb-3">
-                  <DollarSign className="w-6 h-6 text-yellow-400 mr-2" />
-                  <span className="font-semibold text-white">가성비</span>
-                </div>
-                <div className="w-full bg-gray-700 rounded-full h-3 mb-2">
-                  <div
-                    className="bg-gradient-to-r from-yellow-500 to-yellow-400 h-3 rounded-full transition-all duration-1000"
-                    style={{ width: `${recommendedPC.performance.value}%` }}
-                  />
-                </div>
-                <span className="text-yellow-300 font-bold text-lg">{recommendedPC.performance.value}</span>
-                <span className="text-gray-400 text-sm">/100</span>
-              </div>
-              <div className="text-center p-4 bg-white/5 rounded-xl">
-                <div className="flex items-center justify-center mb-3">
-                  <Award className="w-6 h-6 text-purple-400 mr-2" />
-                  <span className="font-semibold text-white">종합</span>
-                </div>
-                <div className="w-full bg-gray-700 rounded-full h-3 mb-2">
-                  <div
-                    className="bg-gradient-to-r from-purple-500 to-purple-400 h-3 rounded-full transition-all duration-1000"
-                    style={{ width: `${recommendedPC.performance.overall}%` }}
-                  />
-                </div>
-                <span className="text-purple-300 font-bold text-lg">{recommendedPC.performance.overall}</span>
-                <span className="text-gray-400 text-sm">/100</span>
-              </div>
+            {/* 성능 지표 — 사용자 평가 기반 5항목, 각 20점 만점 */}
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+              {[
+                { key: "value",         label: "가성비",    icon: DollarSign, colorClass: "text-yellow-300",  barClass: "from-yellow-500 to-yellow-400" },
+                { key: "balance",       label: "균형·호환", icon: Layers,     colorClass: "text-blue-300",    barClass: "from-blue-500 to-blue-400" },
+                { key: "stability",     label: "안정성",    icon: Shield,     colorClass: "text-green-300",   barClass: "from-green-500 to-green-400" },
+                { key: "purposeFit",    label: "용도 적합", icon: Target,     colorClass: "text-orange-300",  barClass: "from-orange-500 to-orange-400" },
+                { key: "upgradability", label: "확장성",    icon: TrendingUp, colorClass: "text-purple-300",  barClass: "from-purple-500 to-purple-400" },
+              ].map(({ key, label, icon: Icon, colorClass, barClass }) => {
+                const score = userRating ? userRating.scores[key as keyof typeof userRating.scores] : null
+                return (
+                  <div key={key} className="text-center p-4 bg-white/5 rounded-xl">
+                    <div className="flex items-center justify-center mb-3">
+                      <Icon className={`w-5 h-5 ${colorClass} mr-1.5`} />
+                      <span className="font-semibold text-white text-sm">{label}</span>
+                    </div>
+                    <div className="w-full bg-gray-700 rounded-full h-2.5 mb-2">
+                      <div
+                        className={`bg-gradient-to-r ${barClass} h-2.5 rounded-full transition-all duration-700`}
+                        style={{ width: score !== null ? `${(score / 20) * 100}%` : "0%" }}
+                      />
+                    </div>
+                    {score !== null ? (
+                      <>
+                        <span className={`font-bold text-lg ${colorClass}`}>{score}</span>
+                        <span className="text-gray-400 text-xs">/20</span>
+                      </>
+                    ) : (
+                      <span className="text-gray-500 text-xs">평가 전</span>
+                    )}
+                  </div>
+                )
+              })}
             </div>
 
             {/* 주요 부품 */}
@@ -847,7 +835,7 @@ function RecommendResultContent() {
               </div>
             </div>
 
-            {/* 장점, 고려사항, 최적 용도 */}
+            {/* 장점, 고���사항, 최적 용도 */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="bg-gradient-to-br from-green-500/10 to-green-600/10 p-6 rounded-xl border border-green-500/20">
                 <h3 className="font-bold text-lg text-white mb-4 flex items-center">
@@ -1199,6 +1187,19 @@ function RecommendResultContent() {
             <Lightbulb className="w-5 h-5 mr-2" />
             다시 설문하기
           </Button>
+
+          {/* 평가하기 — 로그인 사용자만 표시 */}
+          {user && (
+            <Button
+              onClick={() => setRatingOpen(true)}
+              size="lg"
+              variant="outline"
+              className="bg-transparent border-yellow-400/50 text-yellow-300 hover:bg-yellow-500/20 px-8 py-4 transform hover:scale-105 transition-all"
+            >
+              <Star className="w-5 h-5 mr-2" />
+              평가하기
+            </Button>
+          )}
         </div>
 
         {/* 추가 정보 */}
@@ -1225,6 +1226,27 @@ function RecommendResultContent() {
           </div>
         </div>
       </div>
+
+      {/* 평가 다이얼로그 — 로그인 사용자 전용 */}
+      {user && recommendedPC && (
+        <RatingDialog
+          open={ratingOpen}
+          onClose={() => setRatingOpen(false)}
+          onRated={(scores, totalScore, comment) =>
+            setUserRating({ scores, totalScore, comment })
+          }
+          userId={user.uid}
+          userEmail={user.email ?? ""}
+          pcConfig={{
+            name: recommendedPC.name,
+            totalPrice: recommendedPC.totalPrice,
+            purpose: purpose,
+            budget: budget,
+            components: recommendedPC.components as Record<string, string>,
+            performance: recommendedPC.performance,
+          }}
+        />
+      )}
     </div>
   )
 }
