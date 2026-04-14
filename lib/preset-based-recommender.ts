@@ -9,49 +9,59 @@ interface ComponentMatch {
 
 // CPU 이름 매칭 (유사도 점수)
 function matchCpuName(presetCpu: string, componentName: string): number {
-  const preset = presetCpu.toLowerCase().replace(/\s+/g, "")
-  const component = componentName.toLowerCase().replace(/\s+/g, "")
+  // 공백 제거본과 원본 소문자 둘 다 사용
+  const presetRaw  = presetCpu.toLowerCase()
+  const preset     = presetRaw.replace(/\s+/g, "")
+  const compRaw    = componentName.toLowerCase()
+  const component  = compRaw.replace(/\s+/g, "")
 
   let score = 0
 
-  // Intel 매칭
+  // ── Intel Core (i시리즈) 매칭 ──
+  if (preset.includes("i3") && component.includes("i3")) score += 50
   if (preset.includes("i5") && component.includes("i5")) score += 50
   if (preset.includes("i7") && component.includes("i7")) score += 50
   if (preset.includes("i9") && component.includes("i9")) score += 50
-  if (preset.includes("울트라5") || preset.includes("ultra5")) {
-    if (component.includes("ultra") && component.includes("5")) score += 50
-  }
-  if (preset.includes("울트라7") || preset.includes("ultra7")) {
-    if (component.includes("ultra") && component.includes("7")) score += 50
-  }
 
-  // AMD 매칭
-  if (preset.includes("라이젠5") || preset.includes("ryzen5")) {
-    if (component.includes("ryzen") && component.includes("5")) score += 50
-  }
-  if (preset.includes("라이젠7") || preset.includes("ryzen7")) {
-    if (component.includes("ryzen") && component.includes("7")) score += 50
-  }
-  if (preset.includes("라이젠9") || preset.includes("ryzen9")) {
-    if (component.includes("ryzen") && component.includes("9")) score += 50
-  }
+  // ── Intel Core Ultra 매칭 (공백 있는 "울트라 5 / 울트라 7" 포함) ──
+  const isUltra5 = presetRaw.includes("울트라 5") || presetRaw.includes("ultra 5") ||
+                   preset.includes("울트라5")      || preset.includes("ultra5")
+  const isUltra7 = presetRaw.includes("울트라 7") || presetRaw.includes("ultra 7") ||
+                   preset.includes("울트라7")      || preset.includes("ultra7")
+  const isUltra9 = presetRaw.includes("울트라 9") || presetRaw.includes("ultra 9") ||
+                   preset.includes("울트라9")      || preset.includes("ultra9")
 
-  // 세대/모델 번호 매칭
+  if (isUltra5 && (component.includes("ultra") || compRaw.includes("울트라")) && component.includes("5")) score += 50
+  if (isUltra7 && (component.includes("ultra") || compRaw.includes("울트라")) && component.includes("7")) score += 50
+  if (isUltra9 && (component.includes("ultra") || compRaw.includes("울트라")) && component.includes("9")) score += 50
+
+  // ── AMD Ryzen 매칭 (공백 있는 "라이젠 5 / 7" 포함) ──
+  const isR3 = presetRaw.includes("라이젠 3") || presetRaw.includes("ryzen 3") || preset.includes("라이젠3") || preset.includes("ryzen3")
+  const isR5 = presetRaw.includes("라이젠 5") || presetRaw.includes("ryzen 5") || preset.includes("라이젠5") || preset.includes("ryzen5")
+  const isR7 = presetRaw.includes("라이젠 7") || presetRaw.includes("ryzen 7") || preset.includes("라이젠7") || preset.includes("ryzen7")
+  const isR9 = presetRaw.includes("라이젠 9") || presetRaw.includes("ryzen 9") || preset.includes("라이젠9") || preset.includes("ryzen9")
+
+  if (isR3 && (component.includes("ryzen") || compRaw.includes("라이젠")) && component.includes("3")) score += 50
+  if (isR5 && (component.includes("ryzen") || compRaw.includes("라이젠")) && component.includes("5")) score += 50
+  if (isR7 && (component.includes("ryzen") || compRaw.includes("라이젠")) && component.includes("7")) score += 50
+  if (isR9 && (component.includes("ryzen") || compRaw.includes("라이젠")) && component.includes("9")) score += 50
+
+  // ── 모델 번호 매칭 (4자리 이상 숫자 우선) ──
   const presetNumbers = preset.match(/\d+/g) || []
   const componentNumbers = component.match(/\d+/g) || []
 
   for (const pNum of presetNumbers) {
     for (const cNum of componentNumbers) {
-      if (pNum === cNum) score += 20
-      else if (Math.abs(Number.parseInt(pNum) - Number.parseInt(cNum)) <= 100) score += 10
+      if (pNum.length >= 3 && pNum === cNum) score += 25       // 정확히 일치 (265, 7500 등)
+      else if (pNum === cNum) score += 15                       // 짧은 숫자 일치
+      else if (pNum.length >= 3 && Math.abs(Number.parseInt(pNum) - Number.parseInt(cNum)) <= 50) score += 8
     }
   }
 
-  // X3D 매칭
-  if (preset.includes("x3d") && component.includes("x3d")) score += 30
-
-  // F 접미사 매칭
-  if (preset.includes("f") && component.includes("f")) score += 10
+  // ── 접미사 매칭 ──
+  if (preset.includes("x3d") && component.includes("x3d")) score += 35
+  if (preset.endsWith("f")   && component.includes("f"))   score += 8
+  if (preset.includes("k")   && component.includes("k") && !component.includes("sk")) score += 8
 
   return score
 }
@@ -157,10 +167,43 @@ export function matchComponentsFromPreset(
 ): Record<string, FirebaseComponentData> | null {
   const result: Record<string, FirebaseComponentData> = {}
   const tier: QualityTier = getQualityTier(budget ?? "mid-low", purpose ?? "gaming")
+
+  // 공통 제외 키워드: 이름에 포함되면 PC 핵심 부품이 아님이 확실한 것만 등록
+  // ※ "케이블", "변환" 등 CPU·GPU 이름에도 섞일 수 있는 단어는 제외
+  const GLOBAL_EXCLUDE_KEYWORDS = [
+    // 중고
+    "중고", "리퍼", "refurbished",
+    // 노트북 전용 (SO-DIMM 메모리·노트북 SSD 등)
+    "노트북용", "노트북 전용", "laptop", "notebook", "sodimm", "so-dimm", "so dimm",
+    // 써멀 컴파운드·패드 (쿨러가 아닌 것)
+    "구리스", "써멀 컴파운드", "써멀그리스", "써멀 패드", "thermal paste",
+    "thermal compound", "thermal grease", "thermal pad",
+    // 청소 용품
+    "에어 스프레이", "에어캔", "먼지 제거", "세정제",
+    // 완전한 주변기기 단품 (PC 내부 부품이 아님)
+    "모니터 ", "키보드 ", "마우스 ", "웹캠", "외장하드", "외장 하드",
+    // 브라켓·가이드 단품
+    "브라켓만", "백플레이트만", "마운트만",
+  ]
+
+  function isExcluded(comp: FirebaseComponentData): boolean {
+    // name + specs만 체크 (description은 제조사 설명이라 오탐 많음)
+    const text = `${comp.name} ${comp.specs || ""}`.toLowerCase()
+    return GLOBAL_EXCLUDE_KEYWORDS.some(kw => text.includes(kw.toLowerCase()))
+  }
+
+  // 1만원 미만 + 공통 제외 키워드 해당 부품을 모든 카테고리에서 사전 제거
+  const filtered: Record<string, FirebaseComponentData[]> = {}
+  for (const [key, items] of Object.entries(firebaseData)) {
+    filtered[key] = (items as FirebaseComponentData[]).filter(
+      c => c.price >= 10000 && !isExcluded(c)
+    )
+  }
+
   console.log(`[v0] 프리셋 매칭 시작: ${preset.id} (${preset.cpu}, ${preset.gpu}) | 품질등급=${tier}`)
 
   // 1. CPU 매칭 (임계값: 50점 - 개선된 알고리즘으로 충분히 도달 가능)
-  const cpuComponents = firebaseData.Cpu || []
+  const cpuComponents = filtered.Cpu || []
   const cpuMatches: ComponentMatch[] = cpuComponents
     .map((comp) => ({
       component: comp,
@@ -185,7 +228,7 @@ export function matchComponentsFromPreset(
 
   // 2. GPU 매칭 (내장 그래픽이 아닌 경우만, 임계값: 60점)
   if (!preset.gpu.includes("내장")) {
-    const gpuComponents = firebaseData.Vga || []
+    const gpuComponents = filtered.Vga || []
     const gpuMatches: ComponentMatch[] = gpuComponents
       .map((comp) => ({
         component: comp,
@@ -209,7 +252,7 @@ export function matchComponentsFromPreset(
   }
 
   // 3. 메모리 매칭 (임계값: 40점)
-  const memoryComponents = firebaseData.Memory || []
+  const memoryComponents = filtered.Memory || []
   const ramMatches: ComponentMatch[] = memoryComponents
     .map((comp) => ({
       component: comp,
@@ -230,7 +273,7 @@ export function matchComponentsFromPreset(
   const cpuSocket = getCpuSocket(result.cpu.name) || "LGA1700"
   console.log(`[v0] CPU 소켓 판별: ${result.cpu.name} -> ${cpuSocket}`)
 
-  const mbComponents = firebaseData["M.B"] || []
+  const mbComponents = filtered["M.B"] || []
   console.log(`[v0] 메인보드 전체 개수: ${mbComponents.length}`)
   
   // 소켓 호환성 매칭 (더 유연한 방식)
@@ -286,7 +329,7 @@ export function matchComponentsFromPreset(
   }
 
   // 5. SSD 선택 — 품질 등급별 기준 적용
-  const ssdComponents = firebaseData.SSD || firebaseData.Ssd || firebaseData.ssd || []
+  const ssdComponents = filtered.SSD || filtered.Ssd || filtered.ssd || []
 
   if (ssdComponents.length > 0) {
     const t = (c: FirebaseComponentData) =>
@@ -326,31 +369,28 @@ export function matchComponentsFromPreset(
     let pool: FirebaseComponentData[]
 
     if (tier === "quality") {
-      // 신뢰브랜드 + 2280 + NVMe 500GB+  → 신뢰브랜드 + NVMe → NVMe 전체
+      // 신뢰브랜드 + 2280 + NVMe 500GB+ → 신뢰브랜드 + NVMe → NVMe 전체
       const q1 = ssdComponents.filter(c => trustedBrands(c) && is2280(c) && isNvme500(c))
       const q2 = ssdComponents.filter(c => trustedBrands(c) && isNvmeAny(c))
       const q3 = ssdComponents.filter(c => isNvme500(c))
       pool = q1.length > 0 ? q1 : q2.length > 0 ? q2 : q3.length > 0 ? q3 : ssdComponents
-      // quality 티어: 가격 중간 이상 선택 (가성비 최하위 제외)
       pool.sort((a, b) => a.price - b.price)
-      const validPool = pool.filter(c => c.price > 0)
-      const pickIdx = Math.max(0, Math.floor(validPool.length * 0.3)) // 하위 30% 제외
-      result.ssd = validPool[pickIdx] ?? validPool[0]
+      // 하위 30% 제외 — 가성비 최하위 배제
+      const pickIdx = Math.max(0, Math.floor(pool.length * 0.3))
+      result.ssd = pool[pickIdx] ?? pool[0]
     } else if (tier === "balanced") {
       // 2280 + NVMe → NVMe 전체
       const b1 = ssdComponents.filter(c => is2280(c) && isNvme500(c))
       const b2 = ssdComponents.filter(c => isNvmeAny(c))
       pool = b1.length > 0 ? b1 : b2.length > 0 ? b2 : ssdComponents
       pool.sort((a, b) => a.price - b.price)
-      const validPool = pool.filter(c => c.price > 0)
-      result.ssd = validPool[0]
+      result.ssd = pool[0]
     } else {
-      // budget: 기존 로직 유지 (가장 저렴한 NVMe)
+      // budget: 가장 저렴한 NVMe
       const nvmePool = ssdComponents.filter(c => isNvmeAny(c))
       pool = nvmePool.length > 0 ? nvmePool : ssdComponents
       pool.sort((a, b) => a.price - b.price)
-      const validPool = pool.filter(c => c.price > 0)
-      result.ssd = validPool[0] ?? pool[0]
+      result.ssd = pool[0]
     }
 
     console.log(`[v0] ✅ SSD [${tier}]: ${result.ssd?.name} (${result.ssd?.price?.toLocaleString()}원)`)
@@ -378,7 +418,7 @@ export function matchComponentsFromPreset(
     }
   }
   
-  // GPU 전력 계산 (RTX 5000 시리즈 포함)
+  // GPU 전력 계산 (RTX 5000 시���즈 포함)
   if (result.vga) {
     const gpuName = result.vga.name.toLowerCase()
     if (gpuName.includes("5090") || gpuName.includes("4090")) {
@@ -396,9 +436,9 @@ export function matchComponentsFromPreset(
   
   const totalPower = cpuPower + gpuPower + basePower
   const recommendedPower = Math.ceil(totalPower * 1.2 / 50) * 50 // 20% 여유, 50W 단위
-  console.log(`[v0] 파워 계산: CPU ${cpuPower}W + GPU ${gpuPower}W + 기타 ${basePower}W = ${totalPower}W -> 권장 ${recommendedPower}W`)
+  console.log(`[v0] 파워 계산: CPU ${cpuPower}W + GPU ${gpuPower}W + 기타 ${basePower}W = ${totalPower}W -> ���장 ${recommendedPower}W`)
 
-  const powerComponents = firebaseData.Power || []
+  const powerComponents = filtered.Power || []
 
   // 80PLUS 인증 필터 (quality/balanced 티어 전용)
   const hasBronzeOrHigher = (c: FirebaseComponentData) => {
@@ -448,7 +488,7 @@ export function matchComponentsFromPreset(
   }
 
   // 7. 케이스 선택 (메인보드 폼팩터 + size 파라미터 반영)
-  const caseComponents = firebaseData.Case || []
+  const caseComponents = filtered.Case || []
   if (caseComponents.length > 0) {
     // 메인보드 폼팩터 감지
     const mbText = result.mb ? `${result.mb.name} ${result.mb.specs || ""}`.toLowerCase() : ""
@@ -498,7 +538,16 @@ export function matchComponentsFromPreset(
   }
 
   // 8. 쿨러 선택 (CPU 소켓 호환 필터 + TDP/등급 기반)
-  const coolerComponents = firebaseData.Cooler || []
+  // 글로벌 필터에서 이미 써멀·1만원 미만 제거됨 — 추가로 팬만 있는 제품 제외
+  const coolerComponents = (filtered.Cooler || []).filter((comp) => {
+    const n = `${comp.name} ${comp.specs || ""}`.toLowerCase()
+    // 팬 단품(히트싱크 없이 쿨링 역할 못하는 케이스팬·시스템팬 단품) 제외
+    const isFanOnly =
+      (n.includes("케이스 팬") || n.includes("케이스팬") || n.includes("시스템 팬") ||
+       n.includes("시스템팬") || n.includes("case fan")) &&
+      !n.includes("쿨러") && !n.includes("cooler") && !n.includes("aio") && !n.includes("수랭")
+    return !isFanOnly
+  })
   if (coolerComponents.length > 0 && result.cpu) {
     const cpuTier = result.cpu.name.toLowerCase()
     let coolerTier = "보급형"
@@ -621,7 +670,7 @@ export function recommendFromPresets(
     "premium":  99999999,
   }
   const budgetCeiling = budgetCeilings[budget] ?? 99999999
-  console.log(`[v0] 예산 상한: ${budgetCeiling.toLocaleString()}원`)
+  console.log(`예산 상한: ${budgetCeiling.toLocaleString()}원`)
 
   // 2. 각 프리셋을 실제 부품으로 매칭 시도
   for (const preset of matchingPresets) {
@@ -634,25 +683,54 @@ export function recommendFromPresets(
 
       if (hasCpu && hasRam && componentCount >= 3) {
         const totalPrice = Object.values(components).reduce((sum, c) => sum + (c?.price || 0), 0)
-        console.log(`[v0] 프리셋 ${preset.id} 총 가격: ${totalPrice.toLocaleString()}원 / 상한: ${budgetCeiling.toLocaleString()}원`)
+        console.log(`프리셋 ${preset.id} 총 가격: ${totalPrice.toLocaleString()}원 / 상한: ${budgetCeiling.toLocaleString()}원`)
 
         if (totalPrice > budgetCeiling) {
-          console.log(`[v0] 예산 ���과 (${totalPrice.toLocaleString()}원), 다음 프리셋 시도`)
+          console.log(`예산 ���과 (${totalPrice.toLocaleString()}원), 다음 프리셋 시도`)
           continue
         }
 
         const componentKeys = Object.keys(components)
-        console.log(`[v0] 프리셋 ${preset.id} 매칭 성공! (${componentCount}개 부품, ${totalPrice.toLocaleString()}원)`)
-        console.log(`[v0] 부품 목록:`, componentKeys.join(", "))
-        console.log(`[v0] ${components.ssd ? 'SSD 포함: ' + components.ssd.name : 'SSD 없음'}`)
-        console.log(`[v0] ${components.mb ? 'MB 포함: ' + components.mb.name : 'MB 없음'}`)
+        console.log(`프리셋 ${preset.id} 매칭 성공! (${componentCount}개 부품, ${totalPrice.toLocaleString()}원)`)
+        console.log(`부품 목록:`, componentKeys.join(", "))
+        console.log(`${components.ssd ? 'SSD 포함: ' + components.ssd.name : 'SSD 없음'}`)
+        console.log(` ${components.mb ? 'MB 포함: ' + components.mb.name : 'MB 없음'}`)
         return components
       } else {
-        console.log(`[v0] 프리셋 ${preset.id} 필수 부품 부족 (CPU: ${hasCpu}, RAM: ${hasRam}, 총: ${componentCount}개)`)
+        console.log(`프리셋 ${preset.id} 필수 부품 부족 (CPU: ${hasCpu}, RAM: ${hasRam}, 총: ${componentCount}개)`)
       }
     }
   }
 
-  console.log("[v0] 모든 프리셋 매칭 실패")
+  console.log("모든 프리셋 매칭 실패 — 이전 예산 구간 폴백 시도")
+
+  // 예산 구간 계층: 현재 구간 초과 시 한 단계 낮은 구간에서 가장 비싼 순으로 재시도
+  const budgetTierOrder = ["mid-low", "mid-a", "mid-b", "mid-c", "mid-d", "high"]
+  const currentTierIndex = budgetTierOrder.indexOf(budget)
+
+  if (currentTierIndex > 0) {
+    const fallbackBudget = budgetTierOrder[currentTierIndex - 1]
+    console.log(`폴백 예산 구간: ${budget} → ${fallbackBudget} (가장 비싼 순)`)
+
+    const fallbackPresets = findMatchingPresets(fallbackBudget, purpose, brand || undefined, 10)
+    // 가장 비싼 프리셋부터 시도 (price 내림차순)
+    fallbackPresets.sort((a, b) => b.price - a.price)
+
+    for (const preset of fallbackPresets) {
+      const components = matchComponentsFromPreset(preset, firebaseData, size, fallbackBudget, purpose)
+      if (components) {
+        const hasCpu = components.cpu !== undefined
+        const hasRam = components.memory !== undefined
+        const componentCount = Object.keys(components).length
+        if (hasCpu && hasRam && componentCount >= 3) {
+          const totalPrice = Object.values(components).reduce((sum, c) => sum + (c?.price || 0), 0)
+          console.log(`폴백 프리셋 ${preset.id} 선택: ${totalPrice.toLocaleString()}원`)
+          return components
+        }
+      }
+    }
+    console.log("폴백 구간에서도 매칭 실패")
+  }
+
   return null
 }
