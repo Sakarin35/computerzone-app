@@ -40,7 +40,8 @@ import {
 } from "@/components/ui/pagination"
 import { componentNames, componentOrder, type ComponentType } from "@/app/data/components"
 import { useAuthState } from "react-firebase-hooks/auth"
-import { auth } from "@/lib/firebase"
+import { auth, db } from "@/lib/firebase"
+import { collection, getDocs } from "firebase/firestore"
 import { Badge } from "@/components/ui/badge"
 
 const ITEMS_PER_PAGE = 20
@@ -195,10 +196,12 @@ export default function PartsDB() {
   const [searchQuery, setSearchQuery] = useState("")
   const [categories, setCategories] = useState<string[]>([])
   const [sortOption, setSortOption] = useState<
-    "price-asc" | "price-desc" | "name-asc" | "name-desc" | "popularity" | "ai-trend" | "priority"
+    "price-asc" | "price-desc" | "popularity" | "ai-trend" | "priority" | "rating"
   >(
-    "priority", // 우선순위를 기본값으로 설정
+    "priority",
   )
+  // pc_ratings 기반 부품별 평균 점수 (부품명 → 평균 totalScore)
+  const [ratingScores, setRatingScores] = useState<Record<string, number>>({})
   const [error, setError] = useState<string | null>(null)
   const [filters, setFilters] = useState<FilterState>({})
   const [availableFilters, setAvailableFilters] = useState<any[]>([])
@@ -385,6 +388,37 @@ export default function PartsDB() {
     setCurrentPage(1)
   }, [selectedType, filters, searchQuery])
 
+  // pc_ratings에서 부품별 평균 점수 로드 (추천도순 정렬용)
+  useEffect(() => {
+    const loadRatingScores = async () => {
+      try {
+        const snap = await getDocs(collection(db, "pc_ratings"))
+        // 부품명 → [totalScore] 누적
+        const scoreMap: Record<string, number[]> = {}
+        snap.forEach((doc) => {
+          const data = doc.data()
+          const scores: Record<string, number> = data.scores || {}
+          const totalScore: number = data.totalScore ?? Object.values(scores).reduce((s, v) => s + v, 0)
+          const components: Record<string, string> = data.pcConfig?.components || {}
+          Object.values(components).forEach((partName) => {
+            if (!partName) return
+            if (!scoreMap[partName]) scoreMap[partName] = []
+            scoreMap[partName].push(totalScore)
+          })
+        })
+        // 평균 계산
+        const avgMap: Record<string, number> = {}
+        Object.entries(scoreMap).forEach(([name, scores]) => {
+          avgMap[name] = scores.reduce((a, b) => a + b, 0) / scores.length
+        })
+        setRatingScores(avgMap)
+      } catch (e) {
+        console.error("pc_ratings 로드 실패:", e)
+      }
+    }
+    loadRatingScores()
+  }, [])
+
   // AI 트렌드 데이터 로드
   useEffect(() => {
     const loadAITrendData = async () => {
@@ -397,7 +431,7 @@ export default function PartsDB() {
           const scoreStatus = await checkAIScoreStatus()
           console.log(`📊 AI 점수 상태:`, scoreStatus)
 
-          if (scoreStatus.componentsWithScores === 0) {
+          if (scoreStatus.scoredComponents === 0) {
             console.warn("⚠️ AI 점수가 없습니다. 관리자 페이지에서 업데이트하세요.")
           }
 
@@ -452,22 +486,24 @@ export default function PartsDB() {
       case "popularity":
         filtered.sort((a, b) => calculatePopularityScore(b) - calculatePopularityScore(a))
         break
+      case "rating":
+        // pc_ratings 평균 점수 내림차순 — 평가 없는 부품은 뒤로
+        filtered.sort((a, b) => {
+          const scoreA = ratingScores[a.name] ?? -1
+          const scoreB = ratingScores[b.name] ?? -1
+          return scoreB - scoreA
+        })
+        break
       case "price-asc":
         filtered.sort((a, b) => (a.price || 0) - (b.price || 0))
         break
       case "price-desc":
         filtered.sort((a, b) => (b.price || 0) - (a.price || 0))
         break
-      case "name-asc":
-        filtered.sort((a, b) => (a.name || "").localeCompare(b.name || ""))
-        break
-      case "name-desc":
-        filtered.sort((a, b) => (b.name || "").localeCompare(a.name || ""))
-        break
     }
 
     return filtered
-  }, [currentComponents, searchQuery, sortOption, filters, selectedType, aiTrendData])
+  }, [currentComponents, searchQuery, sortOption, filters, selectedType, aiTrendData, ratingScores])
 
   // 페이지네이션 계산
   const totalPages = Math.ceil(filteredComponents.length / ITEMS_PER_PAGE)
@@ -594,7 +630,7 @@ export default function PartsDB() {
 
   // Handle sort option change
   const handleSortChange = (
-    option: "price-asc" | "price-desc" | "name-asc" | "name-desc" | "popularity" | "ai-trend" | "priority",
+    option: "price-asc" | "price-desc" | "popularity" | "ai-trend" | "priority" | "rating",
   ) => {
     setSortOption(option)
   }
@@ -845,67 +881,15 @@ export default function PartsDB() {
                 onChange={(e) => handleSortChange(e.target.value as any)}
                 className="bg-gray-800 text-white border border-gray-700 rounded px-2 py-1 text-sm"
               >
-                <option value="priority">🎯 우선순위순</option>
-                <option value="ai-trend">🤖 AI 트렌드순</option>
-                <option value="popularity">인기순</option>
+                <option value="priority">스마트 밸런스순</option>
+                <option value="ai-trend">AI 기술 트렌드순</option>
+                <option value="rating">실사용자 평점순</option>
                 <option value="price-asc">가격 낮은순</option>
                 <option value="price-desc">가격 높은순</option>
-                <option value="name-asc">이름 오름차순</option>
-                <option value="name-desc">이름 내림차순</option>
               </select>
             </div>
 
-            {/* 우선순위 업데이트 버튼 */}
-            <Button
-              onClick={() => handlePriorityUpdate("category")}
-              disabled={priorityUpdating || !selectedType}
-              className={`px-4 py-2 text-sm ${
-                priorityUpdated[selectedType] ? "bg-green-600 hover:bg-green-700" : "bg-purple-600 hover:bg-purple-700"
-              } text-white`}
-            >
-              {priorityUpdating ? (
-                <>
-                  <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                  우선순위 계산 중...
-                </>
-              ) : priorityUpdated[selectedType] ? (
-                <>
-                  <CheckCircle className="h-4 w-4 mr-2" />
-                  우선순위 완료
-                </>
-              ) : (
-                <>
-                  <Target className="h-4 w-4 mr-2" />
-                  우선순위 업데이트
-                </>
-              )}
-            </Button>
 
-            {/* AI 트렌드 정렬 버튼 */}
-            <Button
-              onClick={handleAITrendSort}
-              disabled={aiTrendSorting || !selectedType}
-              className={`px-4 py-2 text-sm ${
-                aiTrendSorted[selectedType] ? "bg-green-600 hover:bg-green-700" : "bg-blue-600 hover:bg-blue-700"
-              } text-white`}
-            >
-              {aiTrendSorting ? (
-                <>
-                  <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                  AI 분석 중...
-                </>
-              ) : aiTrendSorted[selectedType] ? (
-                <>
-                  <CheckCircle className="h-4 w-4 mr-2" />
-                  AI 정렬 완료
-                </>
-              ) : (
-                <>
-                  <Sparkles className="h-4 w-4 mr-2" />
-                  AI 트렌드 정렬
-                </>
-              )}
-            </Button>
           </div>
         </div>
 

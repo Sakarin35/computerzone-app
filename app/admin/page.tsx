@@ -7,7 +7,7 @@ import { doc, updateDoc, arrayUnion, getDoc } from "firebase/firestore"
 import { componentOrder } from "../data/components"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { RefreshCw, Target, TrendingUp, BarChart3, Database, Settings } from 'lucide-react'
+import { RefreshCw, Target, TrendingUp, BarChart3, Database, Settings, Sparkles } from 'lucide-react'
 import Link from "next/link"
 
 export default function AdminPage() {
@@ -22,6 +22,32 @@ export default function AdminPage() {
   // 우선순위 업데이트 상태
   const [priorityUpdating, setPriorityUpdating] = useState(false)
   const [priorityResult, setPriorityResult] = useState<any>(null)
+
+  // AI 트렌드 정렬 상태
+  const [aiCategory, setAiCategory] = useState("")
+  const [aiTrendSorting, setAiTrendSorting] = useState(false)
+  const [aiTrendResult, setAiTrendResult] = useState<any>(null)
+
+  const handleAITrendSort = async () => {
+    if (!aiCategory || aiTrendSorting) return
+    setAiTrendSorting(true)
+    setAiTrendResult(null)
+    try {
+      const response = await fetch("/api/ai-scores/update-category", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ category: aiCategory }),
+      })
+      const result = await response.json()
+      setAiTrendResult(result)
+      if (!result.success) alert("AI 트렌드 정렬 실패: " + result.message)
+    } catch (error) {
+      console.error("AI 트렌드 정렬 오류:", error)
+      setAiTrendResult({ success: false, message: "네트워크 오류" })
+    } finally {
+      setAiTrendSorting(false)
+    }
+  }
 
   // 컴포넌트 타입 목록 가져오기
   useEffect(() => {
@@ -116,46 +142,46 @@ export default function AdminPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Link href="/admin/performance">
-            <Card className="bg-gradient-to-br from-blue-900/50 to-blue-800/30 border-blue-700 hover:border-blue-500 transition-all cursor-pointer h-full">
+            <Card className="bg-gradient-to-br from-blue-900/50 to-blue-800/30 border-blue-700 hover:border-blue-500 transition-all cursor-pointer">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-blue-400">
                   <BarChart3 className="h-5 w-5" />
                   성능 모니터링
                 </CardTitle>
-                <CardDescription className="text-white">3계층 캐시 성능 추적</CardDescription>
+                <CardDescription className="text-gray-400">3계층 캐시 성능 추적</CardDescription>
               </CardHeader>
               <CardContent>
-                <p className="text-sm text-white">실시간 캐시 히트율, 응답 시간, Firebase 쿼리 절감률을 확인합니다</p>
+                <p className="text-sm text-gray-300">실시간 캐시 히트율, 응답 시간, Firebase 쿼리 절감률을 확인합니다</p>
               </CardContent>
             </Card>
           </Link>
 
           <Link href="/admin/cache-stats">
-            <Card className="bg-gradient-to-br from-yellow-900/50 to-yellow-800/30 border-yellow-700 hover:border-yellow-500 transition-all cursor-pointer h-full">
+            <Card className="bg-gradient-to-br from-yellow-900/50 to-yellow-800/30 border-yellow-700 hover:border-yellow-500 transition-all cursor-pointer">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-yellow-400">
                   <Database className="h-5 w-5" />
                   캐시 통계
                 </CardTitle>
-                <CardDescription className="text-white">레벨별 캐시 상태</CardDescription>
+                <CardDescription className="text-gray-400">레벨별 캐시 상태</CardDescription>
               </CardHeader>
               <CardContent>
-                <p className="text-sm text-white">Level 1, 2, 3 캐시의 히트율과 응답 시간을 모니터링합니다</p>
+                <p className="text-sm text-gray-300">Level 1, 2, 3 캐시의 히트율과 응답 시간을 모니터링합니다</p>
               </CardContent>
             </Card>
           </Link>
 
           <Link href="/admin/ai-scores">
-            <Card className="bg-gradient-to-br from-green-900/50 to-green-800/30 border-green-700 hover:border-green-500 transition-all cursor-pointer h-full">
+            <Card className="bg-gradient-to-br from-green-900/50 to-green-800/30 border-green-700 hover:border-green-500 transition-all cursor-pointer">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-green-400">
                   <TrendingUp className="h-5 w-5" />
                   AI 점수 관리
                 </CardTitle>
-                <CardDescription className="text-white">부품 AI 트렌드 점수</CardDescription>
+                <CardDescription className="text-gray-400">부품 AI 트렌드 점수</CardDescription>
               </CardHeader>
               <CardContent>
-                <p className="text-sm text-white">카테고리별 AI 점수를 업데이트하고 적용 현황을 확인합니다</p>
+                <p className="text-sm text-gray-300">카테고리별 AI 점수를 업데이트하고 적용 현황을 확인합니다</p>
               </CardContent>
             </Card>
           </Link>
@@ -164,7 +190,7 @@ export default function AdminPage() {
         {/* 우선순위 관리 섹션 */}
         <Card className="bg-gray-900 border-gray-700">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-white">
+            <CardTitle className="flex items-center gap-2">
               <Target className="h-5 w-5 text-purple-400" />
               우선순위 관리
             </CardTitle>
@@ -209,10 +235,61 @@ export default function AdminPage() {
           </CardContent>
         </Card>
 
+        {/* AI 기술 트렌드 정렬 섹션 */}
+        <Card className="bg-gray-900 border-gray-700">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-blue-400" />
+              AI 기술 트렌드 정렬
+            </CardTitle>
+            <CardDescription>카테고리별 AI 트렌드 점수를 분석하고 업데이트합니다</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="flex gap-3 items-center">
+                <select
+                  value={aiCategory}
+                  onChange={(e) => setAiCategory(e.target.value)}
+                  className="p-2 bg-gray-800 border border-gray-700 rounded text-white text-sm flex-1 max-w-xs"
+                >
+                  <option value="">카테고리 선택</option>
+                  {componentTypes.map((t) => (
+                    <option key={t} value={t}>{t}</option>
+                  ))}
+                </select>
+                <Button
+                  onClick={handleAITrendSort}
+                  disabled={aiTrendSorting || !aiCategory}
+                  className="bg-blue-600 hover:bg-blue-700 text-white"
+                >
+                  {aiTrendSorting ? (
+                    <><RefreshCw className="h-4 w-4 mr-2 animate-spin" />AI 분석 중...</>
+                  ) : (
+                    <><Sparkles className="h-4 w-4 mr-2" />AI 트렌드 정렬 실행</>
+                  )}
+                </Button>
+              </div>
+              {aiTrendResult && (
+                <div className={`p-4 rounded-lg border text-sm ${
+                  aiTrendResult.success
+                    ? "bg-blue-900/20 border-blue-500 text-blue-300"
+                    : "bg-red-900/20 border-red-500 text-red-400"
+                }`}>
+                  <div className="font-semibold mb-1">{aiTrendResult.success ? "완료" : "실패"}</div>
+                  <div>{aiTrendResult.message}</div>
+                  {aiTrendResult.success && aiTrendResult.updated !== undefined && (
+                    <div className="text-xs mt-1 text-gray-400">업데이트된 부품: {aiTrendResult.updated}개</div>
+                  )}
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
         {/* 부품 추가 섹션 */}
         <Card className="bg-gray-900 border-gray-700">
           <CardHeader>
-            <CardTitle className="text-white">부품 추가</CardTitle>
+            <CardTitle>부품 추가</CardTitle>
             <CardDescription>새로운 부품을 데이터베이스에 추가합니다</CardDescription>
           </CardHeader>
           <CardContent>
