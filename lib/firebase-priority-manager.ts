@@ -1,468 +1,419 @@
-import { db } from "./firebase-admin"
-import type { FirebaseComponentData } from "./firebase-cache-enhanced"
-import { doc, writeBatch, collection, getDocs } from "firebase/firestore"
+import { db } from "./firebase"
+import { doc, writeBatch } from "firebase/firestore"
+import { fetchComponents, type FirebaseComponentData } from "./fetch-components"
 
-// 우선순위 계산 결과 타입
-export interface PriorityResult {
-  priority: number
-  priority_score: number
-  priority_updated_at: string
-  priority_version: string
-}
+/**
+ * Firebase 우선순위 매니저 - 제품별 우선순위를 관리합니다
+ */
+export class FirebasePriorityManager {
+  private static instance: FirebasePriorityManager
+  private isUpdating = false
 
-// 우선순위 업데이트 결과 타입
-export interface PriorityUpdateResult {
-  success: boolean
-  updatedCount: number
-  totalCount?: number
-  message?: string
-  errors?: string[]
-}
+  private constructor() {}
 
-// 우선순위 계산 함수 - 개인 사용자 맞춤형
-export function calculatePriorityScore(component: FirebaseComponentData): number {
-  let score = 0
-  const name = component.name?.toLowerCase() || ""
-  const price = component.price || 0
-
-  // 1. 가격 적정성 (개인 사용자 중심) - 40점
-  if (price >= 100000 && price <= 800000) {
-    score += 40 // 개인 사용자 최적 가격대
-  } else if (price >= 50000 && price <= 100000) {
-    score += 35 // 저가형 개인용
-  } else if (price >= 800000 && price <= 1500000) {
-    score += 25 // 고성능 개인용
-  } else if (price >= 30000 && price <= 50000) {
-    score += 20 // 초저가형
-  } else if (price > 1500000) {
-    score += 10 // 전문가용/서버용
-  }
-
-  // 2. 최신성 (개인 사용자는 최신 제품 선호) - 30점
-  const currentYear = new Date().getFullYear()
-  if (name.includes("2024") || name.includes(`${currentYear}`)) {
-    score += 30
-  } else if (name.includes("2023") || name.includes(`${currentYear - 1}`)) {
-    score += 25
-  } else if (name.includes("2022") || name.includes(`${currentYear - 2}`)) {
-    score += 15
-  } else if (name.includes("2021") || name.includes(`${currentYear - 3}`)) {
-    score += 8
-  } else {
-    score += 3 // 구형 제품
-  }
-
-  // 3. 브랜드 신뢰도 (개인 사용자 선호 브랜드) - 20점
-  const topPersonalBrands = ["amd", "intel", "nvidia", "asus", "msi", "samsung", "corsair"]
-  const goodPersonalBrands = ["gigabyte", "asrock", "evga", "zotac", "crucial", "kingston"]
-  const budgetBrands = ["palit", "galax", "powercolor", "teamgroup"]
-
-  const brand = extractBrand(name)
-  if (topPersonalBrands.includes(brand)) {
-    score += 20
-  } else if (goodPersonalBrands.includes(brand)) {
-    score += 15
-  } else if (budgetBrands.includes(brand)) {
-    score += 10
-  } else {
-    score += 5
-  }
-
-  // 4. 개인 사용자 특화 기능 - 15점
-  if (name.includes("gaming") || name.includes("게이밍") || name.includes("gamer")) {
-    score += 15 // 게이밍 특화
-  } else if (name.includes("creator") || name.includes("pro") || name.includes("studio")) {
-    score += 12 // 크리에이터용
-  } else if (name.includes("office") || name.includes("business")) {
-    score += 8 // 사무용
-  } else {
-    score += 10 // 일반용
-  }
-
-  // 5. 세대별 점수 (최신 세대 우대) - 10점
-  // CPU 세대
-  if (name.includes("14세대") || name.includes("14th gen") || name.includes("raptor lake")) {
-    score += 10
-  } else if (name.includes("13세대") || name.includes("13th gen")) {
-    score += 8
-  } else if (name.includes("12세대") || name.includes("12th gen")) {
-    score += 6
-  }
-
-  // GPU 세대
-  if (
-    name.includes("rtx 40") ||
-    name.includes("rtx40") ||
-    name.includes("4060") ||
-    name.includes("4070") ||
-    name.includes("4080") ||
-    name.includes("4090")
-  ) {
-    score += 10
-  } else if (name.includes("rtx 30") || name.includes("rtx30")) {
-    score += 7
-  }
-
-  // AMD GPU
-  if (name.includes("rx 7") || name.includes("rx7")) {
-    score += 9
-  } else if (name.includes("rx 6") || name.includes("rx6")) {
-    score += 6
-  }
-
-  // AMD CPU
-  if (name.includes("ryzen 7000") || name.includes("7000시리즈")) {
-    score += 9
-  } else if (name.includes("ryzen 5000") || name.includes("5000시리즈")) {
-    score += 6
-  }
-
-  // 6. 개인 사용자 선호 특성 보너스 - 10점
-  if (name.includes("rgb") || name.includes("led")) score += 3
-  if (name.includes("wireless") || name.includes("wifi")) score += 2
-  if (name.includes("quiet") || name.includes("silent")) score += 2
-  if (name.includes("compact") || name.includes("mini")) score += 2
-  if (name.includes("overclocking") || name.includes("oc")) score += 1
-
-  // 7. 개인 사용자 비선호 특성 감점
-  if (name.includes("server") || name.includes("enterprise")) score -= 20
-  if (name.includes("workstation") || name.includes("quadro")) score -= 15
-  if (name.includes("oem") || name.includes("bulk")) score -= 10
-  if (name.includes("refurbished") || name.includes("중고")) score -= 25
-
-  // 8. 데이터 품질 보너스 - 5점
-  if (component.description || component.specs) score += 3
-  if (component.image && component.image !== "/placeholder.svg") score += 2
-
-  return Math.max(0, Math.min(200, score)) // 0-200 범위로 제한
-}
-
-// 브랜드 추출 함수
-function extractBrand(name: string): string {
-  const brands = [
-    "amd",
-    "intel",
-    "nvidia",
-    "asus",
-    "msi",
-    "gigabyte",
-    "samsung",
-    "corsair",
-    "asrock",
-    "evga",
-    "zotac",
-    "palit",
-    "galax",
-    "powercolor",
-    "crucial",
-    "kingston",
-    "teamgroup",
-    "western digital",
-    "seagate",
-    "cooler master",
-  ]
-  const nameLower = name.toLowerCase()
-
-  for (const brand of brands) {
-    if (nameLower.includes(brand)) {
-      return brand
+  public static getInstance(): FirebasePriorityManager {
+    if (!FirebasePriorityManager.instance) {
+      FirebasePriorityManager.instance = new FirebasePriorityManager()
     }
+    return FirebasePriorityManager.instance
   }
 
-  // 첫 번째 단어를 브랜드로 추정
-  const firstWord = name.split(" ")[0]?.toLowerCase() || "unknown"
-  return firstWord
-}
-
-// 카테고리별 우선순위 업데이트
-export async function updateCategoryPriority(category: string): Promise<PriorityUpdateResult> {
-  try {
-    console.log(`🎯 ${category} 카테고리 우선순위 업데이트 시작...`)
-
-    // Firebase v9+ 방식으로 컬렉션 참조
-    const itemsRef = collection(db, "crawled_components", category, "items")
-    const snapshot = await getDocs(itemsRef)
-
-    if (snapshot.empty) {
+  /**
+   * 모든 제품에 우선순위 필드 추가 및 계산
+   */
+  async addPriorityToAllProducts(): Promise<{
+    success: boolean
+    updatedCount: number
+    totalCount: number
+    errors: string[]
+  }> {
+    if (this.isUpdating) {
       return {
         success: false,
         updatedCount: 0,
         totalCount: 0,
-        message: `${category} 카테고리에 데이터가 없습니다.`,
-        errors: [],
+        errors: ["이미 업데이트 중입니다."],
       }
     }
 
-    const components: (FirebaseComponentData & { docId: string })[] = []
-    snapshot.forEach((docSnap) => {
-      const data = docSnap.data() as FirebaseComponentData
-      components.push({
-        ...data,
-        docId: docSnap.id,
-      })
-    })
-
-    console.log(`📊 ${category}: ${components.length}개 컴포넌트 발견`)
-
-    // 각 컴포넌트의 우선순위 점수 계산
-    const scoredComponents = components.map((component) => ({
-      ...component,
-      calculatedScore: calculatePriorityScore(component),
-    }))
-
-    // 점수 기준으로 정렬 (높은 점수 = 높은 우선순위 = 낮은 priority 번호)
-    scoredComponents.sort((a, b) => b.calculatedScore - a.calculatedScore)
-
-    // Firebase v9+ 방식으로 배치 생성
-    const batch = writeBatch(db)
-    const updateTime = new Date().toISOString()
-    const version = `v${Date.now()}`
-
-    scoredComponents.forEach((component, index) => {
-      const docRef = doc(itemsRef, component.docId)
-      const priority = index + 1 // 1부터 시작하는 우선순위
-
-      batch.update(docRef, {
-        priority: priority,
-        priority_score: component.calculatedScore,
-        priority_updated_at: updateTime,
-        priority_version: version,
-      })
-    })
-
-    // 배치 업데이트 실행
-    await batch.commit()
-
-    console.log(`✅ ${category} 우선순위 업데이트 완료: ${components.length}개`)
-
-    return {
-      success: true,
-      updatedCount: components.length,
-      totalCount: components.length,
-      message: `${category} 카테고리 우선순위 업데이트 완료`,
-      errors: [],
-    }
-  } catch (error) {
-    console.error(`❌ ${category} 우선순위 업데이트 실패:`, error)
-    return {
-      success: false,
-      updatedCount: 0,
-      totalCount: 0,
-      message: `우선순위 업데이트 중 오류 발생: ${error instanceof Error ? error.message : String(error)}`,
-      errors: [error instanceof Error ? error.message : String(error)],
-    }
-  }
-}
-
-// 전체 카테고리 우선순위 업데이트
-export async function updateAllPriorities(): Promise<PriorityUpdateResult> {
-  try {
-    console.log("🎯 전체 카테고리 우선순위 업데이트 시작...")
-
-    // Firebase v9+ 방식으로 컬렉션 참조
-    const categoriesRef = collection(db, "crawled_components")
-    const snapshot = await getDocs(categoriesRef)
-
-    if (snapshot.empty) {
-      return {
-        success: false,
-        updatedCount: 0,
-        totalCount: 0,
-        message: "카테고리 데이터가 없습니다.",
-        errors: [],
-      }
-    }
-
-    let totalUpdated = 0
+    this.isUpdating = true
+    let updatedCount = 0
     let totalCount = 0
-    const results: string[] = []
     const errors: string[] = []
 
-    // 각 카테고리별로 순차 처리
-    for (const categoryDoc of snapshot.docs) {
-      const category = categoryDoc.id
-      console.log(`🔄 ${category} 처리 중...`)
+    try {
+      console.log("🎯 모든 제품에 우선순위 필드 추가 시작...")
 
-      try {
-        const result = await updateCategoryPriority(category)
-        totalCount += result.totalCount || 0
+      const allComponents = await fetchComponents()
 
-        if (result.success) {
-          totalUpdated += result.updatedCount
-          results.push(`${category}: ${result.updatedCount}개`)
-        } else {
-          results.push(`${category}: 실패 - ${result.message}`)
-          if (result.errors) {
-            errors.push(...result.errors)
-          }
-        }
-      } catch (error) {
-        const errorMsg = `${category}: ${error instanceof Error ? error.message : String(error)}`
-        results.push(`${category}: 오류 발생`)
-        errors.push(errorMsg)
-        console.error(`❌ ${category} 처리 중 오류:`, error)
-      }
+      for (const [category, components] of Object.entries(allComponents)) {
+        console.log(`📂 ${category} 카테고리 처리 중... (${components.length}개)`)
 
-      // 과부하 방지를 위한 딜레이
-      await new Promise((resolve) => setTimeout(resolve, 1000))
-    }
+        // 카테고리별로 우선순위 계산
+        const sortedComponents = this.calculateCategoryPriority(components, category)
 
-    console.log(`✅ 전체 우선순위 업데이트 완료: ${totalUpdated}/${totalCount}개`)
+        // 배치로 업데이트 (Firestore 배치 한계: 500개)
+        const batches = this.createBatches(sortedComponents, 400)
 
-    return {
-      success: errors.length === 0,
-      updatedCount: totalUpdated,
-      totalCount: totalCount,
-      message: `전체 ${totalUpdated}/${totalCount}개 부품 우선순위 업데이트 완료\n${results.join(", ")}`,
-      errors: errors.length > 0 ? errors : undefined,
-    }
-  } catch (error) {
-    console.error("❌ 전체 우선순위 업데이트 실패:", error)
-    return {
-      success: false,
-      updatedCount: 0,
-      totalCount: 0,
-      message: `전체 우선순위 업데이트 중 오류 발생: ${error instanceof Error ? error.message : String(error)}`,
-      errors: [error instanceof Error ? error.message : String(error)],
-    }
-  }
-}
+        for (let batchIndex = 0; batchIndex < batches.length; batchIndex++) {
+          const batch = writeBatch(db)
+          const batchComponents = batches[batchIndex]
 
-// API 라우트에서 사용하는 별칭 함수
-export async function addPriorityToAllProducts(): Promise<PriorityUpdateResult> {
-  console.log("🎯 모든 제품에 우선순위 추가 시작...")
-  return await updateAllPriorities()
-}
+          console.log(
+            `📦 ${category} - 배치 ${batchIndex + 1}/${batches.length} 처리 중... (${batchComponents.length}개)`,
+          )
 
-// 우선순위 기반 정렬 함수 (priority 필드 기준)
-export function sortByPriority(components: FirebaseComponentData[]): FirebaseComponentData[] {
-  return components.sort((a, b) => {
-    const priorityA = a.priority || 999999
-    const priorityB = b.priority || 999999
-    return priorityA - priorityB // 낮은 숫자가 높은 우선순위
-  })
-}
+          for (const component of batchComponents) {
+            try {
+              const docRef = doc(db, "crawled_components", category, "items", component.id)
 
-// 우선순위 점수 기반 정렬 함수 (priority_score 필드 기준)
-export function sortByPriorityScore(components: FirebaseComponentData[]): FirebaseComponentData[] {
-  return components.sort((a, b) => {
-    // priority_score가 있으면 사용, 없으면 실시간 계산
-    const scoreA = a.priority_score !== undefined ? a.priority_score : calculatePriorityScore(a)
-    const scoreB = b.priority_score !== undefined ? b.priority_score : calculatePriorityScore(b)
-    return scoreB - scoreA // 높은 점수가 먼저
-  })
-}
+              batch.update(docRef, {
+                priority: component.priority,
+                priority_score: component.priorityScore,
+                priority_updated_at: new Date().toISOString(),
+                priority_version: "v1.0",
+              })
 
-// 우선순위 상태 확인
-export async function checkPriorityStatus(category?: string): Promise<{
-  hasAIScores: boolean
-  totalComponents: number
-  scoredComponents: number
-  needsUpdate: boolean
-  lastUpdated?: string
-}> {
-  try {
-    if (category) {
-      // 특정 카테고리 확인
-      const itemsRef = collection(db, "crawled_components", category, "items")
-      const snapshot = await getDocs(itemsRef)
-
-      let scoredCount = 0
-      let lastUpdated: string | undefined
-
-      snapshot.forEach((docSnap) => {
-        const data = docSnap.data()
-        if (data.priority !== undefined && data.priority_score !== undefined) {
-          scoredCount++
-          if (!lastUpdated || (data.priority_updated_at && data.priority_updated_at > lastUpdated)) {
-            lastUpdated = data.priority_updated_at
-          }
-        }
-      })
-
-      return {
-        hasAIScores: scoredCount > 0,
-        totalComponents: snapshot.size,
-        scoredComponents: scoredCount,
-        needsUpdate: scoredCount < snapshot.size,
-        lastUpdated,
-      }
-    } else {
-      // 전체 확인
-      const categoriesRef = collection(db, "crawled_components")
-      const snapshot = await getDocs(categoriesRef)
-
-      let totalComponents = 0
-      let scoredComponents = 0
-      let lastUpdated: string | undefined
-
-      for (const categoryDoc of snapshot.docs) {
-        const itemsRef = collection(db, "crawled_components", categoryDoc.id, "items")
-        const itemsSnapshot = await getDocs(itemsRef)
-
-        totalComponents += itemsSnapshot.size
-
-        itemsSnapshot.forEach((docSnap) => {
-          const data = docSnap.data()
-          if (data.priority !== undefined && data.priority_score !== undefined) {
-            scoredComponents++
-            if (!lastUpdated || (data.priority_updated_at && data.priority_updated_at > lastUpdated)) {
-              lastUpdated = data.priority_updated_at
+              updatedCount++
+              totalCount++
+            } catch (componentError) {
+              console.error(`❌ ${component.id} 우선순위 업데이트 실패:`, componentError)
+              errors.push(`${component.id}: ${componentError}`)
+              totalCount++
             }
           }
-        })
+
+          try {
+            await batch.commit()
+            console.log(`✅ ${category} - 배치 ${batchIndex + 1} 완료`)
+          } catch (batchError) {
+            console.error(`❌ ${category} - 배치 ${batchIndex + 1} 실패:`, batchError)
+            errors.push(`${category} 배치 ${batchIndex + 1} 실패: ${batchError}`)
+            // commit 실패 시 이 배치에서 카운트한 updatedCount 롤백
+            updatedCount = Math.max(0, updatedCount - batchComponents.length)
+          }
+        }
+      }
+
+      const success = updatedCount > 0
+      console.log(`✅ 우선순위 업데이트 완료: ${updatedCount}/${totalCount}개 업데이트, ${errors.length}개 오류`)
+
+      return {
+        success,
+        updatedCount,
+        totalCount,
+        errors,
+      }
+    } catch (error) {
+      console.error("❌ 우선순위 업데이트 전체 실패:", error)
+      errors.push(`전체 오류: ${error}`)
+
+      return {
+        success: false,
+        updatedCount,
+        totalCount,
+        errors,
+      }
+    } finally {
+      this.isUpdating = false
+    }
+  }
+
+  /**
+   * 카테고리별 우선순위 계산
+   */
+  private calculateCategoryPriority(
+    components: FirebaseComponentData[],
+    category: string,
+  ): Array<FirebaseComponentData & { priority: number; priorityScore: number }> {
+    console.log(`🧮 ${category} 카테고리 우선순위 계산 중...`)
+
+    const componentsWithScore = components.map((component) => {
+      const priorityScore = this.calculatePriorityScore(component, category)
+      return {
+        ...component,
+        priorityScore,
+        priority: 0, // 임시값, 아래에서 순위로 변경
+      }
+    })
+
+    // 점수 기준으로 정렬 (높은 점수 = 높은 우선순위)
+    componentsWithScore.sort((a, b) => b.priorityScore - a.priorityScore)
+
+    // 순위 할당 (1부터 시작)
+    componentsWithScore.forEach((component, index) => {
+      component.priority = index + 1
+    })
+
+    console.log(`✅ ${category} 우선순위 계산 완료: 1위 ${componentsWithScore[0]?.name}`)
+
+    return componentsWithScore
+  }
+
+  /**
+   * 제품별 우선순위 점수 계산
+   */
+  private calculatePriorityScore(component: FirebaseComponentData, category: string): number {
+    let score = 0
+
+    // 1. 가격 점수 (30점) - 카테고리별 적정 가격대
+    const price = component.price || 0
+    const priceScore = this.calculatePriceScore(price, category)
+    score += priceScore
+
+    // 2. 브랜드 점수 (25점)
+    const brandScore = this.calculateBrandScore(component.name || "", category)
+    score += brandScore
+
+    // 3. 최신성 점수 (20점)
+    const recencyScore = this.calculateRecencyScore(component.name || "")
+    score += recencyScore
+
+    // 4. 인기도/게이밍 적합성 점수 (15점)
+    const popularityScore = this.calculatePopularityScore(component.name || "")
+    score += popularityScore
+
+    // 5. 특별 보너스/페널티 (10점)
+    const bonusScore = this.calculateBonusScore(component.name || "")
+    score += bonusScore
+
+    return Math.max(0, Math.min(100, score))
+  }
+
+  /**
+   * 카테고리별 가격 점수 계산
+   */
+  private calculatePriceScore(price: number, category: string): number {
+    const categoryPriceRanges: Record<string, { optimal: [number, number]; good: [number, number] }> = {
+      Cpu: { optimal: [200000, 600000], good: [100000, 800000] },
+      Vga: { optimal: [400000, 1200000], good: [200000, 1800000] },
+      Memory: { optimal: [80000, 200000], good: [50000, 300000] },
+      SSD: { optimal: [100000, 300000], good: [50000, 500000] },
+      "M.B": { optimal: [150000, 400000], good: [100000, 600000] },
+      Power: { optimal: [100000, 250000], good: [80000, 400000] },
+      Case: { optimal: [80000, 200000], good: [50000, 300000] },
+      Cooler: { optimal: [50000, 150000], good: [30000, 250000] },
+    }
+
+    const ranges = categoryPriceRanges[category] || { optimal: [50000, 300000], good: [30000, 500000] }
+
+    if (price >= ranges.optimal[0] && price <= ranges.optimal[1]) {
+      return 30 // 최적 가격대
+    } else if (price >= ranges.good[0] && price <= ranges.good[1]) {
+      return 20 // 양호한 가격대
+    } else if (price > 0) {
+      return 10 // 기타 가격대
+    }
+    return 0
+  }
+
+  /**
+   * 브랜드 점수 계산
+   */
+  private calculateBrandScore(name: string, category: string): number {
+    const nameLower = name.toLowerCase()
+
+    // 카테고리별 프리미엄 브랜드
+    const premiumBrands: Record<string, string[]> = {
+      Cpu: ["intel", "amd"],
+      Vga: ["nvidia", "amd", "asus", "msi", "gigabyte"],
+      Memory: ["samsung", "g.skill", "corsair", "crucial", "kingston"],
+      SSD: ["samsung", "western digital", "crucial", "kingston"],
+      "M.B": ["asus", "msi", "gigabyte", "asrock"],
+      Power: ["seasonic", "corsair", "evga", "cooler master"],
+      Case: ["fractal design", "lian li", "corsair", "cooler master"],
+      Cooler: ["noctua", "be quiet", "corsair", "cooler master", "arctic"],
+    }
+
+    const categoryBrands = premiumBrands[category] || []
+    const allPremiumBrands = [
+      "intel",
+      "amd",
+      "nvidia",
+      "samsung",
+      "asus",
+      "msi",
+      "corsair",
+      "g.skill",
+      "noctua",
+      "seasonic",
+    ]
+
+    // 카테고리 특화 브랜드
+    if (categoryBrands.some((brand) => nameLower.includes(brand))) {
+      return 25
+    }
+    // 일반 프리미엄 브랜드
+    else if (allPremiumBrands.some((brand) => nameLower.includes(brand))) {
+      return 20
+    }
+    // 게이밍 브랜드
+    else if (nameLower.includes("rog") || nameLower.includes("gaming") || nameLower.includes("tuf")) {
+      return 22
+    }
+    return 15
+  }
+
+  /**
+   * 최신성 점수 계산
+   */
+  private calculateRecencyScore(name: string): number {
+    const nameLower = name.toLowerCase()
+
+    // 최신 세대 키워드
+    const latest2024 = ["14th", "14세대", "rtx 40", "rx 7000", "ddr5", "pcie 5", "gen5"]
+    const latest2023 = ["13th", "13세대", "rtx 30", "rx 6000", "ddr4", "pcie 4", "gen4"]
+
+    if (latest2024.some((keyword) => nameLower.includes(keyword))) {
+      return 20
+    } else if (latest2023.some((keyword) => nameLower.includes(keyword))) {
+      return 16
+    } else if (nameLower.includes("2024") || nameLower.includes("2023")) {
+      return 14
+    }
+    return 10
+  }
+
+  /**
+   * 인기도 점수 계산
+   */
+  private calculatePopularityScore(name: string): number {
+    const nameLower = name.toLowerCase()
+
+    if (nameLower.includes("gaming") || nameLower.includes("게이밍")) {
+      return 15
+    } else if (nameLower.includes("pro") || nameLower.includes("creator")) {
+      return 12
+    } else if (nameLower.includes("rgb") || nameLower.includes("led")) {
+      return 13
+    } else if (nameLower.includes("server") || nameLower.includes("enterprise")) {
+      return 5 // 개인용으로는 부적합
+    }
+    return 10
+  }
+
+  /**
+   * 보너스 점수 계산
+   */
+  private calculateBonusScore(name: string): number {
+    const nameLower = name.toLowerCase()
+    let bonus = 0
+
+    // 긍정적 요소
+    if (nameLower.includes("super") || nameLower.includes("ti") || nameLower.includes("xt")) {
+      bonus += 3
+    }
+    if (nameLower.includes("overclocking") || nameLower.includes("oc")) {
+      bonus += 2
+    }
+    if (nameLower.includes("cooler") && nameLower.includes("rgb")) {
+      bonus += 2
+    }
+
+    // 부정적 요소
+    if (nameLower.includes("refurbished") || nameLower.includes("중고") || nameLower.includes("리퍼")) {
+      bonus -= 8
+    }
+    if (nameLower.includes("oem") || nameLower.includes("bulk")) {
+      bonus -= 5
+    }
+    if (nameLower.includes("low profile") || nameLower.includes("mini")) {
+      bonus -= 3
+    }
+
+    return Math.max(-5, Math.min(10, bonus))
+  }
+
+  /**
+   * 배열을 배치 크기로 나누기
+   */
+  private createBatches<T>(array: T[], batchSize: number): T[][] {
+    const batches: T[][] = []
+    for (let i = 0; i < array.length; i += batchSize) {
+      batches.push(array.slice(i, i + batchSize))
+    }
+    return batches
+  }
+
+  /**
+   * 특정 카테고리의 우선순위만 업데이트
+   */
+  async updateCategoryPriority(category: string): Promise<{
+    success: boolean
+    updatedCount: number
+    errors: string[]
+  }> {
+    const updatedCount = 0
+    const errors: string[] = []
+
+    try {
+      console.log(`🎯 ${category} 카테고리 우선순위 업데이트 시작...`)
+
+      const allComponents = await fetchComponents()
+      const categoryComponents = allComponents[category]
+
+      if (!categoryComponents || categoryComponents.length === 0) {
+        return {
+          success: false,
+          updatedCount: 0,
+          errors: [`${category} 카테고리에 부품이 없습니다.`],
+        }
+      }
+
+      const sortedComponents = this.calculateCategoryPriority(categoryComponents, category)
+
+      const batch = writeBatch(db)
+      let batchCount = 0
+
+      for (const component of sortedComponents) {
+        try {
+          const docRef = doc(db, "crawled_components", category, "items", component.id)
+
+          batch.update(docRef, {
+            priority: component.priority,
+            priority_score: component.priorityScore,
+            priority_updated_at: new Date().toISOString(),
+            priority_version: "v1.0",
+          })
+
+          batchCount++
+
+          // Firestore 배치 제한 (500개)
+          if (batchCount >= 400) {
+            await batch.commit()
+            console.log(`✅ ${category} - 중간 배치 커밋 (${batchCount}개)`)
+            break
+          }
+        } catch (componentError) {
+          console.error(`❌ ${component.id} 우선순위 업데이트 실패:`, componentError)
+          errors.push(`${component.id}: ${componentError}`)
+        }
+      }
+
+      if (batchCount > 0) {
+        await batch.commit()
+        console.log(`✅ ${category} 우선순위 업데이트 완료: ${batchCount}개`)
       }
 
       return {
-        hasAIScores: scoredComponents > 0,
-        totalComponents,
-        scoredComponents,
-        needsUpdate: scoredComponents < totalComponents,
-        lastUpdated,
+        success: errors.length === 0,
+        updatedCount: batchCount,
+        errors,
       }
-    }
-  } catch (error) {
-    console.error("우선순위 상태 확인 실패:", error)
-    return {
-      hasAIScores: false,
-      totalComponents: 0,
-      scoredComponents: 0,
-      needsUpdate: true,
+    } catch (error) {
+      console.error(`❌ ${category} 우선순위 업데이트 실패:`, error)
+      return {
+        success: false,
+        updatedCount,
+        errors: [...errors, `전체 오류: ${error}`],
+      }
     }
   }
 }
 
-// 개인 사용자 맞춤 우선순위 추천 (상위 N개)
-export function getTopPriorityComponents(components: FirebaseComponentData[], limit = 10): FirebaseComponentData[] {
-  const sorted = sortByPriorityScore(components)
-  return sorted.slice(0, limit)
-}
+// 싱글톤 인스턴스 export
+export const firebasePriorityManager = FirebasePriorityManager.getInstance()
 
-// 우선순위 점수 범위별 분류
-export function categorizeByPriorityScore(components: FirebaseComponentData[]): {
-  premium: FirebaseComponentData[] // 150+ 점
-  recommended: FirebaseComponentData[] // 100-149 점
-  budget: FirebaseComponentData[] // 50-99 점
-  basic: FirebaseComponentData[] // 0-49 점
-} {
-  const premium: FirebaseComponentData[] = []
-  const recommended: FirebaseComponentData[] = []
-  const budget: FirebaseComponentData[] = []
-  const basic: FirebaseComponentData[] = []
-
-  components.forEach((component) => {
-    const score = component.priority_score !== undefined ? component.priority_score : calculatePriorityScore(component)
-
-    if (score >= 150) {
-      premium.push(component)
-    } else if (score >= 100) {
-      recommended.push(component)
-    } else if (score >= 50) {
-      budget.push(component)
-    } else {
-      basic.push(component)
-    }
-  })
-
-  return { premium, recommended, budget, basic }
-}
+// 편의 함수들 export
+export const addPriorityToAllProducts = () => firebasePriorityManager.addPriorityToAllProducts()
+export const updateCategoryPriority = (category: string) => firebasePriorityManager.updateCategoryPriority(category)

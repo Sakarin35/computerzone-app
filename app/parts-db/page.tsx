@@ -893,54 +893,7 @@ export default function PartsDB() {
           </div>
         </div>
 
-        {/* 우선순위 정렬 상태 표시 */}
-        {sortOption === "priority" && (
-          <div className="bg-gradient-to-r from-purple-900/30 to-pink-900/30 border border-purple-500/30 rounded-lg p-4 mb-6">
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center">
-                <Target className="h-5 w-5 text-purple-400 mr-2" />
-                <h3 className="text-lg font-semibold text-purple-400">우선순위 정렬 적용</h3>
-              </div>
-              {!priorityUpdated[selectedType] && (
-                <Badge variant="destructive" className="text-xs">
-                  업데이트 필요
-                </Badge>
-              )}
-            </div>
-            <p className="text-sm text-gray-300 mb-2">가격, 브랜드, 최신성, 인기도를 종합한 우선순위로 정렬</p>
-            <div className="text-xs text-gray-400">
-              {priorityUpdated[selectedType]
-                ? "✅ 최신 우선순위 적용됨"
-                : "⚠️ 우선순위 업데이트 버튼을 클릭하여 최신 우선순위를 적용하세요"}
-            </div>
-          </div>
-        )}
 
-        {/* AI 트렌드 분석 상태 표시 */}
-        {sortOption === "ai-trend" && aiTrendData && (
-          <div className="bg-gradient-to-r from-blue-900/30 to-purple-900/30 border border-blue-500/30 rounded-lg p-4 mb-6">
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center">
-                <Sparkles className="h-5 w-5 text-blue-400 mr-2" />
-                <h3 className="text-lg font-semibold text-blue-400">저장된 AI 트렌드 점수 사용</h3>
-              </div>
-              {aiTrendData.status?.needsUpdate && (
-                <Badge variant="destructive" className="text-xs">
-                  업데이트 필요
-                </Badge>
-              )}
-            </div>
-            <p className="text-sm text-gray-300 mb-2">미리 계산된 AI 점수로 빠른 정렬 (Firebase 요청 최소화)</p>
-            <div className="text-xs text-gray-400 flex items-center justify-between">
-              <span>
-                점수 완료: {aiTrendData.status?.componentsWithScores || 0}/{aiTrendData.status?.totalComponents || 0}
-              </span>
-              {aiTrendData.status?.needsUpdate && (
-                <span className="text-yellow-400">관리자 페이지에서 업데이트 권장</span>
-              )}
-            </div>
-          </div>
-        )}
 
         {/* Results info with pagination */}
         <div className="flex flex-col md:flex-row justify-between items-center mb-6">

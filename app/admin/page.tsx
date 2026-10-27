@@ -3,8 +3,7 @@
 import type React from "react"
 import { useState, useEffect } from "react"
 import { db } from "../../lib/firebase"
-import { doc, updateDoc, arrayUnion, getDoc } from "firebase/firestore"
-import { componentOrder } from "../data/components"
+import { doc, updateDoc, arrayUnion } from "firebase/firestore"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { RefreshCw, Target, TrendingUp, BarChart3, Database, Settings, Sparkles } from 'lucide-react'
@@ -17,13 +16,15 @@ export default function AdminPage() {
   const [price, setPrice] = useState("")
   const [image, setImage] = useState("")
   const [description, setDescription] = useState("")
-  const [componentTypes, setComponentTypes] = useState<string[]>([])
+  // Firebase 실제 컬렉션 명칭과 정확히 일치해야 AI 트렌드 업데이트가 작동함
+  const FIREBASE_CATEGORIES = ["Case", "Cooler", "Cpu", "M.B", "Memory", "Power", "SSD", "Vga"]
+  const [componentTypes, setComponentTypes] = useState<string[]>(FIREBASE_CATEGORIES)
 
-  // 우선순위 업데이트 상태
+  // 스마트 밸런스 업데이트 상태
   const [priorityUpdating, setPriorityUpdating] = useState(false)
   const [priorityResult, setPriorityResult] = useState<any>(null)
 
-  // AI 트렌드 정렬 상태
+  // AI 기술 트렌드 정렬 상태
   const [aiCategory, setAiCategory] = useState("")
   const [aiTrendSorting, setAiTrendSorting] = useState(false)
   const [aiTrendResult, setAiTrendResult] = useState<any>(null)
@@ -49,25 +50,7 @@ export default function AdminPage() {
     }
   }
 
-  // 컴포넌트 타입 목록 가져오기
-  useEffect(() => {
-    const fetchComponentTypes = async () => {
-      try {
-        const metadataDoc = await getDoc(doc(db, "metadata", "componentOrder"))
-        if (metadataDoc.exists()) {
-          setComponentTypes(metadataDoc.data().order)
-        } else {
-          // Firebase에 데이터가 없으면 로컬 데이터 사용
-          setComponentTypes([...componentOrder])
-        }
-      } catch (error) {
-        console.error("Error fetching component types:", error)
-        setComponentTypes([...componentOrder])
-      }
-    }
 
-    fetchComponentTypes()
-  }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -95,7 +78,7 @@ export default function AdminPage() {
     }
   }
 
-  // 우선순위 업데이트 핸들러
+  // 스마트 밸런스 업데이트 핸들러
   const handlePriorityUpdate = async () => {
     setPriorityUpdating(true)
     setPriorityResult(null)
@@ -115,11 +98,11 @@ export default function AdminPage() {
       if (result.success) {
         alert(`전체 ${result.updatedCount}개 부품의 우선순위가 업데이트되었습니다!`)
       } else {
-        alert("우선순위 업데이트에 실패했습니다: " + result.message)
+        alert("스마트 밸런스 업데이트에 실패했습니다: " + result.message)
       }
     } catch (error) {
-      console.error("우선순위 업데이트 오류:", error)
-      alert("우선순위 업데이트 중 오류가 발생했습니다")
+      console.error("스마트 밸런스 업데이트 오류:", error)
+      alert("스마트 밸런스 업데이트 중 오류가 발생했습니다")
       setPriorityResult({
         success: false,
         message: "네트워크 오류가 발생했습니다.",
@@ -187,12 +170,12 @@ export default function AdminPage() {
           </Link>
         </div>
 
-        {/* 우선순위 관리 섹션 */}
+        {/* 스마트 밸런스 관리 섹션 */}
         <Card className="bg-gray-900 border-gray-700">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Target className="h-5 w-5 text-purple-400" />
-              우선순위 관리
+              스마트 밸런스 관리
             </CardTitle>
             <CardDescription>모든 부품의 우선순위를 업데이트합니다</CardDescription>
           </CardHeader>
@@ -206,12 +189,12 @@ export default function AdminPage() {
                 {priorityUpdating ? (
                   <>
                     <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                    우선순위 업데이트 중...
+                    스마트 밸런스 업데이트 중...
                   </>
                 ) : (
                   <>
                     <Target className="h-4 w-4 mr-2" />
-                    전체 우선순위 업데이트
+                    전체 스마트 밸런스 업데이트
                   </>
                 )}
               </Button>
