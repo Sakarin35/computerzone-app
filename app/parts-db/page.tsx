@@ -28,6 +28,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import PartsFilter, { type FilterState } from "@/components/parts-filter"
 import { generateFiltersFromComponents, applyFilters } from "@/lib/filter-utils"
 import { calculatePopularityScore } from "@/lib/popularity-utils"
+import { rankComponentsForRecommendation } from "@/lib/recommendation-ranking"
 import { checkAIScoreStatus } from "@/lib/ai-trend-manager"
 import {
   Pagination,
@@ -196,9 +197,9 @@ export default function PartsDB() {
   const [searchQuery, setSearchQuery] = useState("")
   const [categories, setCategories] = useState<string[]>([])
   const [sortOption, setSortOption] = useState<
-    "price-asc" | "price-desc" | "popularity" | "ai-trend" | "priority" | "rating"
+    "recommend" | "price-asc" | "price-desc" | "popularity" | "ai-trend" | "priority" | "rating"
   >(
-    "priority",
+    "recommend",
   )
   // pc_ratings 기반 부품별 평균 점수 (부품명 → 평균 totalScore)
   const [ratingScores, setRatingScores] = useState<Record<string, number>>({})
@@ -450,6 +451,17 @@ export default function PartsDB() {
     loadAITrendData()
   }, [sortOption, selectedType])
 
+  // 추천순은 카테고리 전체 데이터를 기준으로 계산해 검색·필터 변경 시에도 순위를 유지합니다.
+  // Firestore 점수 업데이트나 AI API 호출 없이 현재 불러온 데이터만 사용합니다.
+  const recommendationResults = useMemo(
+    () => rankComponentsForRecommendation(currentComponents, selectedType),
+    [currentComponents, selectedType],
+  )
+  const recommendationRankById = useMemo(() =>
+    new Map(recommendationResults.map((result, index) => [result.component.id, { ...result, rank: index + 1 }])),
+    [recommendationResults],
+  )
+
   // Filter components based on search query
   const filteredComponents = useMemo(() => {
     if (!currentComponents) return []
@@ -471,6 +483,12 @@ export default function PartsDB() {
 
     // 정렬 적용
     switch (sortOption) {
+      case "recommend":
+        filtered.sort((a, b) =>
+          (recommendationRankById.get(a.id)?.rank ?? Number.MAX_SAFE_INTEGER) -
+          (recommendationRankById.get(b.id)?.rank ?? Number.MAX_SAFE_INTEGER),
+        )
+        break
       case "priority":
         // 우선순위로 정렬 (낮은 숫자 = 높은 우선순위)
         filtered.sort((a, b) => (a.priority || 999999) - (b.priority || 999999))
@@ -503,7 +521,7 @@ export default function PartsDB() {
     }
 
     return filtered
-  }, [currentComponents, searchQuery, sortOption, filters, selectedType, aiTrendData, ratingScores])
+  }, [currentComponents, searchQuery, sortOption, filters, selectedType, aiTrendData, ratingScores, recommendationRankById])
 
   // 페이지네이션 계산
   const totalPages = Math.ceil(filteredComponents.length / ITEMS_PER_PAGE)
@@ -630,7 +648,7 @@ export default function PartsDB() {
 
   // Handle sort option change
   const handleSortChange = (
-    option: "price-asc" | "price-desc" | "popularity" | "ai-trend" | "priority" | "rating",
+    option: "recommend" | "price-asc" | "price-desc" | "popularity" | "ai-trend" | "priority" | "rating",
   ) => {
     setSortOption(option)
   }
@@ -881,6 +899,7 @@ export default function PartsDB() {
                 onChange={(e) => handleSortChange(e.target.value as any)}
                 className="bg-gray-800 text-white border border-gray-700 rounded px-2 py-1 text-sm"
               >
+                <option value="recommend">추천순</option>
                 <option value="priority">스마트 밸런스순</option>
                 <option value="ai-trend">AI 기술 트렌드순</option>
                 <option value="rating">실사용자 평점순</option>
@@ -894,6 +913,13 @@ export default function PartsDB() {
         </div>
 
 
+
+        {sortOption === "recommend" && (
+          <p className="text-xs text-gray-400 -mt-5 mb-6 leading-relaxed">
+            판매량 기준이 아닌 추천순입니다. 부품 유형을 먼저 확인하고, CPU·GPU는 성능 대비 가격,
+            메모리·SSD는 용량 대비 가격 등을 비교합니다. 정보가 부족한 제품은 뒤에 표시됩니다.
+          </p>
+        )}
 
         {/* Results info with pagination */}
         <div className="flex flex-col md:flex-row justify-between items-center mb-6">
@@ -934,6 +960,7 @@ export default function PartsDB() {
                     component.id
                   const aiScore = sortOption === "ai-trend" ? component.ai_trend_score || 0 : 0
                   const priority = component.priority || 999999
+                  const recommendation = sortOption === "recommend" ? recommendationRankById.get(component.id) : undefined
 
                   return (
                     <div key={component.id} className="relative">
@@ -962,6 +989,22 @@ export default function PartsDB() {
                                 target.src = "/placeholder.svg"
                               }}
                             />
+
+                            {/* 추천순: 검증 가능한 후보만 순위 배지를 표시합니다. */}
+                            {recommendation && (
+                              <div
+                                className={`absolute top-2 left-2 px-2 py-1 rounded-full text-xs font-medium flex items-center ${
+                                  recommendation.tier === "recommended"
+                                    ? "bg-emerald-700 text-white"
+                                    : "bg-gray-700 text-gray-100"
+                                }`}
+                              >
+                                <Target className="h-3 w-3 mr-1" />
+                                {recommendation.tier === "recommended"
+                                  ? `추천 #${recommendation.rank}`
+                                  : recommendation.tier === "excluded" ? "추천 제외" : "확인 필요"}
+                              </div>
+                            )}
 
                             {/* 우선순위 배지 */}
                             {sortOption === "priority" && priority < 999999 && (
@@ -993,6 +1036,11 @@ export default function PartsDB() {
                               <h3 className="text-lg font-semibold text-white line-clamp-2 h-14 leading-7">
                                 {component.name}
                               </h3>
+                              {recommendation && (
+                                <p className="text-xs text-gray-400 line-clamp-1 mt-1" title={recommendation.reasons.join(" · ")}>
+                                  {recommendation.reasons[0] || "추천 기준 검토 중"}
+                                </p>
+                              )}
                             </div>
 
                             <div className="flex items-center justify-between">
@@ -1045,6 +1093,12 @@ export default function PartsDB() {
                                   {component.price?.toLocaleString()}원
                                 </p>
                                 <p className="text-gray-400 text-sm">{formatCategoryName(component.category || "")}</p>
+                                {recommendation && (
+                                  <div className="flex items-start mt-2 gap-1 text-sm text-emerald-300">
+                                    <Target className="h-4 w-4 mt-0.5 shrink-0" />
+                                    <span>{recommendation.reasons.join(" · ")}</span>
+                                  </div>
+                                )}
                                 {sortOption === "priority" && priority < 999999 && (
                                   <div className="flex items-center mt-2">
                                     <Target className="h-4 w-4 text-purple-400 mr-1" />

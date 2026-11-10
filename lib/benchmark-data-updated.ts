@@ -240,60 +240,23 @@ export function findMemoryBenchmark(memoryName: string) {
 
 // CPU 소켓 판별 함수
 export function getCpuSocket(cpuName: string): string {
-  const name = cpuName.toLowerCase()
-  
-  // Intel Ultra 시리즈 (LGA1851)
-  if (name.includes("ultra")) {
-    return "LGA1851"
+  const name = cpuName.toLowerCase().replace(/\s+/g, "")
+  // 5800X3D는 AM4, 7800X3D는 AM5이므로 X3D 접미사만으로 소켓을 추정하지 않는다.
+  if (/ultra|울트라/.test(name)) return "LGA1851"
+  const intelModel = name.match(/(?:core)?i[3579](?:-?\d{1,2}세대)?-?(\d{4,5})/)
+  if (intelModel) {
+    const model = intelModel[1]
+    const generation = model.length === 5 ? Number(model.slice(0, 2)) : Number(model.slice(0, 2))
+    if (generation >= 12 && generation <= 14) return "LGA1700"
+    if (generation >= 10 && generation <= 11) return "LGA1200"
+    if (generation >= 6 && generation <= 9) return "LGA1151"
   }
-  
-  // Intel 14/13/12세대 (LGA1700)
-  if (name.includes("14") || name.includes("13") || name.includes("12")) {
-    if (name.includes("i9") || name.includes("i7") || name.includes("i5") || name.includes("i3")) {
-      return "LGA1700"
-    }
+  const ryzenModel = name.match(/(?:라이젠|ryzen)[3579][^\d]{0,16}(\d{4})/) ||
+    name.match(/(?:라이젠|ryzen).*?(\d{4})(?:x3d|x|g|f|t)?/)
+  if (ryzenModel) {
+    const model = Number(ryzenModel[1])
+    if (model >= 7000 && model <= 9999) return "AM5"
+    if (model >= 3000 && model <= 5999) return "AM4"
   }
-  
-  // Intel 11/10세대 (LGA1200)
-  if (name.includes("11") || name.includes("10")) {
-    if (name.includes("i9") || name.includes("i7") || name.includes("i5") || name.includes("i3")) {
-      return "LGA1200"
-    }
-  }
-  
-  // AMD Ryzen 9000/7000 (AM5) - X3D 모델 우선 확인
-  if (name.includes("x3d")) {
-    if (name.includes("9") || name.includes("7")) {
-      return "AM5"
-    }
-  }
-  
-  // AMD Ryzen 9000 시리즈 (AM5)
-  if (name.includes("9950") || name.includes("9900") || name.includes("9800") || name.includes("9700") || name.includes("9600")) {
-    return "AM5"
-  }
-  
-  // AMD Ryzen 7000 시리즈 (AM5)
-  if (name.includes("7950") || name.includes("7900") || name.includes("7800") || name.includes("7700") || 
-      name.includes("7600") || name.includes("7500")) {
-    return "AM5"
-  }
-  
-  // AM5 세대 키워드 체크 (5세대, 7세대)
-  if ((name.includes("라이젠") || name.includes("ryzen")) && 
-      (name.includes("5세대") || name.includes("7세대"))) {
-    return "AM5"
-  }
-  
-  // AMD Ryzen 5000 시리즈 (AM4)
-  if (name.includes("5950") || name.includes("5900") || name.includes("5800") || name.includes("5700") || name.includes("5600") || name.includes("5500")) {
-    return "AM4"
-  }
-  
-  // AMD Ryzen 3000 시리즈 (AM4)
-  if (name.includes("3900") || name.includes("3800") || name.includes("3700") || name.includes("3600")) {
-    return "AM4"
-  }
-  
   return "Unknown"
 }

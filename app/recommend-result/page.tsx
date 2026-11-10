@@ -15,6 +15,7 @@ import { CompatibilityFlowDiagram } from "@/components/compatibility-flow-diagra
 import { getPurposeLabel, getBudgetLabel, getBrandLabel, getDesignLabel, getPerformanceLabel, getSizeLabel } from "@/lib/survey-labels"
 import { checkFullCompatibility, calculatePowerRequirement, generateCoolerRecommendation, type CompatibilityResult } from "@/lib/compatibility-checker"
 import { recommendFromPresets } from "@/lib/preset-based-recommender"
+import { validateRecommendedBuild } from "@/lib/recommendation-build-validator"
 import { RatingDialog } from "@/components/rating-dialog"
 
 interface RecommendedPC {
@@ -133,9 +134,6 @@ async function getRecommendedComponents(
     const firebaseData = await fetchComponents()
     const hasFirebaseData = Object.values(firebaseData).some((arr) => arr.length > 0)
 
-    // 선택된 부품을 저장할 객체
-    const selectedComponents: Record<string, FirebaseComponentData> = {}
-
     if (!hasFirebaseData) {
       console.log("Firebase 데이터가 없어서 기본 구성 사용")
       return null
@@ -147,7 +145,7 @@ async function getRecommendedComponents(
 
     const presetRecommendation = recommendFromPresets(budget, purpose, brand, firebaseData, size, performance)
 
-    if (presetRecommendation && Object.keys(presetRecommendation).length >= 6) {
+    if (presetRecommendation && validateRecommendedBuild(presetRecommendation, budget, purpose === "office", size).ok) {
       console.log("[v0] ✅ 프리셋 추천 성공! 부품:", Object.keys(presetRecommendation))
       console.log("[v0] CPU:", presetRecommendation.cpu?.name)
       console.log("[v0] GPU:", presetRecommendation.vga?.name)
@@ -345,6 +343,13 @@ function RecommendResultContent() {
             return
           }
 
+          const localSafety = validateRecommendedBuild(components, budget, purpose === "office", size)
+          if (!localSafety.ok) {
+            console.error("추천 견적 검증 실패:", localSafety.reasons)
+            setActualComponents(null)
+            setComponentsLoaded(true)
+            return
+          }
           setActualComponents(components)
           setComponentsLoaded(true)
 
@@ -567,35 +572,25 @@ function RecommendResultContent() {
       setIsLoading(true)
       const userId = user?.uid
 
-      clearQuoteProgress(userId)
-
       let selectedComponents: Record<string, any> = {}
 
-      if (actualComponents && Object.keys(actualComponents).length > 0) {
-        selectedComponents = Object.entries(actualComponents).reduce((acc, [category, component]) => {
-          acc[category] = {
-            id: component.id,
-            name: component.name,
-            price: component.price,
-            image: component.image || "/placeholder.svg",
-            description: component.description || component.specs || "상세 정보가 없습니다.",
-            rank: 1,
-          }
-          return acc
-        }, {} as Record<string, any>)
-      } else {
-        selectedComponents = {
-          vga: { id: "recommended-vga", name: recommendedPC.components.gpu, price: 400000, image: "/placeholder.svg", description: "추천 그래픽카드", rank: 1 },
-          cpu: { id: "recommended-cpu", name: recommendedPC.components.cpu, price: 300000, image: "/placeholder.svg", description: "추천 프로세서", rank: 1 },
-          memory: { id: "recommended-memory", name: recommendedPC.components.ram, price: 150000, image: "/placeholder.svg", description: "추천 메모리", rank: 1 },
-          ssd: { id: "recommended-ssd", name: recommendedPC.components.storage, price: 100000, image: "/placeholder.svg", description: "추천 저장장치", rank: 1 },
-          mb: { id: "recommended-mb", name: recommendedPC.components.motherboard, price: 150000, image: "/placeholder.svg", description: "추천 메인보드", rank: 1 },
-          power: { id: "recommended-power", name: recommendedPC.components.psu, price: 100000, image: "/placeholder.svg", description: "추천 파워", rank: 1 },
-          case: { id: "recommended-case", name: recommendedPC.components.case, price: 80000, image: "/placeholder.svg", description: "추천 케이스", rank: 1 },
-          cooler: { id: "recommended-cooler", name: recommendedPC.components.cooler, price: 50000, image: "/placeholder.svg", description: "추천 쿨러", rank: 1 },
-        }
+      if (!actualComponents || !validateRecommendedBuild(actualComponents, budget, purpose === "office", size).ok) {
+        alert("완성된 유효 견적이 없습니다. 추천 조건이나 부품 데이터를 확인해 주세요.")
+        return null
       }
+      selectedComponents = Object.entries(actualComponents).reduce((acc, [category, component]) => {
+        acc[category] = {
+          id: component.id,
+          name: component.name,
+          price: component.price,
+          image: component.image || "/placeholder.svg",
+          description: component.description || component.specs || "상세 정보가 없습니다.",
+          rank: 1,
+        }
+        return acc
+      }, {} as Record<string, any>)
 
+      clearQuoteProgress(userId)
       const progressKey = getQuoteProgressKey(userId)
       const pcConfigKey = getPcConfigKey(userId)
       const customDataKey = getCustomQuoteDataKey(userId)
@@ -683,6 +678,19 @@ function RecommendResultContent() {
             <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: "0.1s" }}></div>
             <div className="w-2 h-2 bg-pink-400 rounded-full animate-bounce" style={{ animationDelay: "0.2s" }}></div>
           </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (!actualComponents) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex items-center justify-center p-6">
+        <div className="max-w-lg bg-slate-800 border border-yellow-500/40 rounded-xl p-8 text-center text-white">
+          <AlertCircle className="mx-auto mb-4 text-yellow-400" size={44} />
+          <h1 className="text-2xl font-bold mb-3">조건에 맞는 완성 견적을 만들지 못했습니다</h1>
+          <p className="text-slate-300 mb-6">현재 수집된 부품으로 필수 구성, 예산, 소켓 호환성을 확인할 수 있는 견적이 없습니다. 검증되지 않은 예시 부품을 실제 견적으로 표시하지 않습니다.</p>
+          <Button onClick={handleRetakeSurvey}>추천 조건 다시 선택</Button>
         </div>
       </div>
     )
