@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useRef, useMemo } from "react"
+import { useState, useEffect, useRef, useMemo, Suspense } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Minus, Plus, ArrowLeft, Save, Share, Trash, Edit, Camera, Brain, RefreshCw } from "lucide-react"
@@ -193,7 +193,7 @@ function cleanupExpiredQuoteProgress() {
   }
 }
 
-export default function QuotePage() {
+function QuotePageContent() {
   const searchParams = useSearchParams()
   const router = useRouter()
   const [user] = useAuthState(auth)
@@ -1267,5 +1267,12 @@ export default function QuotePage() {
         </AlertDialogContent>
       </AlertDialog>
     </div>
+  )
+}
+export default function QuotePage() {
+  return (
+    <Suspense fallback={<div className="p-6">견적 페이지를 불러오는 중...</div>}>
+      <QuotePageContent />
+    </Suspense>
   )
 }

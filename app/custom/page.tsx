@@ -375,30 +375,32 @@ export default function CustomBuild() {
         } else {
           console.log("⚠️ [커스텀] Firebase 데이터 없음, 로컬 데이터 사용")
           const safeLocalData: Record<ComponentType, ComponentOption[]> = {
-            cpu: localComponentOptions.cpu || [],
-            vga: localComponentOptions.vga || [],
-            memory: localComponentOptions.memory || [],
-            ssd: localComponentOptions.ssd || [],
-            mb: localComponentOptions.mb || [],
-            power: localComponentOptions.power || [],
-            case: localComponentOptions.case || [],
-            cooler: localComponentOptions.cooler || [],
+            cpu: [...(localComponentOptions.cpu || [])],
+            vga: [...(localComponentOptions.vga || [])],
+            memory: [...(localComponentOptions.memory || [])],
+            ssd: [...(localComponentOptions.ssd || [])],
+            mb: [...(localComponentOptions.mb || [])],
+            power: [...(localComponentOptions.power || [])],
+            case: [...(localComponentOptions.case || [])],
+            cooler: [...(localComponentOptions.cooler || [])],
           }
+
           setComponentOptions(safeLocalData)
         }
         setDataLoaded(true)
       } catch (error) {
         console.error("❌ [커스텀] 데이터 로딩 실패:", error)
         const safeLocalData: Record<ComponentType, ComponentOption[]> = {
-          cpu: localComponentOptions.cpu || [],
-          vga: localComponentOptions.vga || [],
-          memory: localComponentOptions.memory || [],
-          ssd: localComponentOptions.ssd || [],
-          mb: localComponentOptions.mb || [],
-          power: localComponentOptions.power || [],
-          case: localComponentOptions.case || [],
-          cooler: localComponentOptions.cooler || [],
+          cpu: [...(localComponentOptions.cpu || [])],
+          vga: [...(localComponentOptions.vga || [])],
+          memory: [...(localComponentOptions.memory || [])],
+          ssd: [...(localComponentOptions.ssd || [])],
+          mb: [...(localComponentOptions.mb || [])],
+          power: [...(localComponentOptions.power || [])],
+          case: [...(localComponentOptions.case || [])],
+          cooler: [...(localComponentOptions.cooler || [])],
         }
+
         setComponentOptions(safeLocalData)
         setDataLoaded(true)
       }

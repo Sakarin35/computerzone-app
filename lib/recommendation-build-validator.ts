@@ -1,7 +1,7 @@
 /** 최종 추천 견적의 필수 구성·DB 형식·예산·물리적 호환성 검사. */
 import type { FirebaseComponentData } from "./fetch-components"
 import { rankComponentsForRecommendation } from "./recommendation-ranking"
-import { isCpuCoolerProduct } from "./cpu-cooler-eligibility"
+import { normalizeComponent, type BuildCategory } from "./component-normalization"
 import { checkPhysicalCompatibility } from "./physical-compatibility"
 
 export const REQUIRED_BUILD_PARTS = ["cpu", "mb", "memory", "ssd", "power", "case", "cooler"] as const
@@ -50,8 +50,9 @@ export function validateRecommendedBuild(
     total += part.price
     const classified = rankComponentsForRecommendation([part],categoryMap[category])[0]
     if (classified?.tier === "excluded") reasons.push(`부품 오분류: ${category} - ${part.name}`)
+    const classification = normalizeComponent(category as BuildCategory,part).eligibility
+    if (!classification.eligible) reasons.push(`부품 유형 부적합: ${category} - ${part.name} (${classification.reason})`)
   }
-  if (parts.cooler && !isCpuCoolerProduct(parts.cooler.name)) reasons.push(`CPU 쿨러가 아닌 제품: ${parts.cooler.name}`)
   const limit = budgetLimit(budget)
   if (total > limit) reasons.push(`예산 초과: ${total.toLocaleString()}원 / ${limit.toLocaleString()}원`)
   else if (!Number.isFinite(limit)) unverified.push("상한이 없는 예산 범위: 예산 준수 여부 미검증")
@@ -63,7 +64,8 @@ export function validateRecommendedBuild(
   // CPU/GPU 전력 합산은 가이드 값이지 실측값이 아니므로 별도 식별한다.
   if (parts.power) {
     const psuText = `${parts.power.name} ${parts.power.specs || ""}`
-    const watt = psuText.match(/(?:^|[^\d])(\d{3,4})\s*w(?:\b|$)/i)
+    const wattValue=normalizeComponent("power",parts.power).specs.psuWatt
+    const watt = wattValue ? [String(wattValue),String(wattValue)] : psuText.match(/(?:^|[^\d])(\d{3,4})\s*w(?:\b|$)/i)
     if (!watt) unverified.push("파워 정격 출력 정보 없음")
     else {
       const cpu = (parts.cpu?.name || "").toLowerCase()

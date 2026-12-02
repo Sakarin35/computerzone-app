@@ -3,7 +3,7 @@ import type { FirebaseComponentData } from "./fetch-components"
 import { findCpuBenchmark, findGpuBenchmark, getCpuSocket } from "./benchmark-data-updated"
 import { rankComponentsForRecommendation } from "./recommendation-ranking"
 import { validateRecommendedBuild, budgetLimit } from "./recommendation-build-validator"
-import { isCpuCoolerProduct } from "./cpu-cooler-eligibility"
+import { normalizeComponent, isEligibleComponent, type BuildCategory } from "./component-normalization"
 
 interface ComponentMatch {
   component: FirebaseComponentData
@@ -222,10 +222,11 @@ export function matchComponentsFromPreset(
   // 부품 DB 추천순에서 검증한 '핵심 부품 여부' 판정을 추천 견적에도 재사용한다.
   // 설명(description)은 부속품 안내가 섞여 있으므로 제품 유형 판단에 사용하지 않는다.
   const filtered: Record<string, FirebaseComponentData[]> = {}
+  const categoryKeys: Record<string, BuildCategory> = {Cpu:'cpu',Vga:'vga','M.B':'mb',Memory:'memory',SSD:'ssd',Power:'power',Case:'case',Cooler:'cooler'}
   for (const [key, items] of Object.entries(firebaseData)) {
     const evaluated = rankComponentsForRecommendation(items, key)
     filtered[key] = evaluated
-      .filter(item => item.tier !== "excluded" && Number.isFinite(item.component.price) && item.component.price >= 10000)
+      .filter(item => item.tier !== "excluded" && Number.isFinite(item.component.price) && item.component.price >= 10000 && (!categoryKeys[key] || isEligibleComponent(categoryKeys[key],item.component)))
       .map(item => item.component)
   }
 
@@ -544,40 +545,17 @@ export function matchComponentsFromPreset(
   // 7. 케이스 선택 (메인보드 폼팩터 + size 파라미터 반영)
   const caseComponents = filtered.Case || []
   if (caseComponents.length > 0) {
-    // 메인보드 폼팩터 감지
-    const mbText = result.mb ? `${result.mb.name} ${result.mb.specs || ""}`.toLowerCase() : ""
-    const isMicroAtxMb = mbText.includes("matx") || mbText.includes("micro") || mbText.includes("m-atx") || mbText.includes("b650m") || mbText.includes("b760m")
-    const isAtxMb = !isMicroAtxMb
-
-    // size 파라미터 기반 필터 (미드타워, 미니타워 등)
-    let sizeFiltered = caseComponents
-    if (size === "mid-tower" || size === "미드타워") {
-      const midTowerCases = caseComponents.filter(c => {
-        const t = `${c.name} ${c.description || ""}`.toLowerCase()
-        return t.includes("mid") || t.includes("미들") || t.includes("미드") || t.includes("atx") && !t.includes("micro") && !t.includes("matx") && !t.includes("mini")
-      })
-      if (midTowerCases.length > 0) sizeFiltered = midTowerCases
-    } else if (size === "mini-tower" || size === "미니타워") {
-      const miniCases = caseComponents.filter(c => {
-        const t = `${c.name} ${c.description || ""}`.toLowerCase()
-        return t.includes("mini") || t.includes("itx") || t.includes("matx") || t.includes("micro")
-      })
-      if (miniCases.length > 0) sizeFiltered = miniCases
-    }
-
-    // 메인보드 폼팩터와 케이스 호환 필터
-    let compatibleCases = sizeFiltered
-    if (isAtxMb) {
-      // ATX 메인보드 -> ATX 지원 케이스만 (Micro-ATX 전용 제외)
-      const atxCases = sizeFiltered.filter(c => {
-        const t = `${c.name} ${c.description || ""}`.toLowerCase()
-        const isMicroOnly = (t.includes("matx") || t.includes("micro")) && !t.includes("atx") 
-        const isMiniOnly = t.includes("mini") && !t.includes("atx")
-        return !isMicroOnly && !isMiniOnly
-      })
-      if (atxCases.length > 0) compatibleCases = atxCases
-      else return null
-    }
+    const boardFactor = result.mb ? normalizeComponent("mb",result.mb).specs.formFactor : undefined
+    if (!boardFactor) return null // 제품명 추측 대신 DB의 '폼팩터'를 사용
+    let compatibleCases = caseComponents.filter(c => {
+      const cs=normalizeComponent("case",c).specs
+      if (!cs.supportedMotherboards?.includes(boardFactor)) return false
+      if (size === "mid-tower" || size === "미들타워" || size === "미드타워") return cs.caseSize === "미들타워"
+      if (size === "mini-tower" || size === "미니타워") return cs.caseSize === "미니타워"
+      return true
+    })
+    if (!compatibleCases.length) return null
+    const isAtxMb = boardFactor === "ATX" || boardFactor === "EATX"
 
     compatibleCases.sort((a, b) => a.price - b.price)
 
@@ -594,7 +572,7 @@ export function matchComponentsFromPreset(
 
   // 8. 쿨러 선택: 가격·브랜드보다 실제 CPU 쿨러 여부를 먼저 검사한다.
   // 이름이 모호하면 제품 사양에 '쿨러'가 적혀 있어도 자동 추천하지 않는다.
-  const coolerComponents = (filtered.Cooler || []).filter(comp => isCpuCoolerProduct(comp.name))
+  const coolerComponents = (filtered.Cooler || []).filter(comp => isEligibleComponent("cooler",comp))
   console.log(`[v0] CPU 쿨러 적격 후보: ${coolerComponents.length}/${(filtered.Cooler || []).length}개`)
   if (coolerComponents.length === 0) {
     console.warn("CPU 쿨러 후보가 없습니다. 써멀패드나 팬으로 대체하지 않습니다.")

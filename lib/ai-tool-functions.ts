@@ -1,6 +1,7 @@
 // AI 함수 실행 로직
 
 import { fetchComponentsByCategoryWithEnhancedCache } from "./firebase-cache-enhanced"
+import { isEligibleComponent, type BuildCategory } from "./component-normalization"
 import { 
   findCpuBenchmark, 
   findGpuBenchmark, 
@@ -138,18 +139,21 @@ async function searchComponents(args: {
     const allComponents = await fetchComponentsByCategoryWithEnhancedCache(firebaseCategory)
     console.log(`[v0] ${firebaseCategory} 전체 부품 수: ${allComponents.length}`)
 
+    // AI가 후보를 받기 전에 유형을 확인한다. 가격 확장에서도 동일한 풀 사용.
+    const eligibleComponents=allComponents.filter(c=>isEligibleComponent(category.toLowerCase() as BuildCategory,c))
+    console.log(`[v0] ${category} 실제 부품 적격: ${eligibleComponents.length}/${allComponents.length}`)
     // 가격 필터링
-    let filtered = allComponents.filter(
+    let filtered = eligibleComponents.filter(
       (c: any) => c.price >= min_price && c.price <= max_price
     )
     console.log(`[v0] ${firebaseCategory} 가격 필터 후: ${filtered.length}개 (${min_price}~${max_price}원)`)
 
     // 가격 필터 결과가 너무 적으면 범위를 확장
-    if (filtered.length < 3 && allComponents.length > 0) {
+    if (filtered.length < 3 && eligibleComponents.length > 0) {
       console.log(`[v0] ⚠️ 가격 필터 결과가 적음, 범위 2배 확장`)
       const expandedMin = Math.max(0, min_price * 0.5)
       const expandedMax = max_price * 2
-      filtered = allComponents.filter(
+      filtered = eligibleComponents.filter(
         (c: any) => c.price >= expandedMin && c.price <= expandedMax
       )
       console.log(`[v0] 확장된 가격 범위 (${expandedMin}~${expandedMax}원): ${filtered.length}개`)
@@ -287,6 +291,9 @@ async function selectComponent(args: {
     return { error: true, message: `부품을 찾을 수 없습니다: ${component_name}` }
   }
 
+  if (component.categoryKey !== category || !isEligibleComponent(category as BuildCategory,component)) {
+    return {error:true,message:`부품 유형이 ${category} 슬롯과 일치하지 않아 선택할 수 없습니다: ${component.name}`}
+  }
   // 선택 저장
   selectedComponents[category] = {
     id: component.id || component_id,

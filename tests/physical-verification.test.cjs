@@ -19,6 +19,7 @@ function load(relative) {
     './physical-compatibility':'lib/physical-compatibility',
     './recommendation-ranking':'lib/recommendation-ranking',
     './fetch-components':'lib/fetch-components',
+    './component-normalization':'lib/component-normalization',
   };
   function stubRequire(name){
     if(name==='./benchmark-data-updated') return {getCpuSocket:(n) => {
@@ -40,14 +41,14 @@ const {validateRecommendedBuild} = load('lib/recommendation-build-validator');
 const {getRamCapacityGb,getSsdCapacityGb} = load('lib/requirement-capacity');
 const part=(id,name,price,specs='')=>({id,name,price,specs,description:''});
 const build={
-  cpu:part('cpu','Intel Core i5-14600KF',280000),
-  mb:part('mb','COLORFUL B760M-K D5',140000,'LGA1700 DDR5 M-ATX'),
-  memory:part('ram','DDR5 32GB (16GBx2)',120000,'DDR5'),
-  ssd:part('ssd','SSD 1TB',110000,'PCIe 4.0'),
-  vga:part('gpu','RTX 5060 Ti',530000,'GPU length: 285mm'),
-  power:part('psu','750W ATX Power',120000,'파워 길이: 160mm'),
-  case:part('case','Mini case',110000,'지원 메인보드: mini-itx, m-atx; GPU 장착 길이: 340mm; CPU 쿨러 높이: 170mm; 파워 장착 길이: 200mm; 파워 규격: ATX, SFX'),
-  cooler:part('cooler','DEEPCOOL AK400 CPU cooler',40000,'LGA1700, 쿨러 높이: 155mm'),
+  cpu:part('cpu','Intel Core i5-14600KF',280000,'인텔 CPU종류 코어 i5 소켓 구분 인텔(소켓1700) 메모리 규격 DDR5'),
+  mb:part('mb','COLORFUL B760M-K D5',140000,'CPU 소켓 인텔(소켓1700) 메모리 종류 DDR5 폼팩터 M-ATX (24.4x24.4cm)'),
+  memory:part('ram','DDR5 32GB (16GBx2)',120000,'사용 장치 데스크탑용 제품 분류 DDR5 메모리 용량 32GB'),
+  ssd:part('ssd','SSD 1TB',110000,'제품분류 내장형SSD 폼팩터 M.2 (2280) 인터페이스 PCIe4.0 용량 1TB'),
+  vga:part('gpu','RTX 5060 Ti',530000,'칩셋 제조사 NVIDIA NVIDIA 칩셋 RTX 5060 Ti 가로(길이) 285mm'),
+  power:part('psu','750W ATX Power',120000,'제품 분류 ATX 파워 정격출력 750W 깊이 160mm'),
+  case:part('case','Mini case',110000,'제품 분류 ATX 케이스\n지원보드규격\nM-ATX ○ M-ITX ○\nVGA 길이 340mm CPU쿨러 높이 170mm\n케이스 크기 미니타워 지원파워규격 표준-ATX\n파워 장착 길이 200mm'),
+  cooler:part('cooler','DEEPCOOL AK400 CPU cooler',40000,'냉각 방식 공랭 인텔 소켓 LGA1700 ○ 높이 155mm'),
 };
 const base=checkPhysicalCompatibility(build);
 assert.deepEqual(base.errors,[],base.errors.join('; '));
@@ -57,11 +58,11 @@ const overall=validateRecommendedBuild(build,'mid-b',false,'');
 assert.equal(overall.ok,true,overall.reasons.join('; '));
 function expectError(changes,text){const result=checkPhysicalCompatibility({...build,...changes}); assert.ok(result.errors.some(x=>x.includes(text)),JSON.stringify(result));}
 expectError({cooler:part('thermal','Thermalright ODYSSEY THERMAL PAD',15000)},'쿨러가 아닌');
-expectError({vga:part('gpu','RTX 5060 Ti',530000,'GPU length: 355mm')},'GPU 장착 길이 초과');
-expectError({power:part('psu','750W ATX Power',120000,'파워 길이: 230mm')},'파워서플라이 길이 초과');
-expectError({mb:part('mb','ATX mainboard',150000,'LGA1700 DDR5 ATX')},'메인보드의 케이스');
-expectError({mb:part('mb','AM5 board',150000,'AM5 DDR5 M-ATX')},'소켓 불일치');
-expectError({memory:part('ram','DDR4 32GB',100000,'DDR4')},'DDR 규격 불일치');
+expectError({vga:part('gpu','RTX 5060 Ti',530000,'칩셋 제조사 NVIDIA 가로(길이) 355mm')},'GPU 장착 길이 초과');
+expectError({power:part('psu','750W ATX Power',120000,'제품 분류 ATX 파워 정격출력 750W 깊이 230mm')},'파워서플라이 길이 초과');
+expectError({mb:part('mb','ATX mainboard',150000,'CPU 소켓 인텔(소켓1700) 메모리 종류 DDR5 폼팩터 ATX')},'메인보드의 케이스');
+expectError({mb:part('mb','AM5 board',150000,'CPU 소켓 AMD(소켓AM5) 메모리 종류 DDR5 폼팩터 M-ATX')},'소켓 불일치');
+expectError({memory:part('ram','DDR4 32GB',100000,'사용 장치 데스크탑용 제품 분류 DDR4 메모리 용량 32GB')},'DDR 규격 불일치');
 const missing=checkPhysicalCompatibility({...build,vga:part('gpu','RTX 5060 Ti',530000,'VRAM 8GB')});
 assert.ok(missing.unverified.some(x=>x.includes('GPU 실제 길이')));
 assert.equal(missing.errors.some(x=>x.includes('GPU 장착 길이')) ,false);
