@@ -1,6 +1,8 @@
 import { type NextRequest, NextResponse } from "next/server"
 import OpenAI from "openai"
 import { pcBuildingTools } from "@/lib/ai-tools"
+import { verifyBuildAgainstDb } from "@/lib/server-build-verifier"
+import { budgetLimit } from "@/lib/recommendation-build-validator"
 import { executeToolCall, getSelectedComponents, clearSelectedComponents } from "@/lib/ai-tool-functions"
 import {
   findCpuBenchmark,
@@ -19,7 +21,18 @@ const openai = new OpenAI({
 
 // 표준 분석 리포트 형식으로 분석 요청 처리
 async function handleAnalysisRequest(requestData: any) {
-  const { purpose, budget, components } = requestData
+  const { purpose, budget } = requestData
+  const submittedComponents = requestData.components || []
+  const supplied = Object.fromEntries(submittedComponents.map((part: any) => [String(part.category).toLowerCase(),part]))
+  const checked = await verifyBuildAgainstDb({
+    components:supplied, budget:String(budget || ""),
+    ramMin:Number(requestData.ramMin || 0), ssdMin:Number(requestData.ssdMin || 0),
+    allowIntegratedGpu:purpose === "office",
+  })
+  if (checked.status === "fail") return NextResponse.json({
+    success:false,error:"AI 분석 입력 견적의 DB·호환성 검증에 실패했습니다.",verification:checked,
+  },{status:422})
+  const components = Object.entries(checked.canonicalComponents).map(([category,part])=>({category,...part}))
 
   // 1. 벤치마크 데이터 수집
   const benchmarkResults: Record<string, any> = {}
@@ -85,6 +98,11 @@ async function handleAnalysisRequest(requestData: any) {
 
   // 5. GPT에게 표준 분석 리포트 요청
   const systemPrompt = `당신은 PC 하드웨어 전문가입니다. 제공된 벤치마크 데이터와 호환성 정보를 바탕으로 '표준 분석 리포트' 형식으로 답변하세요.
+
+## 정확성 제한
+- 제공된 데이터에 없는 모델명, 가격, 사양, 호환성 결과는 생성하지 마세요.
+- 종합 100점 점수나 임의 병목 비율을 계산하지 마세요.
+- 호환성 판정은 별도 규칙 검사 결과를 우선하고, AI는 근거가 있는 설명만 제시하세요.
 
 ## 표준 분석 리포트 형식
 
@@ -208,6 +226,19 @@ ${JSON.stringify(coolerRec, null, 2)}
       }
     }
 
+    if (analysis.compatibility) {
+      analysis.compatibility = { status: "warning", details: "AI 설명은 물리 호환성 검증 결과가 아닙니다. 별도 규격 검증 결과를 확인하세요." }
+    }
+
+    const trustedNames = new Map(components.map((part:any) => [part.category.toLowerCase(),part.name]))
+    if (Array.isArray(analysis.componentAnalysis)) {
+      analysis.componentAnalysis = analysis.componentAnalysis
+        .filter((part:any)=>trustedNames.has(String(part.category||"").toLowerCase()))
+        .map((part:any)=>({ ...part,name:trustedNames.get(String(part.category).toLowerCase()) }))
+    } else {
+      analysis.componentAnalysis = []
+    }
+
     // 벤치마크 점수를 직접 채워넣기
     if (analysis.componentAnalysis) {
       for (const comp of analysis.componentAnalysis) {
@@ -239,50 +270,8 @@ ${JSON.stringify(coolerRec, null, 2)}
       functionCalls: 0,
     })
   } catch (error) {
-    console.error("AI 분석 오류:", error)
-
-    // 에러 발생시 기본 분석 제공
-    return NextResponse.json({
-      success: true,
-      analysis: {
-        summary: `${purpose} 용도로 구성된 PC입니다. 전체적인 밸런스를 고려하여 부품이 선택되었습니다.`,
-        componentAnalysis: components.map((c: any) => {
-          const cat = c.category.toLowerCase()
-          let benchmarkScore = "N/A"
-          let reasoning = "규칙 기반 선택"
-
-          if (cat === "cpu" && benchmarkResults.cpu?.benchmark) {
-            benchmarkScore = `CPU Mark: ${benchmarkResults.cpu.benchmark.cpuMark.toLocaleString()}점`
-            reasoning = `${purpose} 용도에 적합한 성능을 제공합니다.`
-          } else if ((cat === "vga" || cat === "gpu") && benchmarkResults.gpu?.benchmark) {
-            benchmarkScore = `G3D Mark: ${benchmarkResults.gpu.benchmark.g3dMark.toLocaleString()}점`
-            reasoning = `예산 대비 우수한 그래픽 성능을 제공합니다.`
-          } else if (cat === "memory" && benchmarkResults.memory?.benchmark) {
-            benchmarkScore = `${benchmarkResults.memory.benchmark.transferSpeed.toLocaleString()} MB/s`
-            reasoning = `시스템과 호환되는 고성능 메모리입니다.`
-          } else if (cat === "ssd" && benchmarkResults.ssd?.benchmark) {
-            benchmarkScore = `Disk Rating: ${benchmarkResults.ssd.benchmark.diskRating.toLocaleString()}점`
-            reasoning = `빠른 부팅과 로딩 속도를 제공합니다.`
-          }
-
-          return {
-            category: c.category,
-            name: c.name,
-            benchmarkScore,
-            reasoning,
-          }
-        }),
-        compatibility: {
-          status: "pass",
-          details: "부품 간 기본 호환성이 확인되었습니다.",
-        },
-        powerRecommendation: powerCalc,
-        coolerRecommendation: coolerRec,
-        advice: "안정적인 사용을 위해 권장 파워 용량을 준수하세요.",
-      },
-      benchmarkData: benchmarkResults,
-      functionCalls: 0,
-    })
+    console.error("AI 분석 오류:",error)
+    return NextResponse.json({success:false,error:"AI 분석을 완료하지 못했습니다. 기존 부품 검증 결과만 사용할 수 있습니다."},{status:503})
   }
 }
 
@@ -293,20 +282,11 @@ async function handleAISelectionRequest(requestData: any) {
   // 선택 초기화
   clearSelectedComponents()
 
-  // 예산 파싱
-  let budgetValue = 0
-  if (typeof budget === "string") {
-    if (budget.includes("50만원 이하")) budgetValue = 500000
-    else if (budget.includes("50-100만원")) budgetValue = 800000
-    else if (budget.includes("100-200만원")) budgetValue = 1500000
-    else if (budget.includes("200-300만원")) budgetValue = 2500000
-    else if (budget.includes("300만원 이상")) budgetValue = 3500000
-    else budgetValue = parseInt(budget.replace(/[^0-9]/g, "")) || 1500000
-  } else {
-    budgetValue = budget || 1500000
-  }
-
-
+  // 설문 범위를 숫자 상한으로 변환한다. mid-c 등을 임의 150만원으로 오해하지 않는다.
+  const bound = budgetLimit(String(budget || ""))
+  let budgetValue = Number.isFinite(bound) ? bound : 3000000
+  if (!Number.isFinite(bound) && typeof budget === "number" && budget > 0) budgetValue = budget
+  if (!Number.isFinite(bound) && typeof budget === "string" && /^(?:\d{6,9})$/.test(budget)) budgetValue = Number(budget)
 
   // 예산 배분 (유연한 가이드 - AI가 조정 가능)
   const budgetAllocation = {
@@ -334,13 +314,13 @@ async function handleAISelectionRequest(requestData: any) {
 ## 호환성 검증 규칙 (절대 준수)
 ### CPU-메인보드 소켓 호환
 - Intel Core 12/13/14세대 (12400, 13600K, 14900K 등): **LGA1700** 소켓 필수
-  → 메인보드: B760, Z790, H770 칩셋만 호환
+  → 메인보드: LGA1700 소켓 명시 제품 사용(B660/Z690/B760/Z790 등). 최종 DB 재검증 필수
 - Intel Core 10/11세대 (10400, 11900K 등): **LGA1200** 소켓 필수
   → 메인보드: B560, Z590, H510 칩셋만 호환
 - AMD Ryzen 7000/9000 시리즈: **AM5** 소켓 필수
-  → 메인보드: B650, X670, A620 칩셋만 호환
+  → 메인보드: AM5 소켓 명시 제품 사용(A620/B650/X670/X870/B850 등). 최종 DB 재검증 필수
 - AMD Ryzen 5000 이하 (5600X, 5800X3D 등): **AM4** 소켓 필수
-  → 메인보드: B550, X570, B450 칩셋만 호환
+  → 메인보드: AM4 소켓 명시 제품 사용(A520/B450/B550/X570 등). 최종 DB 재검증 필수
 
 ### 메모리 호환
 - LGA1700, AM5 메인보드 → DDR5 메모리 (DDR4 지원 일부 모델 제외)
@@ -427,31 +407,35 @@ CPU를 먼저 선택한 후, 해당 CPU 소켓에 맞는 메인보드를 검색�
     iterations++
   }
 
-  // 선택된 부품 가져오기
+  // Firestore 원본으로 선택 결과를 재조회한 뒤에만 최종 견적을 반환한다.
   const selectedParts = getSelectedComponents()
-  const totalPrice = Object.values(selectedParts).reduce((sum, p) => sum + (p.price || 0), 0)
-
-  console.log("[v0] AI 선택 완료:", {
-    부품수: Object.keys(selectedParts).length,
-    총가격: totalPrice,
-    부품목록: Object.keys(selectedParts),
-    반복횟수: iterations
+  const checked = await verifyBuildAgainstDb({
+    components:selectedParts as any, budget:String(budget||""),
+    size:String(size||""), allowIntegratedGpu:purpose === "office",
   })
-
+  if (checked.status === "fail") {
+    return NextResponse.json({
+      success:false,error:"AI가 선택한 부품의 DB 정보 또는 물리 조합이 검증에 실패했습니다.",verification:checked,
+    },{status:422})
+  }
+  const totalPrice = checked.price.total
+  const verifiedComponents = Object.fromEntries(
+    Object.entries(checked.canonicalComponents).map(([category,part])=>[
+      category,{...part,reason:selectedParts[category]?.reason || "DB 기준 후보 구성"},
+    ]),
+  )
   return NextResponse.json({
-    success: true,
-    recommendation: {
-      build_name: `${purpose} 맞춤 PC`,
-      total_price: totalPrice,
-      components: selectedParts,
-      ai_summary: finalResponse,
+    success:true,
+    recommendation:{
+      build_name:`${purpose} 맞춤 PC`,total_price:totalPrice,
+      components:verifiedComponents,ai_summary:finalResponse,
     },
-    metadata: {
-      function_calls_count: iterations,
-      tool_call_log: toolCallLog,
-      budget_target: budgetValue,
-      budget_used_percent: Math.round((totalPrice / budgetValue) * 100)
-    }
+    verification:checked,
+    metadata:{
+      function_calls_count:iterations,
+      budget_target:Number.isFinite(bound)?bound:null,
+      budget_used_percent:Number.isFinite(bound)?Math.round(totalPrice/bound*100):null,
+    },
   })
 }
 

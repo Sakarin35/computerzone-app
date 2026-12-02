@@ -37,6 +37,7 @@ import { Separator } from "@/components/ui/separator"
 import Image from "next/image"
 
 interface QuoteItem {
+  id?: string
   category: string
   name: string
   quantity: number
@@ -50,7 +51,7 @@ interface SavedQuote {
 }
 
 interface QuoteAnalysis {
-  overall_score: number
+  verification?: {status:string;errors:string[];unverified:string[];dbChecks:{category:string;match:boolean}[];price:{total:number;budgetLimit:number|null;withinBudget:boolean|null}}
   summary: string
   strengths: string[]
   weaknesses: string[]
@@ -289,6 +290,7 @@ export default function QuotePage() {
               }
 
               return {
+                id: component.id || "",
                 category,
                 name: component.name || "이름 없음",
                 quantity: 1,
@@ -336,6 +338,7 @@ export default function QuotePage() {
               }
 
               return {
+                id: component.id || "",
                 category,
                 name: component.name || "이름 없음",
                 quantity: 1,
@@ -375,6 +378,7 @@ export default function QuotePage() {
           }
 
           return {
+            id: component.id || "",
             category,
             name: component.name || "이름 없음",
             quantity: 1,
@@ -495,20 +499,24 @@ export default function QuotePage() {
         },
         body: JSON.stringify({
           items: items.map((item) => ({
-            category: categoryNames[item.category] || item.category,
+            id: item.id,
+            category: item.category,
             name: item.name,
             price: item.price,
             quantity: item.quantity,
           })),
           totalPrice,
+          purpose: searchParams.get("purpose") || "",
+          budget: searchParams.get("budget") || "",
+          size: searchParams.get("size") || "",
         }),
       })
 
-      if (!response.ok) {
-        throw new Error(`분석 요청 실패: ${response.status}`)
-      }
-
       const result = await response.json()
+      if (!response.ok) {
+        const notes = result.verification?.errors?.join(" / ") || ""
+        throw new Error(`${result.error || "분석 검증 실패"} ${notes}`)
+      }
 
       if (result.success) {
         setAnalysis(result.analysis)
@@ -517,7 +525,7 @@ export default function QuotePage() {
       }
     } catch (error) {
       console.error("견적 분석 오류:", error)
-      setAnalysisError("견적 분석 중 오류가 발생했습���다.")
+      setAnalysisError(error instanceof Error ? error.message : "견적 분석 실패")
     } finally {
       setIsAnalyzing(false)
     }
@@ -1009,36 +1017,21 @@ export default function QuotePage() {
 
                 {analysis && (
                   <div className="space-y-6">
-                    {/* 전체 점수 */}
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-lg font-semibold">전체 점수</h3>
-                      <div className="flex items-center">
-                        <div className="w-32 bg-gray-700 rounded-full h-3 mr-3">
-                          <div
-                            className={`h-3 rounded-full ${
-                              analysis.overall_score >= 80
-                                ? "bg-green-500"
-                                : analysis.overall_score >= 60
-                                  ? "bg-yellow-500"
-                                  : "bg-red-500"
-                            }`}
-                            style={{ width: `${analysis.overall_score}%` }}
-                          ></div>
-                        </div>
-                        <Badge
-                          variant={
-                            analysis.overall_score >= 80
-                              ? "default"
-                              : analysis.overall_score >= 60
-                                ? "secondary"
-                                : "destructive"
-                          }
-                          className="text-sm"
-                        >
-                          {analysis.overall_score}점
-                        </Badge>
+                    {/* 실제 DB 및 물리 규격 검증 상태: AI가 부여한 임의 100점 제거 */}
+                    {analysis.verification && (
+                      <div className="rounded-lg border border-slate-600 bg-slate-800 p-4 space-y-2">
+                        <h3 className="text-lg font-semibold">변경 견적 재검증</h3>
+                        <p className={analysis.verification.status === "pass" ? "text-green-300" : "text-yellow-300"}>
+                          {analysis.verification.status === "pass" ? "확인된 규격 검증 통과" : "일부 규격은 확인 필요"}
+                        </p>
+                        <p>Firestore 모델명·가격 일치: {analysis.verification.dbChecks.filter(c=>c.match).length}/{analysis.verification.dbChecks.length}개</p>
+                        <p>DB 기준 견적 총액: {analysis.verification.price.total.toLocaleString()}원</p>
+                        {analysis.verification.price.withinBudget === null
+                          ? <p className="text-amber-300">예산 상한 미설정 — 예산 판정 보류</p>
+                          : <p>{analysis.verification.price.withinBudget ? "예산 준수" : "예산 초과"}</p>}
+                        {analysis.verification.unverified.map((item,i)=><p key={i} className="text-amber-300 text-sm">확인 필요: {item}</p>)}
                       </div>
-                    </div>
+                    )}
 
                     {/* 총평 */}
                     <div>

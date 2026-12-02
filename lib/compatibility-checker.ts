@@ -11,7 +11,7 @@ export interface CompatibilityIssue {
 
 export interface CompatibilityResult {
   isCompatible: boolean
-  score: number  // 0-100점
+  score?: number  // 레거시 필드: 새 추천 UI/검증 API에서는 사용하지 않음
   issues: CompatibilityIssue[]
   warnings: CompatibilityIssue[]
   info: CompatibilityIssue[]
@@ -221,7 +221,7 @@ export function checkFullCompatibility(
       
       const estimatedPower = cpuPower + gpuPower + otherPower
       // (CPU TDP + GPU TDP + 기타 150W) × 1.2 → 50W 단위 올림
-      const recommendedPower = Math.ceil(estimatedPower * 1.2 / 50) * 50
+      const recommendedPower = Math.ceil(estimatedPower * 1.25 / 50) * 50
       
       // 파워가 권장 용량 이상이면 경고 없음, 부족할 때만 경고
       if (powerWattage < recommendedPower) {
@@ -229,7 +229,7 @@ export function checkFullCompatibility(
           level: "warning",
           category: "파워 부족",
           title: "파워 용량이 부족할 수 있습니다",
-          description: `CPU ${cpuPower}W + GPU ${gpuPower}W + 기타 ${otherPower}W = ${estimatedPower}W, 여유율 20% 적용 시 권장 ${recommendedPower}W. 선택한 파워는 ${powerWattage}W로 부족합니다.`,
+          description: `CPU ${cpuPower}W + GPU ${gpuPower}W + 기타 ${otherPower}W = ${estimatedPower}W, 여유율 25% 적용 시 권장 ${recommendedPower}W. 선택한 파워는 ${powerWattage}W로 부족합니다.`,
           affected: [components.power.name]
         })
       }
@@ -431,12 +431,12 @@ export function calculatePowerRequirement(components: Record<string, FirebaseCom
   }
   
   const totalPower = cpuPower + gpuPower + otherPower
-  const recommendedPsu = Math.ceil(totalPower * 1.2 / 50) * 50  // 20% 여유, 50W 단위
+  const recommendedPsu = Math.ceil(totalPower * 1.25 / 50) * 50  // 25% 여유, 50W 단위
   
   return {
     totalPower,
     recommendedPsu,
-    calculation: `CPU ${cpuPower}W + GPU ${gpuPower}W + 기타 ${otherPower}W = ${totalPower}W, 권장 ${recommendedPsu}W (여유율 20%)`
+    calculation: `CPU ${cpuPower}W + GPU ${gpuPower}W + 기타 ${otherPower}W = ${totalPower}W, 권장 ${recommendedPsu}W (여유율 25%)`
   }
 }
 

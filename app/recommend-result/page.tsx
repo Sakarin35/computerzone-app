@@ -13,10 +13,11 @@ import { findCpuBenchmark, findGpuBenchmark, findSsdBenchmark, findMemoryBenchma
 import { getMbSocket } from "@/lib/get-mb-socket"
 import { CompatibilityFlowDiagram } from "@/components/compatibility-flow-diagram"
 import { getPurposeLabel, getBudgetLabel, getBrandLabel, getDesignLabel, getPerformanceLabel, getSizeLabel } from "@/lib/survey-labels"
-import { checkFullCompatibility, calculatePowerRequirement, generateCoolerRecommendation, type CompatibilityResult } from "@/lib/compatibility-checker"
+import { calculatePowerRequirement, generateCoolerRecommendation, type CompatibilityResult } from "@/lib/compatibility-checker"
 import { recommendFromPresets } from "@/lib/preset-based-recommender"
-import { validateRecommendedBuild } from "@/lib/recommendation-build-validator"
-import { RatingDialog } from "@/components/rating-dialog"
+import { validateRecommendedBuild, budgetLimit } from "@/lib/recommendation-build-validator"
+import { getRamCapacityGb, getSsdCapacityGb } from "@/lib/requirement-capacity"
+
 
 interface RecommendedPC {
   name: string
@@ -33,17 +34,9 @@ interface RecommendedPC {
     case: string
     cooler: string
   }
-  performance: {
-    value: number        // 가성비 (0-20)
-    balance: number      // 균형 및 호환성 (0-20)
-    stability: number    // 안정성 및 빌드 퀄리티 (0-20)
-    purposeFit: number   // 용도 적합성 (0-20)
-    upgradability: number // 확장성 및 미래 가치 (0-20)
-  }
   pros: string[]
   considerations: string[]
   bestFor: string[]
-  rating: number
   badge: string
 }
 
@@ -124,7 +117,9 @@ async function getRecommendedComponents(
   budget: string,
   brand: string,
   size?: string,
-  performance?: string
+  performance?: string,
+  ramMin = 0,
+  ssdMin = 0,
 ): Promise<Record<string, FirebaseComponentData> | null> {
   console.log("[v0] ===== 프리셋 기반 추천 시작 =====")
   console.log("[v0] 요청 파라미터:", { purpose, budget, brand, size, performance })
@@ -144,13 +139,40 @@ async function getRecommendedComponents(
     console.log("[v0] 요청: budget=" + budget + ", purpose=" + purpose + ", brand=" + brand)
 
     const presetRecommendation = recommendFromPresets(budget, purpose, brand, firebaseData, size, performance)
-
-    if (presetRecommendation && validateRecommendedBuild(presetRecommendation, budget, purpose === "office", size).ok) {
-      console.log("[v0] ✅ 프리셋 추천 성공! 부품:", Object.keys(presetRecommendation))
-      console.log("[v0] CPU:", presetRecommendation.cpu?.name)
-      console.log("[v0] GPU:", presetRecommendation.vga?.name)
-      console.log("[v0] RAM:", presetRecommendation.memory?.name)
-      return presetRecommendation
+    if (presetRecommendation) {
+      const updated = { ...presetRecommendation }
+      const chooseCapacity = (
+        category: "memory" | "ssd", minimum: number,
+        readCapacity: (part?: FirebaseComponentData) => number | null,
+      ) => {
+        if (!minimum || (readCapacity(updated[category]) ?? 0) >= minimum) return
+        const group = category === "memory" ? "Memory" : "SSD"
+        const candidates = Object.entries(firebaseData)
+          .filter(([key])=>key.toLowerCase()===group.toLowerCase())
+          .flatMap(([,list])=>list)
+        const currentDdr = `${updated.mb?.name || ""} ${updated.mb?.specs || ""}`.match(/DDR\s*([45])/i)?.[1]
+        const withoutOld = Object.values(updated).reduce((sum,c)=>sum+Number(c.price || 0),0)-Number(updated[category]?.price || 0)
+        const max = budgetLimit(budget)
+        const selectable = candidates.filter(item => {
+          if (!item?.id || !item.name || !Number.isFinite(item.price) || item.price<=0) return false
+          if ((readCapacity(item)??0) < minimum || withoutOld + item.price > max) return false
+          if (category === "memory" && currentDdr) {
+            const itemDdr = `${item.name} ${item.specs || ""}`.match(/DDR\s*([45])/i)?.[1]
+            if (itemDdr !== currentDdr) return false
+          }
+          return true
+        }).sort((a,b)=>a.price-b.price)
+        if (selectable[0]) updated[category] = selectable[0]
+      }
+      chooseCapacity("memory",ramMin,getRamCapacityGb)
+      chooseCapacity("ssd",ssdMin,getSsdCapacityGb)
+      const safety = validateRecommendedBuild(updated,budget,purpose === "office",size)
+      if (safety.ok && (ramMin<=0 || (getRamCapacityGb(updated.memory)??0)>=ramMin) &&
+          (ssdMin<=0 || (getSsdCapacityGb(updated.ssd)??0)>=ssdMin)) {
+        console.log("[v0] 검증 가능한 추천 프리셋:",Object.keys(updated))
+        return updated
+      }
+      console.warn("[v0] 추천 프리셋 검증 실패:", safety.reasons)
     }
 
     console.log("[v0] ❌ 프리셋 매칭 완전 실패 - 데이터 부족 또는 Firebase 연결 문제")
@@ -169,12 +191,13 @@ function RecommendResultContent() {
   const router = useRouter()
   const [user] = useAuthState(auth)
   const [isLoading, setIsLoading] = useState(false)
-  const [ratingOpen, setRatingOpen] = useState(false)
-  const [userRating, setUserRating] = useState<{
-    scores: { value: number; balance: number; stability: number; purposeFit: number; upgradability: number }
-    totalScore: number
-    comment: string
+  const [verification, setVerification] = useState<{
+    status: "pass" | "fail" | "unverified";
+    dbChecks: {category:string; id:string; match:boolean; reason:string}[];
+    price: {total:number;budgetLimit:number|null;withinBudget:boolean|null};
+    errors:string[];unverified:string[];confirmed:string[];verifiedAt:string
   } | null>(null)
+  const [validationError, setValidationError] = useState<string | null>(null)
   const [actualComponents, setActualComponents] = useState<Record<string, FirebaseComponentData> | null>(null)
   const [componentsLoaded, setComponentsLoaded] = useState(false)
 
@@ -195,6 +218,24 @@ function RecommendResultContent() {
   const performance = searchParams.get("performance") || ""
   const design = searchParams.get("design") || ""
   const size = searchParams.get("size") || ""
+  const ramMin = searchParams.get("ramMin") || ""
+  const ssdMin = searchParams.get("ssdMin") || ""
+
+  // Firestore 원본 문서와 비교한 서버 측 최종 검증. 실패하면 견적 확정 불가.
+  const verifyWithDatabase = useCallback(async (components: Record<string, FirebaseComponentData>) => {
+    const response = await fetch("/api/verify-recommendation", {
+      method: "POST", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ components, budget, size, ramMin, ssdMin, purpose }),
+      cache: "no-store",
+    })
+    if (!response.ok) throw new Error("Firestore DB 대조를 완료하지 못했습니다.")
+    const data = await response.json()
+    setVerification(data)
+    if (data.status === "fail") {
+      throw new Error(`최종 검증 실패: ${[...data.errors, ...data.dbChecks.filter((c: any)=>!c.match).map((c: any)=>`${c.category} DB 불일치`)].join("; ")}`)
+    }
+    return data
+  }, [budget, size, ramMin, ssdMin, purpose])
 
   // AI 함수 호출 방식으로 부품 선택 요청
   const requestAISelection = useCallback(async () => {
@@ -236,8 +277,10 @@ function RecommendResultContent() {
           }
         }
 
-        setAiSelectedComponents(data.recommendation.components)
-        setActualComponents(aiComponents)
+        const verified = await verifyWithDatabase(aiComponents)
+        const trusted = verified.canonicalComponents as Record<string, FirebaseComponentData>
+        setAiSelectedComponents(trusted)
+        setActualComponents(trusted)
         setComponentsLoaded(true)
 
         if (data.recommendation.ai_summary) {
@@ -249,8 +292,8 @@ function RecommendResultContent() {
               benchmarkScore: comp.benchmarkInfo ? JSON.stringify(comp.benchmarkInfo) : "N/A",
               reasoning: comp.reason
             })),
-            compatibility: { status: "pass", details: "AI가 호환성을 고려하여 선택했습니다." },
-            powerRecommendation: { totalPower: 400, recommendedPsu: 650, calculation: "AI 자동 계산" },
+            compatibility: { status: "warning", details: "실제 규격 검사 결과를 확인하세요." },
+            powerRecommendation: calculatePowerRequirement(trusted),
             coolerRecommendation: { type: "AI 추천", examples: [], reason: "CPU에 맞게 선택됨" },
             advice: data.recommendation.ai_summary
           })
@@ -265,7 +308,7 @@ function RecommendResultContent() {
     } finally {
       setAiSelectionLoading(false)
     }
-  }, [purpose, budget, brand, performance, design, size])
+  }, [purpose, budget, brand, performance, design, size, verifyWithDatabase])
 
   // AI 분석 요청 함수
   const requestAIAnalysis = useCallback(async (components: Record<string, FirebaseComponentData>) => {
@@ -287,6 +330,7 @@ function RecommendResultContent() {
         body: JSON.stringify({
           purpose,
           budget,
+          ramMin, ssdMin,
           components: componentList,
           requestType: "analysis"
         })
@@ -298,9 +342,9 @@ function RecommendResultContent() {
 
       const data = await response.json()
 
-      if (data.analysis) {
+      if (data.success && data.analysis) {
         setAiAnalysis(data.analysis)
-      } else if (data.recommendation) {
+      } else if (data.success && data.recommendation) {
         setAiAnalysis({
           summary: data.recommendation,
           componentAnalysis: componentList.map(comp => ({
@@ -310,21 +354,23 @@ function RecommendResultContent() {
             reasoning: "규칙 기반 선택"
           })),
           compatibility: {
-            status: "pass" as const,
-            details: "호환성 검증 완료"
+            status: "warning" as const,
+            details: "별도 규격 검증 결과를 확인하세요."
           },
           powerRecommendation: actualComponents ? calculatePowerRequirement(actualComponents) : { totalPower: 0, recommendedPsu: 0, calculation: "부품 정보 없음" },
           coolerRecommendation: actualComponents ? generateCoolerRecommendation(actualComponents) : { type: "알 수 없음", examples: [], reason: "부품 정보 없음" },
           advice: "추가 분석이 필요합니다."
         })
+      } else {
+        throw new Error(data.error || "AI 분석 데이터를 확인하지 못했습니다.")
       }
     } catch (error) {
       console.error("AI 분석 오류:", error)
-      setAiError("AI 분석을 가져오는데 실패했습니다.")
+      setAiError(error instanceof Error ? error.message : "AI 분석 실패")
     } finally {
       setAiLoading(false)
     }
-  }, [purpose, budget])
+  }, [purpose, budget, ramMin, ssdMin])
 
   // 실제 Firebase 부품 데이터 로드
   useEffect(() => {
@@ -335,7 +381,7 @@ function RecommendResultContent() {
       } else {
         // 기존 규칙 기반 추천 (검증된 방식)
         try {
-          const components = await getRecommendedComponents(purpose, budget, brand, size, performance)
+          const components = await getRecommendedComponents(purpose, budget, brand, size, performance, Number(ramMin), Number(ssdMin))
 
           if (!components || Object.keys(components).length === 0) {
             console.log("[v0] 추천 결과 없음 - 부품 데이터 부족")
@@ -350,21 +396,23 @@ function RecommendResultContent() {
             setComponentsLoaded(true)
             return
           }
-          setActualComponents(components)
+          const verified = await verifyWithDatabase(components)
+          const trusted = verified.canonicalComponents as Record<string, FirebaseComponentData>
+          setActualComponents(trusted)
           setComponentsLoaded(true)
 
-          const totalPrice = Object.values(components).reduce((sum, c) => sum + (c.price || 0), 0)
+          const totalPrice = Object.values(trusted).reduce((sum, c) => sum + (c.price || 0), 0)
           console.log("[v0] 추천 완료:", {
             부품수: Object.keys(components).length,
             총가격: totalPrice
           })
 
-          // 부품 로드 완료 후 호환성 체크 실행 (GPT API 우선, 실패 시 로컬 폴백)
+          // Firestore 기준의 결정적 규격 검사. API 오류 시 검증을 성공으로 간주하지 않는다.
           try {
             const res = await fetch("/api/compatibility-check", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ components }),
+              body: JSON.stringify({ components: trusted, budget, size, purpose, ramMin, ssdMin }),
             })
             if (res.ok) {
               const compatResult = await res.json()
@@ -372,19 +420,22 @@ function RecommendResultContent() {
             } else {
               throw new Error("API 응답 오류")
             }
-          } catch {
-            // GPT API 실패 시 기존 로컬 체크로 폴백
-            const performancePriority = performance && ["cpu", "gpu", "memory", "storage"].includes(performance)
-              ? (performance as "cpu" | "gpu" | "memory" | "storage")
-              : undefined
-            const compatResult = checkFullCompatibility(components, performancePriority)
-            setCompatibilityResult(compatResult)
+          } catch (error) {
+            console.error("호환성 조회 실패",error)
+            const issue = (message:string) => ({level:"info" as const,category:"검증",title:message,description:message,affected:[]})
+            setCompatibilityResult({
+              isCompatible: verified.status !== "fail",
+              issues:verified.errors.map((message:string)=>({...issue(message),level:"critical" as const})),
+              warnings:[],info:verified.unverified.map(issue),
+            })
           }
 
           // AI 분석도 요청
-          requestAIAnalysis(components)
+          requestAIAnalysis(trusted)
         } catch (error) {
           console.error("추천 실패:", error)
+          setValidationError(error instanceof Error ? error.message : "추천 생성 실패")
+          setActualComponents(null)
           setComponentsLoaded(true)
         }
       }
@@ -393,175 +444,24 @@ function RecommendResultContent() {
     if (purpose && budget) {
       loadComponents()
     }
-  }, [purpose, budget, useAISelection, requestAIAnalysis, requestAISelection])
+  }, [purpose, budget, useAISelection, requestAIAnalysis, requestAISelection, verifyWithDatabase])
 
-  // 설문 결과에 따른 PC 추천 로직
+  // 실제 Firestore 데이터에 존재하는 부품만 표시한다. 예시 부품명/임의 평가 점수를 사용하지 않는다.
   const getRecommendedPC = (): RecommendedPC => {
-    let baseConfig: RecommendedPC = {
-      name: "균형잡힌 올라운드 PC",
-      description: "다양한 작업에 적합한 균형잡힌 성능의 PC",
-      totalPrice: "1,200,000원",
-      priceRange: getBudgetLabel(budget),
-      badge: "추천",
+    const parts = actualComponents || {}
+    const label: Record<string,string> = {gaming:"게이밍 PC",creative:"그래픽 작업 PC",office:"사무용 PC",streaming:"방송용 PC"}
+    const getName = (key:string) => parts[key]?.name || "선택되지 않음"
+    return {
+      name: label[purpose] || "맞춤 PC",
+      description: "선택한 사용자 조건과 DB 부품을 기반으로 구성된 견적입니다.",
+      totalPrice: `${Object.values(parts as Record<string, FirebaseComponentData>).reduce((sum: number,c: FirebaseComponentData)=>sum+Number(c.price || 0),0).toLocaleString()}원`,
+      priceRange: getBudgetLabel(budget), badge: "DB 기반 추천",
       components: {
-        cpu: actualComponents?.cpu?.name || "AMD Ryzen 5 7600",
-        gpu: actualComponents?.vga?.name || "RTX 4060",
-        ram: actualComponents?.memory?.name || "DDR5 16GB (8GB x2)",
-        storage: actualComponents?.ssd?.name || "NVMe SSD 1TB",
-        motherboard: actualComponents?.mb?.name || "B650M 메인보드",
-        psu: actualComponents?.power?.name || "650W 80+ Gold",
-        case: actualComponents?.case?.name || "미드타워 케이스",
-        cooler: actualComponents?.cooler?.name || "공랭 쿨러",
+        cpu:getName("cpu"), gpu:getName("vga"), ram:getName("memory"), storage:getName("ssd"),
+        motherboard:getName("mb"), psu:getName("power"), case:getName("case"), cooler:getName("cooler"),
       },
-      performance: {
-        value: 17,
-        balance: 14,
-        stability: 14,
-        purposeFit: 15,
-        upgradability: 16,
-      },
-      pros: ["뛰어난 가성비", "안정적인 성능", "업그레이드 용이"],
-      considerations: ["고사양 게임에서 제한적", "전문 작업용으로는 부족"],
-      bestFor: ["일반 게임", "사무 작업", "멀티미디어"],
-      rating: 4.2,
+      pros: [], considerations: [], bestFor: [],
     }
-
-    if (actualComponents) {
-      const totalPrice = Object.values(actualComponents).reduce((sum, comp) => sum + (comp.price || 0), 0)
-      baseConfig.totalPrice = `${totalPrice.toLocaleString()}원`
-    }
-
-    switch (purpose) {
-      case "gaming":
-        baseConfig = {
-          ...baseConfig,
-          name: "고성능 게이밍 PC",
-          description: "최신 게임을 최고 옵션으로 즐길 수 있는 게이밍 전용 PC",
-          badge: "게이밍 특화",
-          components: {
-            cpu: actualComponents?.cpu?.name || "AMD Ryzen 7 7700X",
-            gpu: actualComponents?.vga?.name || "RTX 4070 Super",
-            ram: actualComponents?.memory?.name || "DDR5 32GB (16GB x2)",
-            storage: actualComponents?.ssd?.name || "NVMe SSD 1TB + HDD 2TB",
-            motherboard: actualComponents?.mb?.name || "B650 게이밍 메인보드",
-            psu: actualComponents?.power?.name || "750W 80+ Gold",
-            case: actualComponents?.case?.name || "RGB 게이밍 케이스",
-            cooler: actualComponents?.cooler?.name || "AIO 수랭 쿨러",
-          },
-          performance: {
-            value: 15,
-            balance: 18,
-            stability: 17,
-            purposeFit: 19,
-            upgradability: 16,
-          },
-          pros: ["4K 게이밍 가능", "높은 프레임률", "RGB 조명", "우수한 쿨링"],
-          considerations: ["높은 전력 소모", "소음 발생 가능"],
-          bestFor: ["AAA 게임", "VR 게임", "게임 스트리밍"],
-          rating: 4.7,
-        }
-        break
-
-      case "creative":
-        baseConfig = {
-          ...baseConfig,
-          name: "크리에이티브 워크스테이션",
-          description: "영상편집, 3D 렌더링, 디자인 작업에 최적화된 전문가용 PC",
-          badge: "크리에이터 전용",
-          components: {
-            cpu: actualComponents?.cpu?.name || "AMD Ryzen 9 7900X",
-            gpu: actualComponents?.vga?.name || "RTX 4070 Ti Super",
-            ram: actualComponents?.memory?.name || "DDR5 64GB (32GB x2)",
-            storage: actualComponents?.ssd?.name || "NVMe SSD 2TB",
-            motherboard: actualComponents?.mb?.name || "X670 워크스테이션 메인보드",
-            psu: actualComponents?.power?.name || "850W 80+ Platinum",
-            case: actualComponents?.case?.name || "풀타워 워크스테이션 케이스",
-            cooler: actualComponents?.cooler?.name || "고성능 AIO 수랭",
-          },
-          performance: {
-            value: 13,
-            balance: 18,
-            stability: 18,
-            purposeFit: 19,
-            upgradability: 17,
-          },
-          pros: ["빠른 렌더링", "대용량 메모리", "전문 소프트웨어 최적화", "안정적인 성능"],
-          considerations: ["높은 초기 비용", "전력 소모량 많음", "발열 관리 필요"],
-          bestFor: ["4K 영상편집", "3D 렌더링", "CAD 작업", "AI 학습"],
-          rating: 4.8,
-        }
-        break
-
-      case "office":
-        baseConfig = {
-          ...baseConfig,
-          name: "효율적인 사무용 PC",
-          description: "문서작업과 업무에 최적화된 경제적이고 안정적인 PC",
-          badge: "사무용 최적화",
-          components: {
-            cpu: actualComponents?.cpu?.name || "AMD Ryzen 5 5600G",
-            gpu: actualComponents?.vga?.name || "내장 그래픽 (Radeon Graphics)",
-            ram: actualComponents?.memory?.name || "DDR4 16GB (8GB x2)",
-            storage: actualComponents?.ssd?.name || "NVMe SSD 512GB",
-            motherboard: actualComponents?.mb?.name || "A520M 메인보드",
-            psu: actualComponents?.power?.name || "500W 80+ Bronze",
-            case: actualComponents?.case?.name || "컴팩트 미니 케이스",
-            cooler: actualComponents?.cooler?.name || "기본 공랭 쿨러",
-          },
-          performance: {
-            value: 19,
-            balance: 16,
-            stability: 17,
-            purposeFit: 17,
-            upgradability: 14,
-          },
-          pros: ["저전력 소모", "조용한 동작", "경제적", "컴팩트한 크기"],
-          considerations: ["게임 성능 제한적", "그래픽 작업 어려움", "확장성 제한"],
-          bestFor: ["문서 작업", "인터넷 검색", "동영상 시청", "간단한 업무"],
-          rating: 4.3,
-        }
-        break
-
-      case "streaming":
-        baseConfig = {
-          ...baseConfig,
-          name: "스트리밍 & 콘텐츠 제작 PC",
-          description: "방송과 콘텐츠 제작에 최적화된 멀티태스킹 PC",
-          badge: "스트리머 전용",
-          components: {
-            cpu: actualComponents?.cpu?.name || "Intel i7-13700K",
-            gpu: actualComponents?.vga?.name || "RTX 4060 Ti",
-            ram: actualComponents?.memory?.name || "DDR5 32GB (16GB x2)",
-            storage: actualComponents?.ssd?.name || "NVMe SSD 1TB + NVMe SSD 1TB",
-            motherboard: actualComponents?.mb?.name || "Z690 스트리밍 메인보드",
-            psu: actualComponents?.power?.name || "750W 80+ Gold",
-            case: actualComponents?.case?.name || "방송용 RGB 케이스",
-            cooler: actualComponents?.cooler?.name || "240mm AIO 수랭",
-          },
-          performance: {
-            value: 15,
-            balance: 17,
-            stability: 17,
-            purposeFit: 18,
-            upgradability: 16,
-          },
-          pros: ["우수한 인코딩 성능", "멀티태스킹 강함", "안정적인 방송", "빠른 업로드"],
-          considerations: ["네트워크 환경 중요", "추가 장비 필요", "높은 전력 소모"],
-          bestFor: ["게임 방송", "유튜브 제작", "라이브 스트리밍", "영상 편집"],
-          rating: 4.6,
-        }
-        break
-    }
-
-    if (actualComponents) {
-      const totalPrice = Object.values(actualComponents).reduce((sum, comp) => sum + (comp.price || 0), 0)
-      baseConfig.totalPrice = `${totalPrice.toLocaleString()}원`
-
-      // priceRange는 설문에서 선택한 예산 범위를 사용 (URL 파라미터)
-      baseConfig.priceRange = getBudgetLabel(budget)
-    }
-
-    return baseConfig
   }
 
   const recommendedPC = getRecommendedPC()
@@ -578,7 +478,8 @@ function RecommendResultContent() {
         alert("완성된 유효 견적이 없습니다. 추천 조건이나 부품 데이터를 확인해 주세요.")
         return null
       }
-      selectedComponents = Object.entries(actualComponents).reduce((acc, [category, component]) => {
+      const renewed = await verifyWithDatabase(actualComponents)
+      selectedComponents = Object.entries(renewed.canonicalComponents as Record<string, FirebaseComponentData>).reduce((acc, [category, component]) => {
         acc[category] = {
           id: component.id,
           name: component.name,
@@ -626,6 +527,7 @@ function RecommendResultContent() {
       return selectedComponents
     } catch (error) {
       console.error("추천 견적 저장 실패:", error)
+      alert(error instanceof Error ? error.message : "최종 검증 실패")
       return null
     } finally {
       setIsLoading(false)
@@ -636,7 +538,7 @@ function RecommendResultContent() {
     const savedComponents = await saveRecommendedQuote()
 
     if (savedComponents) {
-      router.push("/quote?source=recommend")
+      router.push(`/quote?source=recommend&purpose=${encodeURIComponent(purpose)}&budget=${encodeURIComponent(budget)}&size=${encodeURIComponent(size)}`)
     } else {
       alert("견적 저장에 실패했습니다. 다시 시도해주세요.")
     }
@@ -689,7 +591,8 @@ function RecommendResultContent() {
         <div className="max-w-lg bg-slate-800 border border-yellow-500/40 rounded-xl p-8 text-center text-white">
           <AlertCircle className="mx-auto mb-4 text-yellow-400" size={44} />
           <h1 className="text-2xl font-bold mb-3">조건에 맞는 완성 견적을 만들지 못했습니다</h1>
-          <p className="text-slate-300 mb-6">현재 수집된 부품으로 필수 구성, 예산, 소켓 호환성을 확인할 수 있는 견적이 없습니다. 검증되지 않은 예시 부품을 실제 견적으로 표시하지 않습니다.</p>
+          <p className="text-slate-300 mb-4">현재 부품 데이터와 설문 조건으로 검증 가능한 견적을 생성하지 못했습니다.</p>
+          {validationError && <p className="text-amber-200 text-sm mb-5 break-words">{validationError}</p>}
           <Button onClick={handleRetakeSurvey}>추천 조건 다시 선택</Button>
         </div>
       </div>
@@ -705,7 +608,7 @@ function RecommendResultContent() {
             <Sparkles className="w-12 h-12 text-yellow-400 mr-3 animate-pulse" />
             <h1 className="text-4xl font-bold text-white">추천 결과</h1>
           </div>
-          <p className="text-blue-200 text-xl">설문 결과를 바탕으로 최적의 PC를 추천해드립니다</p>
+          <p className="text-blue-200 text-xl">설문 조건과 DB 부품 정보를 바탕으로 구성한 견적입니다</p>
           <div className="inline-block mt-4 px-4 py-2 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full text-white font-semibold">
             {recommendedPC.badge}
           </div>
@@ -726,21 +629,6 @@ function RecommendResultContent() {
                   <CardTitle className="text-3xl text-white">{recommendedPC.name}</CardTitle>
                 </div>
                 <p className="text-blue-200 text-lg mb-4">{recommendedPC.description}</p>
-                <div className="flex items-center space-x-4">
-                  {userRating ? (
-                    <div className="flex flex-col gap-1">
-                      <div className="flex items-center gap-2">
-                        <span className="text-yellow-300 font-bold text-2xl">{userRating.totalScore}</span>
-                        <span className="text-gray-400 text-sm">/ 100점</span>
-                      </div>
-                      {userRating.comment && (
-                        <p className="text-gray-300 text-sm italic">&ldquo;{userRating.comment}&rdquo;</p>
-                      )}
-                    </div>
-                  ) : (
-                    <span className="text-gray-400 text-sm">평가 전</span>
-                  )}
-                </div>
               </div>
               <div className="text-right">
                 <div className="text-4xl font-bold text-green-400 mb-2">{recommendedPC.totalPrice}</div>
@@ -751,40 +639,26 @@ function RecommendResultContent() {
             </div>
           </CardHeader>
           <CardContent className="space-y-8">
-            {/* 성능 지표 — 사용자 평가 기반 5항목, 각 20점 만점 */}
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-              {[
-                { key: "value",         label: "가성비",    icon: DollarSign, colorClass: "text-yellow-300",  barClass: "from-yellow-500 to-yellow-400" },
-                { key: "balance",       label: "균형·호환", icon: Layers,     colorClass: "text-blue-300",    barClass: "from-blue-500 to-blue-400" },
-                { key: "stability",     label: "안정성",    icon: Shield,     colorClass: "text-green-300",   barClass: "from-green-500 to-green-400" },
-                { key: "purposeFit",    label: "용도 적합", icon: Target,     colorClass: "text-orange-300",  barClass: "from-orange-500 to-orange-400" },
-                { key: "upgradability", label: "확장성",    icon: TrendingUp, colorClass: "text-purple-300",  barClass: "from-purple-500 to-purple-400" },
-              ].map(({ key, label, icon: Icon, colorClass, barClass }) => {
-                const score = userRating ? userRating.scores[key as keyof typeof userRating.scores] : null
-                return (
-                  <div key={key} className="text-center p-4 bg-white/5 rounded-xl">
-                    <div className="flex items-center justify-center mb-3">
-                      <Icon className={`w-5 h-5 ${colorClass} mr-1.5`} />
-                      <span className="font-semibold text-white text-sm">{label}</span>
-                    </div>
-                    <div className="w-full bg-gray-700 rounded-full h-2.5 mb-2">
-                      <div
-                        className={`bg-gradient-to-r ${barClass} h-2.5 rounded-full transition-all duration-700`}
-                        style={{ width: score !== null ? `${(score / 20) * 100}%` : "0%" }}
-                      />
-                    </div>
-                    {score !== null ? (
-                      <>
-                        <span className={`font-bold text-lg ${colorClass}`}>{score}</span>
-                        <span className="text-gray-400 text-xs">/20</span>
-                      </>
-                    ) : (
-                      <span className="text-gray-500 text-xs">평가 전</span>
-                    )}
-                  </div>
-                )
-              })}
-            </div>
+            {/* 검증된 가격·DB·물리 규격 상태만 노출 (근거 없는 100점 평가 제거) */}
+            {verification && (
+              <div className="rounded-xl border border-blue-400/30 bg-blue-500/10 p-5 space-y-3">
+                <h3 className="font-bold text-white text-lg">최종 견적 검증 결과</h3>
+                <div className="flex gap-3 flex-wrap text-sm">
+                  <span className={verification.status === "pass" ? "text-green-300" : verification.status === "fail" ? "text-red-300" : "text-yellow-300"}>
+                    {verification.status === "pass" ? "확인된 규격 검증 통과" : verification.status === "fail" ? "검증 실패" : "일부 규격 확인 필요"}
+                  </span>
+                  <span className={verification.price.withinBudget === null ? "text-amber-300" : verification.price.withinBudget ? "text-green-300" : "text-red-300"}>
+                    {verification.price.withinBudget === null ? "예산 확인 필요" : verification.price.withinBudget ? "예산 충족" : "예산 초과"}: {verification.price.total.toLocaleString()}원
+                  </span>
+                  <span className="text-blue-200">모델명·가격 DB 일치 {verification.dbChecks.filter(c=>c.match).length}/{verification.dbChecks.length}개</span>
+                </div>
+                {verification.unverified.length > 0 && (
+                  <div className="text-amber-200 text-sm">추가 규격 확인: {verification.unverified.join(" · ")}</div>
+                )}
+                {verification.errors.map((error,i)=><p key={i} className="text-red-300 text-sm">{error}</p>)}
+                <p className="text-slate-400 text-xs">가격·모델 ID·사양은 Firestore 기준이며, 규격 정보가 없는 항목은 검증 완료로 표시하지 않습니다.</p>
+              </div>
+            )}
 
             {/* 주요 부품 */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -843,38 +717,8 @@ function RecommendResultContent() {
               </div>
             </div>
 
-            {/* 장점, 고���사항, 최적 용도 */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div className="bg-gradient-to-br from-green-500/10 to-green-600/10 p-6 rounded-xl border border-green-500/20">
-                <h3 className="font-bold text-lg text-white mb-4 flex items-center">
-                  <ThumbsUp className="w-6 h-6 text-green-400 mr-2" />
-                  장점
-                </h3>
-                <ul className="space-y-3">
-                  {recommendedPC.pros.map((pro, index) => (
-                    <li key={index} className="flex items-start text-sm text-green-200">
-                      <CheckCircle className="w-4 h-4 text-green-400 mr-2 flex-shrink-0 mt-0.5" />
-                      <span>{pro}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="bg-gradient-to-br from-orange-500/10 to-orange-600/10 p-6 rounded-xl border border-orange-500/20">
-                <h3 className="font-bold text-lg text-white mb-4 flex items-center">
-                  <AlertCircle className="w-6 h-6 text-orange-400 mr-2" />
-                  고려사항
-                </h3>
-                <ul className="space-y-3">
-                  {recommendedPC.considerations.map((consideration, index) => (
-                    <li key={index} className="flex items-start text-sm text-orange-200">
-                      <AlertCircle className="w-4 h-4 text-orange-400 mr-2 flex-shrink-0 mt-0.5" />
-                      <span>{consideration}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
+            {/* 검증 전 AI 단정 문구 제거, 실제 설문 조건만 표시 */}
+            <div className="grid grid-cols-1 gap-6">
               <div className="bg-gradient-to-br from-blue-500/10 to-blue-600/10 p-6 rounded-xl border border-blue-500/20">
                 <h3 className="font-bold text-lg text-white mb-4 flex items-center">
                   <Target className="w-6 h-6 text-blue-400 mr-2" />
@@ -889,6 +733,8 @@ function RecommendResultContent() {
                     <Star className="w-4 h-4 text-blue-400 mr-2 flex-shrink-0 mt-0.5" />
                     <span><strong>예산:</strong> {getBudgetLabel(budget)}</span>
                   </li>
+                  {ramMin && <li className="text-blue-200 text-sm">최소 RAM: {ramMin}GB</li>}
+                  {ssdMin && <li className="text-blue-200 text-sm">최소 SSD: {Number(ssdMin) >= 1024 ? `${Number(ssdMin)/1024}TB` : `${ssdMin}GB`}</li>}
                   {brand && (
                     <li className="flex items-start text-sm text-blue-200">
                       <Star className="w-4 h-4 text-blue-400 mr-2 flex-shrink-0 mt-0.5" />
@@ -953,17 +799,15 @@ function RecommendResultContent() {
                         : "bg-gradient-to-br from-red-500/10 to-red-600/10 border-red-400/40"
                       }`}>
                       <div className="flex items-center justify-between mb-4">
-                        <h4 className={`font-bold text-lg flex items-center ${compatibilityResult.isCompatible ? "text-green-300" : "text-red-300"
+                        <h4 className={`font-bold text-lg flex items-center ${compatibilityResult.isCompatible && verification?.status === "pass" ? "text-green-300" : compatibilityResult.isCompatible ? "text-yellow-300" : "text-red-300"
                           }`}>
                           {compatibilityResult.isCompatible ? (
-                            <><CheckCircle className="w-6 h-6 mr-2" /> 호환성 검증 통과</>
+                            <><CheckCircle className="w-6 h-6 mr-2" /> {verification?.status === "pass" ? "규격 검증 통과" : "확인 가능한 규격에서 충돌 미발견"}</>
                           ) : (
                             <><AlertCircle className="w-6 h-6 mr-2" /> 호환성 문제 발견</>
                           )}
                         </h4>
-                        <div className="text-2xl font-bold text-white">
-                          {compatibilityResult.score}<span className="text-sm text-gray-400">/100</span>
-                        </div>
+
                       </div>
 
                       {/* 치명적 문제 */}
@@ -1022,7 +866,7 @@ function RecommendResultContent() {
 
                       {compatibilityResult.isCompatible && compatibilityResult.warnings.length === 0 && (
                         <p className="text-green-200 text-sm">
-                          모든 부품이 호환되며, 문제없이 작동합니다.
+                          확인된 조건에서 치명적인 충돌이 없습니다. 미확인 규격은 별도 확인이 필요합니다.
                         </p>
                       )}
                     </div>
@@ -1032,7 +876,7 @@ function RecommendResultContent() {
                   <div className="bg-white/5 p-4 rounded-lg">
                     <h4 className="font-semibold text-white mb-2 flex items-center">
                       <Award className="w-5 h-5 text-yellow-400 mr-2" />
-                      AI 종합 평가
+                      AI 구성 설명
                     </h4>
                     <p className="text-gray-300 text-sm leading-relaxed whitespace-pre-wrap">
                       {aiAnalysis.summary}
@@ -1048,7 +892,7 @@ function RecommendResultContent() {
                       </h4>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         {aiAnalysis.componentAnalysis
-                          .filter(comp => ["cpu", "vga", "gpu", "ssd", "memory", "ram", "storage"].includes(comp.category.toLowerCase()))
+                          .filter(comp => ["cpu", "vga", "gpu", "ssd", "memory", "ram", "storage", "mb", "power", "case", "cooler"].includes(comp.category.toLowerCase()))
                           .map((comp, index) => (
                             <div key={index} className="bg-white/5 p-3 rounded-lg">
                               <div className="flex items-center justify-between mb-1">
@@ -1196,18 +1040,6 @@ function RecommendResultContent() {
             다시 설문하기
           </Button>
 
-          {/* 평가하기 — 로그인 사용자만 표시 */}
-          {user && (
-            <Button
-              onClick={() => setRatingOpen(true)}
-              size="lg"
-              variant="outline"
-              className="bg-transparent border-yellow-400/50 text-yellow-300 hover:bg-yellow-500/20 px-8 py-4 transform hover:scale-105 transition-all"
-            >
-              <Star className="w-5 h-5 mr-2" />
-              평가하기
-            </Button>
-          )}
         </div>
 
         {/* 추가 정보 */}
@@ -1235,26 +1067,6 @@ function RecommendResultContent() {
         </div>
       </div>
 
-      {/* 평가 다이얼로그 — 로그인 사용자 전용 */}
-      {user && recommendedPC && (
-        <RatingDialog
-          open={ratingOpen}
-          onClose={() => setRatingOpen(false)}
-          onRated={(scores, totalScore, comment) =>
-            setUserRating({ scores, totalScore, comment })
-          }
-          userId={user.uid}
-          userEmail={user.email ?? ""}
-          pcConfig={{
-            name: recommendedPC.name,
-            totalPrice: recommendedPC.totalPrice,
-            purpose: purpose,
-            budget: budget,
-            components: recommendedPC.components as Record<string, string>,
-            performance: recommendedPC.performance,
-          }}
-        />
-      )}
     </div>
   )
 }
