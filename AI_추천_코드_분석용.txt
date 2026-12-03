@@ -1,0 +1,3949 @@
+﻿        
+==================================================
+FILE: app/recommend-survey/page.tsx
+==================================================
+
+"use client"
+
+import { useState } from "react"
+import { useRouter } from "next/navigation"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { ChevronLeft, ChevronRight, Lightbulb, Monitor, Cpu, HardDrive, Palette, Zap, Home } from "lucide-react"
+
+interface SurveyData {
+  purpose: string
+  budget: string
+  brand: string
+  design: string
+  performance: string
+  size: string
+  ramMin: string
+  ssdMin: string
+}
+
+const questions = [
+  {
+    id: "purpose",
+    title: "PC 사용 목적",
+    description: "주로 어떤 용도로 PC를 사용하실 예정인가요?",
+    icon: Monitor,
+    options: [
+      {
+        value: "office",
+        label: "사무용",
+        description: "문서작업, 인터넷 검색, 이메일",
+        color: "from-blue-500 to-blue-600",
+        emoji: "💼",
+      },
+      {
+        value: "gaming",
+        label: "게이밍",
+        description: "게임, 스트리밍 시청",
+        color: "from-red-500 to-red-600",
+        emoji: "🎮",
+      },
+      {
+        value: "creative",
+        label: "크리에이티브",
+        description: "영상편집, 디자인, 3D 작업",
+        color: "from-purple-500 to-purple-600",
+        emoji: "🎨",
+      },
+      {
+        value: "streaming",
+        label: "방송/스트리밍",
+        description: "게임 방송, 콘텐츠 제작",
+        color: "from-pink-500 to-pink-600",
+        emoji: "📺",
+      },
+    ],
+  },
+  {
+    id: "budget",
+    title: "예산 범위",
+    description: "PC 구매에 투자할 수 있는 예산은 얼마인가요?",
+    icon: HardDrive,
+    options: [
+      {
+        value: "mid-low",
+        label: "50-100만원",
+        description: "가성비 FHD 게이밍 PC · 가벼운 사무",
+        color: "from-green-400 to-green-500",
+        emoji: "💰",
+      },
+      {
+        value: "mid-a",
+        label: "100-150만원",
+        description: "중급 FHD 게이밍 · 원활한 멀티태스킹",
+        color: "from-green-500 to-green-600",
+        emoji: "💵",
+      },
+      {
+        value: "mid-b",
+        label: "150-200만원",
+        description: "고성능 FHD/QHD 게이밍 · 영상편집 입문",
+        color: "from-yellow-500 to-yellow-600",
+        emoji: "💸",
+      },
+      {
+        value: "mid-c",
+        label: "200-250만원",
+        description: "고성능 QHD 게이밍 · 크리에이티브 작업",
+        color: "from-orange-500 to-orange-600",
+        emoji: "💎",
+      },
+      {
+        value: "mid-d",
+        label: "250-300만원",
+        description: "하이엔드 QHD/4K 게이밍 · 전문 작업",
+        color: "from-purple-500 to-purple-600",
+        emoji: "🚀",
+      },
+      {
+        value: "high",
+        label: "300만원 이상",
+        description: "최고급 4K 게이밍 · 고사양 워크스테이션",
+        color: "from-red-500 to-red-600",
+        emoji: "👑",
+      },
+    ],
+  },
+  {
+    id: "brand",
+    title: "브랜드 선호도",
+    description: "선호하는 CPU/GPU 브랜드가 있나요?",
+    icon: Cpu,
+    options: [
+      {
+        value: "intel-nvidia",
+        label: "Intel + NVIDIA",
+        description: "안정성과 호환성 중시",
+        color: "from-blue-600 to-blue-700",
+        emoji: "🔵",
+      },
+      {
+        value: "amd-amd",
+        label: "AMD + 라데온",
+        description: "가성비와 멀티코어 성능",
+        color: "from-red-600 to-red-700",
+        emoji: "🔴",
+      },
+      {
+        value: "intel-amd",
+        label: "AMD + NVIDIA",
+        description: "CPU는 AMD, GPU는 NVIDIA",
+        color: "from-purple-600 to-purple-700",
+        emoji: "🟣",
+      },
+      {
+        value: "no-preference",
+        label: "상관없음",
+        description: "성능과 가격만 중요",
+        color: "from-gray-600 to-gray-700",
+        emoji: "⚪",
+      },
+    ],
+  },
+  {
+  id: "design",
+  title: "케이스 디자인 선호도",
+  description: "본인이 선호하는 컴퓨터 외형(케이스) 스타일을 선택해주세요",
+  icon: Palette,
+  options: [
+    {
+      value: "glass-full",
+      label: "전·측면 통유리형",
+      description: "화려한 '어항' 디자인 — 내부가 훤히 보이는 주인공 같은 PC",
+      color: "from-cyan-400 via-blue-500 to-indigo-600",
+      emoji: "💎",
+    },
+    {
+      value: "mesh",
+      label: "통풍 중심 메쉬형",
+      description: "성능 우선 디자인 — 열 배출이 빠른 탄탄한 느낌의 PC",
+      color: "from-orange-500 to-red-600",
+      emoji: "🌪️",
+    },
+    {
+      value: "solid",
+      label: "깔끔한 밀폐형",
+      description: "미니멀 상자 디자인 — 어디든 조용히 녹아드는 단정한 PC",
+      color: "from-zinc-700 to-zinc-900",
+      emoji: "🏢",
+    },
+    {
+      value: "mini",
+      label: "공간 절약 미니형",
+      description: "컴팩트 디자인 — 책상을 넓게 쓰는 아기자기하고 작은 PC",
+      color: "from-teal-500 to-emerald-600",
+      emoji: "📦",
+    },
+    {
+      value: "glass-front",
+      label: "전면 강화유리형",
+      description: "고급스러운 광택 — 매끄럽고 세련된 느낌의 일체형 디자인",
+      color: "from-slate-300 via-slate-500 to-slate-700",
+      emoji: "✨",
+    },
+    {
+      value: "dont-care",
+      label: "상관없음",
+      description: "디자인보다 성능 우선 — 외형은 크게 신경 쓰지 않음",
+      color: "from-slate-500 to-slate-600",
+      emoji: "⚖️",
+    },
+  ],
+},
+  
+  {
+    id: "performance",
+    title: "성능 우선순위",
+    description: "어떤 성능을 가장 중요하게 생각하시나요?",
+    icon: Zap,
+    options: [
+      {
+        value: "cpu",
+        label: "CPU 성능",
+        description: "연산 처리, 멀티태스킹",
+        color: "from-blue-600 to-blue-700",
+        emoji: "🧠",
+      },
+      {
+        value: "gpu",
+        label: "GPU 성능",
+        description: "게임, 그래픽 작업",
+        color: "from-green-600 to-green-700",
+        emoji: "🎯",
+      },
+      {
+        value: "memory",
+        label: "메모리 용량",
+        description: "RAM, 멀티태스킹",
+        color: "from-purple-600 to-purple-700",
+        emoji: "🧮",
+      },
+      {
+        value: "storage",
+        label: "저장장치 속도",
+        description: "SSD, 로딩 시간",
+        color: "from-orange-600 to-orange-700",
+        emoji: "⚡",
+      },
+    ],
+  },
+  {
+    id: "ramMin",
+    title: "필요한 메모리 용량",
+    description: "최소 RAM 용량을 선택하세요. 추천 결과에서 조건을 다시 확인합니다.",
+    icon: Cpu,
+    options: [
+      { value: "16", label: "16GB 이상", description: "일반 작업 및 게이밍", color: "from-blue-500 to-blue-600", emoji: "🧠" },
+      { value: "32", label: "32GB 이상", description: "멀티태스킹·그래픽 작업", color: "from-purple-500 to-purple-600", emoji: "🧠" },
+      { value: "64", label: "64GB 이상", description: "대규모 작업·복잡한 장면", color: "from-orange-500 to-orange-600", emoji: "🧠" },
+    ],
+  },
+  {
+    id: "ssdMin",
+    title: "필요한 SSD 저장 공간",
+    description: "최소 SSD 용량을 선택하세요. 가격과 함께 확인합니다.",
+    icon: HardDrive,
+    options: [
+      { value: "512", label: "512GB 이상", description: "일반적인 용량", color: "from-green-500 to-green-600", emoji: "💾" },
+      { value: "1024", label: "1TB 이상", description: "게임 및 작업 파일", color: "from-blue-500 to-blue-600", emoji: "💾" },
+      { value: "2048", label: "2TB 이상", description: "대규모 프로젝트", color: "from-purple-500 to-purple-600", emoji: "💾" },
+    ],
+  },
+  {
+    id: "size",
+    title: "크기 선호도",
+    description: "PC의 크기와 휴대성을 어떻게 생각하시나요?",
+    icon: Home,
+    options: [
+      {
+        value: "full-tower",
+        label: "풀타워",
+        description: "최대 확장성과 쿨링",
+        color: "from-gray-800 to-gray-900",
+        emoji: "🏢",
+      },
+      {
+        value: "mid-tower",
+        label: "미드타워",
+        description: "적당한 크기와 성능",
+        color: "from-gray-600 to-gray-700",
+        emoji: "🏠",
+      },
+      {
+        value: "mini-itx",
+        label: "미니 ITX",
+        description: "컴팩트하고 휴대 가능",
+        color: "from-blue-600 to-blue-700",
+        emoji: "🏘️",
+      },
+      {
+        value: "no-preference",
+        label: "상관없음",
+        description: "크기보다는 성능이 우선 — 케이스 크기에 특별한 선호 없음",
+        color: "from-slate-400 to-slate-500",
+        emoji: "⚖️",
+      },
+    ],
+  },
+]
+
+export default function RecommendSurvey() {
+  const router = useRouter()
+  const [currentStep, setCurrentStep] = useState(0)
+  const [answers, setAnswers] = useState<SurveyData>({
+    purpose: "",
+    budget: "",
+    brand: "",
+    design: "",
+    performance: "",
+    size: "",
+    ramMin: "",
+    ssdMin: "",
+  })
+
+  const currentQuestion = questions[currentStep]
+  const progress = ((currentStep + 1) / questions.length) * 100
+  const IconComponent = currentQuestion.icon
+
+  const handleAnswer = (value: string) => {
+    setAnswers((prev) => ({
+      ...prev,
+      [currentQuestion.id]: value,
+    }))
+  }
+
+  const handleNext = () => {
+    if (currentStep < questions.length - 1) {
+      setCurrentStep(currentStep + 1)
+    } else {
+      // 설문 완료 - 결과 페이지로 이동
+      const params = new URLSearchParams()
+      Object.entries(answers).forEach(([key, value]) => {
+        if (value) params.append(key, String(value))
+      })
+      router.push(`/recommend-result?${params.toString()}`)
+    }
+  }
+
+  const handlePrevious = () => {
+    if (currentStep > 0) {
+      setCurrentStep(currentStep - 1)
+    }
+  }
+
+  const isAnswered = answers[currentQuestion.id as keyof SurveyData] !== ""
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+      <div className="container mx-auto px-4 py-8">
+        {/* 헤더 */}
+        <div className="text-center mb-8">
+          <div className="flex items-center justify-center mb-4">
+            <Lightbulb className="w-10 h-10 text-yellow-400 mr-3 animate-pulse" />
+            <h1 className="text-4xl font-bold text-white">PC 추천 설문조사</h1>
+          </div>
+          <p className="text-blue-200 text-lg">몇 가지 질문에 답해주시면 최적의 PC를 추천해드립니다</p>
+        </div>
+
+        {/* 진행률 */}
+        <div className="max-w-3xl mx-auto mb-10">
+          <div className="flex justify-between text-sm text-blue-200 mb-3">
+            <span className="font-medium">진행률</span>
+            <span className="font-bold">
+              {currentStep + 1} / {questions.length}
+            </span>
+          </div>
+          <div className="w-full bg-white/10 rounded-full h-3 shadow-inner">
+            <div
+              className="bg-gradient-to-r from-blue-500 to-purple-500 h-3 rounded-full transition-all duration-500 ease-out shadow-lg"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+          <div className="text-center mt-2">
+            <span className="text-blue-300 text-sm">{Math.round(progress)}% 완료</span>
+          </div>
+        </div>
+
+        {/* 질문 카드 */}
+        <div className="max-w-3xl mx-auto">
+          <Card className="bg-white/5 backdrop-blur-xl border-white/10 shadow-2xl">
+            <CardHeader className="text-center pb-6">
+              <div className="flex items-center justify-center mb-4">
+                <div className="p-3 bg-white/10 rounded-full">
+                  <IconComponent className="w-8 h-8 text-blue-400" />
+                </div>
+              </div>
+              <CardTitle className="text-3xl text-white mb-3">{currentQuestion.title}</CardTitle>
+              <p className="text-blue-200 text-lg">{currentQuestion.description}</p>
+            </CardHeader>
+            <CardContent className="space-y-4 px-8 pb-8">
+              {currentQuestion.options.map((option, index) => (
+                <button
+                  key={option.value}
+                  onClick={() => handleAnswer(option.value)}
+                  className={`w-full p-6 rounded-xl border-2 transition-all duration-300 text-left group hover:scale-[1.02] ${
+                    answers[currentQuestion.id as keyof SurveyData] === option.value
+                      ? "border-blue-400 bg-blue-500/20 text-white shadow-lg shadow-blue-500/25"
+                      : "border-white/10 bg-white/5 text-gray-300 hover:border-blue-300/50 hover:bg-blue-500/10"
+                  }`}
+                  style={{
+                    animationDelay: `${index * 100}ms`,
+                  }}
+                >
+                  <div className="flex items-center">
+                    <div
+                      className={`w-12 h-12 rounded-full bg-gradient-to-r ${option.color} flex items-center justify-center mr-4 text-2xl`}
+                    >
+                      {option.emoji}
+                    </div>
+                    <div className="flex-1">
+                      <div className="font-bold text-xl mb-2 group-hover:text-blue-300 transition-colors">
+                        {option.label}
+                      </div>
+                      <div className="text-sm opacity-75 group-hover:opacity-90 transition-opacity">
+                        {option.description}
+                      </div>
+                    </div>
+                  </div>
+                </button>
+              ))}
+            </CardContent>
+          </Card>
+
+          {/* 네비게이션 버튼 */}
+          <div className="flex justify-between mt-8">
+            <Button
+              onClick={handlePrevious}
+              disabled={currentStep === 0}
+              variant="outline"
+              size="lg"
+              className="bg-white/5 border-white/20 text-white hover:bg-white/10 disabled:opacity-30 px-8"
+            >
+              <ChevronLeft className="w-5 h-5 mr-2" />
+              이전
+            </Button>
+
+            <Button
+              onClick={handleNext}
+              disabled={!isAnswered}
+              size="lg"
+              className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 disabled:opacity-50 px-8 shadow-lg"
+            >
+              {currentStep === questions.length - 1 ? "결과 보기" : "다음"}
+              <ChevronRight className="w-5 h-5 ml-2" />
+            </Button>
+          </div>
+
+          {/* 단계 표시 */}
+          <div className="flex justify-center mt-8 space-x-3">
+            {questions.map((_, index) => (
+              <div
+                key={index}
+                className={`w-4 h-4 rounded-full transition-all duration-300 ${
+                  index < currentStep
+                    ? "bg-green-500 shadow-lg shadow-green-500/50"
+                    : index === currentStep
+                      ? "bg-blue-500 shadow-lg shadow-blue-500/50 scale-125"
+                      : "bg-white/20"
+                }`}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+
+        
+==================================================
+FILE: app/api/ai-recommend-with-tools/route.ts
+==================================================
+
+import { type NextRequest, NextResponse } from "next/server"
+import OpenAI from "openai"
+import { pcBuildingTools } from "@/lib/ai-tools"
+import { verifyBuildAgainstDb } from "@/lib/server-build-verifier"
+import { budgetLimit } from "@/lib/recommendation-build-validator"
+import { executeToolCall, getSelectedComponents, clearSelectedComponents } from "@/lib/ai-tool-functions"
+import {
+  findCpuBenchmark,
+  findGpuBenchmark,
+  findCpuTdp,
+  findGpuTbp,
+  calculateRecommendedPower,
+  recommendCooler,
+  findMemoryBenchmark,
+  ssdBenchmarks,
+} from "@/lib/benchmark-data"
+
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY,
+})
+
+// 표준 분석 리포트 형식으로 분석 요청 처리
+async function handleAnalysisRequest(requestData: any) {
+  const { purpose, budget } = requestData
+  const submittedComponents = requestData.components || []
+  const supplied = Object.fromEntries(submittedComponents.map((part: any) => [String(part.category).toLowerCase(),part]))
+  const checked = await verifyBuildAgainstDb({
+    components:supplied, budget:String(budget || ""),
+    ramMin:Number(requestData.ramMin || 0), ssdMin:Number(requestData.ssdMin || 0),
+    allowIntegratedGpu:purpose === "office",
+  })
+  if (checked.status === "fail") return NextResponse.json({
+    success:false,error:"AI 분석 입력 견적의 DB·호환성 검증에 실패했습니다.",verification:checked,
+  },{status:422})
+  const components = Object.entries(checked.canonicalComponents).map(([category,part])=>({category,...part}))
+
+  // 1. 벤치마크 데이터 수집
+  const benchmarkResults: Record<string, any> = {}
+  let cpuName = ""
+  let gpuName = ""
+
+  for (const comp of components) {
+    const category = comp.category.toLowerCase()
+    const name = comp.name || ""
+
+    if (category === "cpu") {
+      cpuName = name
+      const benchmark = findCpuBenchmark(name)
+      const tdp = findCpuTdp(name)
+      benchmarkResults.cpu = {
+        name,
+        benchmark: benchmark ? { cpuMark: benchmark.cpuMark, value: benchmark.value } : null,
+        tdp,
+      }
+    } else if (category === "vga" || category === "gpu") {
+      gpuName = name
+      const benchmark = findGpuBenchmark(name)
+      const tbp = findGpuTbp(name)
+      benchmarkResults.gpu = {
+        name,
+        benchmark: benchmark ? { g3dMark: benchmark.g3dMark, value: benchmark.value } : null,
+        tbp,
+      }
+    } else if (category === "memory" || category === "ram") {
+      const specs = comp.specs || ""
+      const benchmark = findMemoryBenchmark(specs)
+      benchmarkResults.memory = {
+        name,
+        benchmark: benchmark ? { transferSpeed: benchmark.transferSpeed } : null,
+      }
+    } else if (category === "ssd" || category === "storage") {
+      // SSD 이름에서 벤치마크 찾기
+      const normalizedName = name.toLowerCase()
+      let ssdBenchmark = null
+      for (const [key, value] of Object.entries(ssdBenchmarks)) {
+        if (normalizedName.includes(key) || key.includes(normalizedName.split(" ").slice(0, 3).join(" "))) {
+          ssdBenchmark = value
+          break
+        }
+      }
+      benchmarkResults.ssd = {
+        name,
+        benchmark: ssdBenchmark ? { diskRating: ssdBenchmark.diskRating, value: ssdBenchmark.value } : null,
+      }
+    }
+  }
+
+  // 2. 전력 계산
+  const powerCalc = calculateRecommendedPower(cpuName, gpuName)
+
+  // 3. 쿨러 추천
+  const coolerRec = recommendCooler(cpuName)
+
+  // 4. 호환성 체크를 위한 정보 추출
+  const mbComponent = components.find((c: any) => c.category.toLowerCase() === "mb" || c.category.toLowerCase() === "mainboard")
+  const cpuComponent = components.find((c: any) => c.category.toLowerCase() === "cpu")
+  const memComponent = components.find((c: any) => c.category.toLowerCase() === "memory" || c.category.toLowerCase() === "ram")
+
+  // 5. GPT에게 표준 분석 리포트 요청
+  const systemPrompt = `당신은 PC 하드웨어 전문가입니다. 제공된 벤치마크 데이터와 호환성 정보를 바탕으로 '표준 분석 리포트' 형식으로 답변하세요.
+
+## 정확성 제한
+- 제공된 데이터에 없는 모델명, 가격, 사양, 호환성 결과는 생성하지 마세요.
+- 종합 100점 점수나 임의 병목 비율을 계산하지 마세요.
+- 호환성 판정은 별도 규칙 검사 결과를 우선하고, AI는 근거가 있는 설명만 제시하세요.
+
+## 표준 분석 리포트 형식
+
+반드시 다음 JSON 형식으로만 응답하세요:
+{
+  "summary": "전체 빌드 요약 (2-3문장, 용도 적합성과 성능 수준 평가)",
+  "componentAnalysis": [
+    {
+      "category": "cpu",
+      "name": "부품명",
+      "benchmarkScore": "CPU Mark 점수 또는 N/A",
+      "reasoning": "선택 이유 (벤치마크 기반)"
+    },
+    {
+      "category": "vga",
+      "name": "부품명",
+      "benchmarkScore": "G3D Mark 점수 또는 N/A",
+      "reasoning": "선택 이유 (게이밍 성능 기준)"
+    },
+    {
+      "category": "memory",
+      "name": "부품명",
+      "benchmarkScore": "전송 속도 또는 N/A",
+      "reasoning": "선택 이유"
+    },
+    {
+      "category": "ssd",
+      "name": "부품명",
+      "benchmarkScore": "Disk Rating 또는 N/A",
+      "reasoning": "선택 이유"
+    }
+  ],
+  "compatibility": {
+    "status": "pass" 또는 "warning" 또는 "fail",
+    "details": "호환성 검증 상세 (소켓, 칩셋, 메모리 타입 확인)"
+  },
+  "powerRecommendation": {
+    "totalPower": 숫자,
+    "recommendedPsu": 숫자,
+    "calculation": "계산식"
+  },
+  "coolerRecommendation": {
+    "type": "쿨러 타입",
+    "examples": ["추천 제품1", "추천 제품2"],
+    "reason": "추천 이유"
+  },
+  "advice": "종합 조언 (업그레이드 방향, 주의사항 등)"
+}
+
+## 호환성 체크 규칙
+- Intel 12/13/14세대 CPU: LGA1700 소켓, 600/700 시리즈 칩셋
+- Intel 10/11세대 CPU: LGA1200 소켓, 400/500 시리즈 칩셋
+- AMD Ryzen 7000/9000 시리즈: AM5 소켓, DDR5 메모리 필수
+- AMD Ryzen 5000 이하: AM4 소켓, DDR4 메모리
+
+## 전력 설계 규칙
+- 권장 파워: (CPU TDP + GPU TBP + 150W) × 1.2
+- 50W 단위로 올림
+
+## 쿨러 추천 규칙
+- TDP 65W 이하: 기본 공랭
+- TDP 65~125W: 타워형 공랭
+- TDP 125~200W: 고성능 공랭 또는 240mm 수랭
+- TDP 200W 이상: 280mm/360mm 수랭`
+
+  const userPrompt = `다음 PC 빌드를 분석하고 표준 분석 리포트를 작성하세요:
+
+## 빌드 정보
+- 용도: ${purpose}
+- 예산: ${budget}
+
+## 선택된 부품
+${components.map((c: any) => `- ${c.category}: ${c.name} (${c.price?.toLocaleString()}원)`).join("\n")}
+
+## 수집된 벤치마크 데이터
+${JSON.stringify(benchmarkResults, null, 2)}
+
+## 전력 계산 결과
+${JSON.stringify(powerCalc, null, 2)}
+
+## 쿨러 추천
+${JSON.stringify(coolerRec, null, 2)}
+
+## 호환성 체크 대상
+- CPU: ${cpuComponent?.name || "N/A"}
+- 메인보드: ${mbComponent?.name || "N/A"} (스펙: ${mbComponent?.specs || "N/A"})
+- 메모리: ${memComponent?.name || "N/A"} (스펙: ${memComponent?.specs || "N/A"})
+
+위 정보를 바탕으로 표준 분석 리포트 JSON을 작성하세요. 반드시 JSON만 출력하세요.`
+
+  try {
+    const completion = await openai.chat.completions.create({
+      model: "gpt-4o",
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userPrompt },
+      ],
+      temperature: 0.2,
+      response_format: { type: "json_object" },
+    })
+
+    const responseText = completion.choices[0].message.content || ""
+    let analysis
+
+    try {
+      analysis = JSON.parse(responseText)
+    } catch {
+      // JSON 파싱 실패시 기본 응답
+      analysis = {
+        summary: responseText,
+        componentAnalysis: components.map((c: any) => ({
+          category: c.category,
+          name: c.name,
+          benchmarkScore: "N/A",
+          reasoning: "분석 데이터 없음",
+        })),
+        compatibility: { status: "warning", details: "호환성 검증을 완료하지 못했습니다." },
+        powerRecommendation: powerCalc,
+        coolerRecommendation: coolerRec,
+        advice: "추가 분석이 필요합니다.",
+      }
+    }
+
+    if (analysis.compatibility) {
+      analysis.compatibility = { status: "warning", details: "AI 설명은 물리 호환성 검증 결과가 아닙니다. 별도 규격 검증 결과를 확인하세요." }
+    }
+
+    const trustedNames = new Map(components.map((part:any) => [part.category.toLowerCase(),part.name]))
+    if (Array.isArray(analysis.componentAnalysis)) {
+      analysis.componentAnalysis = analysis.componentAnalysis
+        .filter((part:any)=>trustedNames.has(String(part.category||"").toLowerCase()))
+        .map((part:any)=>({ ...part,name:trustedNames.get(String(part.category).toLowerCase()) }))
+    } else {
+      analysis.componentAnalysis = []
+    }
+
+    // 벤치마크 점수를 직접 채워넣기
+    if (analysis.componentAnalysis) {
+      for (const comp of analysis.componentAnalysis) {
+        const cat = comp.category.toLowerCase()
+        if (cat === "cpu" && benchmarkResults.cpu?.benchmark) {
+          comp.benchmarkScore = `CPU Mark: ${benchmarkResults.cpu.benchmark.cpuMark.toLocaleString()}점`
+        } else if ((cat === "vga" || cat === "gpu") && benchmarkResults.gpu?.benchmark) {
+          comp.benchmarkScore = `G3D Mark: ${benchmarkResults.gpu.benchmark.g3dMark.toLocaleString()}점`
+        } else if (cat === "memory" && benchmarkResults.memory?.benchmark) {
+          comp.benchmarkScore = `${benchmarkResults.memory.benchmark.transferSpeed.toLocaleString()} MB/s`
+        } else if (cat === "ssd" && benchmarkResults.ssd?.benchmark) {
+          comp.benchmarkScore = `Disk Rating: ${benchmarkResults.ssd.benchmark.diskRating.toLocaleString()}점`
+        }
+      }
+    }
+
+    // 전력 및 쿨러 정보 보장
+    if (!analysis.powerRecommendation || !analysis.powerRecommendation.recommendedPsu) {
+      analysis.powerRecommendation = powerCalc
+    }
+    if (!analysis.coolerRecommendation) {
+      analysis.coolerRecommendation = coolerRec
+    }
+
+    return NextResponse.json({
+      success: true,
+      analysis,
+      benchmarkData: benchmarkResults,
+      functionCalls: 0,
+    })
+  } catch (error) {
+    console.error("AI 분석 오류:",error)
+    return NextResponse.json({success:false,error:"AI 분석을 완료하지 못했습니다. 기존 부품 검증 결과만 사용할 수 있습니다."},{status:503})
+  }
+}
+
+// AI가 전문가 템플릿을 참고하여 함수 호출로 부품을 선택하는 핸들러
+async function handleAISelectionRequest(requestData: any) {
+  const { purpose, budget, brand, performance, design, size } = requestData
+
+  // 선택 초기화
+  clearSelectedComponents()
+
+  // 설문 범위를 숫자 상한으로 변환한다. mid-c 등을 임의 150만원으로 오해하지 않는다.
+  const bound = budgetLimit(String(budget || ""))
+  let budgetValue = Number.isFinite(bound) ? bound : 3000000
+  if (!Number.isFinite(bound) && typeof budget === "number" && budget > 0) budgetValue = budget
+  if (!Number.isFinite(bound) && typeof budget === "string" && /^(?:\d{6,9})$/.test(budget)) budgetValue = Number(budget)
+
+  // 예산 배분 (유연한 가이드 - AI가 조정 가능)
+  const budgetAllocation = {
+    cpu: { min: Math.max(50000, budgetValue * 0.10), max: budgetValue * 0.30 },
+    vga: { min: Math.max(100000, budgetValue * 0.20), max: budgetValue * 0.45 },
+    mb: { min: Math.max(50000, budgetValue * 0.05), max: budgetValue * 0.20 },
+    memory: { min: Math.max(30000, budgetValue * 0.04), max: budgetValue * 0.15 },
+    ssd: { min: Math.max(40000, budgetValue * 0.04), max: budgetValue * 0.15 },
+    power: { min: Math.max(30000, budgetValue * 0.04), max: budgetValue * 0.12 },
+    case: { min: Math.max(20000, budgetValue * 0.02), max: budgetValue * 0.10 },
+    cooler: { min: Math.max(15000, budgetValue * 0.01), max: budgetValue * 0.08 },
+  }
+
+  console.log("[v0] AI 선택 요청:", { purpose, budgetValue, budgetAllocation })
+
+  const systemPrompt = `당신은 PC 하드웨어 전문가입니다. 사용자의 요구사항에 맞는 최적의 PC를 구성해야 합니다.
+
+## 필수 작업 순서 (절대 변경 불가)
+1. **CPU 선택**: search_components로 CPU를 검색하고, 벤치마크와 용도를 고려하여 select_component로 선택
+2. **소켓 파악**: 선택한 CPU의 socket 정보를 확인 (search_components 응답의 socket 필드)
+3. **메인보드 선택**: 반드시 socket 파라미터를 사용하여 호환되는 메인보드만 검색 후 선택
+4. **나머지 부품**: VGA, 메모리, SSD, 파워, 케이스, 쿨러 순서대로 검색 및 선택
+5. **최종 요약**: 모든 부품 선택 완료 후 종합 평가
+
+## 호환성 검증 규칙 (절대 준수)
+### CPU-메인보드 소켓 호환
+- Intel Core 12/13/14세대 (12400, 13600K, 14900K 등): **LGA1700** 소켓 필수
+  → 메인보드: LGA1700 소켓 명시 제품 사용(B660/Z690/B760/Z790 등). 최종 DB 재검증 필수
+- Intel Core 10/11세대 (10400, 11900K 등): **LGA1200** 소켓 필수
+  → 메인보드: B560, Z590, H510 칩셋만 호환
+- AMD Ryzen 7000/9000 시리즈: **AM5** 소켓 필수
+  → 메인보드: AM5 소켓 명시 제품 사용(A620/B650/X670/X870/B850 등). 최종 DB 재검증 필수
+- AMD Ryzen 5000 이하 (5600X, 5800X3D 등): **AM4** 소켓 필수
+  → 메인보드: AM4 소켓 명시 제품 사용(A520/B450/B550/X570 등). 최종 DB 재검증 필수
+
+### 메모리 호환
+- LGA1700, AM5 메인보드 → DDR5 메모리 (DDR4 지원 일부 모델 제외)
+- LGA1200, AM4 메인보드 → DDR4 메모리
+
+## 선택 기준
+1. **벤치마크 우선**: benchmarkScore가 있는 부품을 최우선으로 선택
+2. **용도 최적화**: gaming → GPU 성능, creative → CPU/메모리, office → 가성비
+3. **호환성 필수**: 소켓, 메모리 타입, 전력 등 모든 호환성 사전 검증
+4. **예산 준수**: 각 부품의 예산 범위를 최대한 준수
+
+## 절대 금지 사항
+❌ CPU와 메인보드 소켓이 다른 조합 선택
+❌ socket 파라미터 없이 메인보드 검색
+❌ 벤치마크 데이터가 없는 부품을 우선 선택
+❌ 예산을 크게 초과하는 부품 선택`
+
+  const userPrompt = `다음 조건으로 PC를 구성해주세요:
+
+- 용도: ${purpose}
+- 총 예산: ${budgetValue.toLocaleString()}원
+- 브랜드 선호: ${brand || "상관없음"}
+- 성능 우선순위: ${performance || "균형"}
+- 디자인 선호: ${design || "상관없음"}
+- 크기 선호: ${size || "상관없음"}
+
+예산 배분 가이드:
+- CPU: ${Math.round(budgetAllocation.cpu.min).toLocaleString()}원 ~ ${Math.round(budgetAllocation.cpu.max).toLocaleString()}원
+- VGA: ${Math.round(budgetAllocation.vga.min).toLocaleString()}원 ~ ${Math.round(budgetAllocation.vga.max).toLocaleString()}원
+- 메인보드: ${Math.round(budgetAllocation.mb.min).toLocaleString()}원 ~ ${Math.round(budgetAllocation.mb.max).toLocaleString()}원
+- 메모리: ${Math.round(budgetAllocation.memory.min).toLocaleString()}원 ~ ${Math.round(budgetAllocation.memory.max).toLocaleString()}원
+- SSD: ${Math.round(budgetAllocation.ssd.min).toLocaleString()}원 ~ ${Math.round(budgetAllocation.ssd.max).toLocaleString()}원
+
+search_components 함수로 각 카테고리별 부품을 검색하고, select_component 함수로 최적의 부품을 선택해주세요.
+CPU를 먼저 선택한 후, 해당 CPU 소켓에 맞는 메인보드를 검색하세요.`
+
+  const messages: any[] = [
+    { role: "system", content: systemPrompt },
+    { role: "user", content: userPrompt },
+  ]
+
+  let iterations = 0
+  let finalResponse = null
+  const toolCallLog: any[] = []
+
+  // AI가 부품을 선택할 때까지 반복 (최대 25번 - 부품 8개 x 검색+선택+검증)
+  while (iterations < 25) {
+    const completion = await openai.chat.completions.create({
+      model: "gpt-4o",
+      messages: messages,
+      tools: pcBuildingTools,
+      tool_choice: "auto",
+      temperature: 0.2,
+    })
+
+    const choice = completion.choices[0]
+    const message = choice.message
+
+    if (!message.tool_calls || message.tool_calls.length === 0) {
+      finalResponse = message.content
+      break
+    }
+
+    messages.push(message)
+
+    for (const toolCall of message.tool_calls) {
+      const functionName = toolCall.function.name
+      const functionArgs = JSON.parse(toolCall.function.arguments)
+      const functionResult = await executeToolCall(functionName, functionArgs)
+
+      toolCallLog.push({
+        function: functionName,
+        args: functionArgs,
+        result: functionResult
+      })
+
+      messages.push({
+        role: "tool",
+        tool_call_id: toolCall.id,
+        content: JSON.stringify(functionResult),
+      })
+    }
+
+    iterations++
+  }
+
+  // Firestore 원본으로 선택 결과를 재조회한 뒤에만 최종 견적을 반환한다.
+  const selectedParts = getSelectedComponents()
+  const checked = await verifyBuildAgainstDb({
+    components:selectedParts as any, budget:String(budget||""),
+    size:String(size||""), allowIntegratedGpu:purpose === "office",
+  })
+  if (checked.status === "fail") {
+    return NextResponse.json({
+      success:false,error:"AI가 선택한 부품의 DB 정보 또는 물리 조합이 검증에 실패했습니다.",verification:checked,
+    },{status:422})
+  }
+  const totalPrice = checked.price.total
+  const verifiedComponents = Object.fromEntries(
+    Object.entries(checked.canonicalComponents).map(([category,part])=>[
+      category,{...part,reason:selectedParts[category]?.reason || "DB 기준 후보 구성"},
+    ]),
+  )
+  return NextResponse.json({
+    success:true,
+    recommendation:{
+      build_name:`${purpose} 맞춤 PC`,total_price:totalPrice,
+      components:verifiedComponents,ai_summary:finalResponse,
+    },
+    verification:checked,
+    metadata:{
+      function_calls_count:iterations,
+      budget_target:Number.isFinite(bound)?bound:null,
+      budget_used_percent:Number.isFinite(bound)?Math.round(totalPrice/bound*100):null,
+    },
+  })
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    if (!process.env.OPENAI_API_KEY) {
+      return NextResponse.json({ error: "OpenAI API 키가 설정되지 않았습니다." }, { status: 500 })
+    }
+
+    const requestData = await request.json()
+
+    // 분석 요청인 경우 (이미 선택된 부품 분석)
+    if (requestData.requestType === "analysis" && requestData.components) {
+      return await handleAnalysisRequest(requestData)
+    }
+
+    // AI 부품 선택 요청인 경우 (함수 호출 방식)
+    if (requestData.requestType === "ai_selection") {
+      return await handleAISelectionRequest(requestData)
+    }
+
+    // 기존 호환 - budget_range 또는 budget 사용
+    const budget = requestData.budget_range || requestData.budget
+    if (!requestData.purpose || !budget) {
+      return NextResponse.json({ error: "필수 정보가 누락되었습니다. (purpose, budget 필요)" }, { status: 400 })
+    }
+
+    // AI 부품 선택 방식으로 리다이렉트
+    return await handleAISelectionRequest({ ...requestData, budget })
+  } catch (error) {
+    console.error("AI 추천 오류:", error)
+    return NextResponse.json(
+      {
+        success: false,
+        error: "AI 추천 중 오류가 발생했습니다.",
+        details: error instanceof Error ? error.message : String(error),
+      },
+      { status: 500 }
+    )
+  }
+}
+
+
+        
+==================================================
+FILE: app/api/ai-recommend/route.ts
+==================================================
+
+import { NextResponse } from "next/server"
+
+/**
+ * 과거 실험용 엔드포인트는 AI 생성 100점 점수와 검증되지 않은 부품 출력을 사용했으므로
+ * 검증된 /api/ai-recommend-with-tools 경로로 통일한다.
+ * 클라이언트는 새 경로를 통해 DB ID·가격·규격 검사 후 추천을 요청해야 한다.
+ */
+export async function POST() {
+  return NextResponse.json({
+    success:false,
+    error:"이전 AI 견적 API는 근거 없는 점수 및 검증되지 않은 추천을 방지하기 위해 비활성화되었습니다. /api/ai-recommend-with-tools를 사용하세요.",
+    replacement:"/api/ai-recommend-with-tools",
+  }, {status:410,headers:{"Cache-Control":"no-store"}})
+}
+
+
+        
+==================================================
+FILE: lib/ai-tool-functions.ts
+==================================================
+
+// AI 함수 실행 로직
+
+import { fetchComponentsByCategoryWithEnhancedCache } from "./firebase-cache-enhanced"
+import { isEligibleComponent, type BuildCategory } from "./component-normalization"
+import { 
+  findCpuBenchmark, 
+  findGpuBenchmark, 
+  ssdBenchmarks, 
+  memoryBenchmarks,
+  getCpuSocket,
+  findSsdBenchmark,
+  findMemoryBenchmark
+} from "./benchmark-data"
+
+// AI가 선택한 부품을 저장하는 임시 저장소
+const selectedComponents: Record<string, { id: string; name: string; price: number; reason: string }> = {}
+
+interface CompatibilityResult {
+  compatible: boolean
+  reason: string
+  warnings?: string[]
+}
+
+interface BenchmarkResult {
+  component_name: string
+  benchmark_type: string
+  results: any
+  source: string
+}
+
+interface PowerCalculation {
+  total_watts: number
+  recommended_psu_wattage: number
+  breakdown: { category: string; watts: number }[]
+  safety_margin: string
+}
+
+// 카테고리에서 부품 검색하는 헬퍼 함수
+async function findComponentById(componentId: string): Promise<any | null> {
+  const categoryMap: Record<string, string> = {
+    cpu: "CPU",
+    vga: "VGA", 
+    memory: "메모리",
+    ssd: "SSD",
+    mb: "메인보드",
+    power: "파워",
+    case: "케이스",
+    cooler: "쿨러",
+  }
+
+  for (const [key, categoryName] of Object.entries(categoryMap)) {
+    try {
+      const components = await fetchComponentsByCategoryWithEnhancedCache(categoryName)
+      const found = components.find(
+        (c: any) => c.id === componentId || c.name?.toLowerCase().includes(componentId.toLowerCase())
+      )
+      if (found) {
+        return { ...found, categoryKey: key }
+      }
+    } catch (e) {
+      // 카테고리 검색 실패시 다음으로
+    }
+  }
+  return null
+}
+
+export async function executeToolCall(toolName: string, args: any): Promise<any> {
+  console.log(`[Tool Execution] ${toolName}`, args)
+
+  try {
+    switch (toolName) {
+      case "search_components":
+        return await searchComponents(args)
+
+      case "select_component":
+        return await selectComponent(args)
+
+      case "get_component_specs":
+        return await getComponentSpecs(args.component_id)
+
+      case "check_compatibility":
+        return await checkCompatibility(args.component_a_id, args.component_b_id)
+
+      case "get_benchmark_data":
+        return await getBenchmarkData(args.component_id, args.benchmark_type)
+
+      case "calculate_total_power":
+        return await calculateTotalPower(args.component_ids)
+
+      case "get_price_trend":
+        return await getPriceTrend(args.component_id)
+
+      case "find_alternative_components":
+        return await findAlternatives(args.component_id, args.price_range_percent || 10)
+
+      default:
+        throw new Error(`Unknown tool: ${toolName}`)
+    }
+  } catch (error) {
+    console.error(`[Tool Error] ${toolName}:`, error)
+    return {
+      error: true,
+      message: error instanceof Error ? error.message : "Unknown error",
+      tool: toolName,
+    }
+  }
+}
+
+// 부품 검색 함수 (AI가 호출)
+async function searchComponents(args: {
+  category: string
+  min_price?: number
+  max_price?: number
+  socket?: string
+  purpose?: string
+  limit?: number
+}): Promise<any> {
+  const { category, min_price = 0, max_price = 10000000, socket, purpose, limit = 5 } = args
+
+  console.log(`[v0] 부품 검색: ${category}, 가격: ${min_price}-${max_price}, 소켓: ${socket || "N/A"}`)
+
+  const categoryMap: Record<string, string> = {
+    cpu: "CPU",
+    vga: "VGA",
+    memory: "메모리",
+    ssd: "SSD",
+    mb: "메인보드",
+    power: "파워",
+    case: "케이스",
+    cooler: "쿨러",
+  }
+
+  const firebaseCategory = categoryMap[category.toLowerCase()]
+  if (!firebaseCategory) {
+    return { error: true, message: `알 수 없는 카테고리: ${category}` }
+  }
+
+  try {
+    const allComponents = await fetchComponentsByCategoryWithEnhancedCache(firebaseCategory)
+    console.log(`[v0] ${firebaseCategory} 전체 부품 수: ${allComponents.length}`)
+
+    // AI가 후보를 받기 전에 유형을 확인한다. 가격 확장에서도 동일한 풀 사용.
+    const eligibleComponents=allComponents.filter(c=>isEligibleComponent(category.toLowerCase() as BuildCategory,c))
+    console.log(`[v0] ${category} 실제 부품 적격: ${eligibleComponents.length}/${allComponents.length}`)
+    // 가격 필터링
+    let filtered = eligibleComponents.filter(
+      (c: any) => c.price >= min_price && c.price <= max_price
+    )
+    console.log(`[v0] ${firebaseCategory} 가격 필터 후: ${filtered.length}개 (${min_price}~${max_price}원)`)
+
+    // 가격 필터 결과가 너무 적으면 범위를 확장
+    if (filtered.length < 3 && eligibleComponents.length > 0) {
+      console.log(`[v0] ⚠️ 가격 필터 결과가 적음, 범위 2배 확장`)
+      const expandedMin = Math.max(0, min_price * 0.5)
+      const expandedMax = max_price * 2
+      filtered = eligibleComponents.filter(
+        (c: any) => c.price >= expandedMin && c.price <= expandedMax
+      )
+      console.log(`[v0] 확장된 가격 범위 (${expandedMin}~${expandedMax}원): ${filtered.length}개`)
+    }
+
+    // 메인보드 소켓 필터링
+    if (category === "mb" && socket) {
+      filtered = filtered.filter((c: any) => {
+        const name = (c.name || "").toLowerCase()
+        const specs = (c.specs || c.description || "").toLowerCase()
+        
+        if (socket === "LGA1700") {
+          return name.includes("b760") || name.includes("z790") || name.includes("h770") || specs.includes("lga1700")
+        } else if (socket === "LGA1200") {
+          return name.includes("b560") || name.includes("z590") || name.includes("h510") || specs.includes("lga1200")
+        } else if (socket === "AM5") {
+          return name.includes("b650") || name.includes("x670") || name.includes("a620") || specs.includes("am5")
+        } else if (socket === "AM4") {
+          return name.includes("b550") || name.includes("x570") || name.includes("b450") || specs.includes("am4")
+        }
+        return true
+      })
+    }
+
+    // 벤치마크 점수 추가 및 정렬
+    const withBenchmarks = filtered.map((c: any) => {
+      let benchmarkScore = 0
+      let benchmarkInfo = null
+
+      if (category === "cpu") {
+        const bench = findCpuBenchmark(c.name)
+        if (bench) {
+          benchmarkScore = bench.cpuMark
+          benchmarkInfo = { cpuMark: bench.cpuMark, value: bench.value }
+        }
+      } else if (category === "vga") {
+        const bench = findGpuBenchmark(c.name)
+        if (bench) {
+          benchmarkScore = bench.g3dMark
+          benchmarkInfo = { g3dMark: bench.g3dMark, value: bench.value }
+        }
+      } else if (category === "ssd") {
+        const bench = findSsdBenchmark(c.name)
+        if (bench) {
+          benchmarkScore = bench.readSpeed
+          benchmarkInfo = { readSpeed: bench.readSpeed, writeSpeed: bench.writeSpeed }
+        }
+      } else if (category === "memory") {
+        const bench = findMemoryBenchmark(c.name + " " + (c.specs || ""))
+        if (bench) {
+          benchmarkScore = bench.transferSpeed
+          benchmarkInfo = { transferSpeed: bench.transferSpeed }
+        }
+      }
+
+      return {
+        ...c,
+        benchmarkScore,
+        benchmarkInfo,
+        hasBenchmark: benchmarkScore > 0
+      }
+    })
+
+    // 정렬: 벤치마크 있는 부품 우선, 용도별 최적화
+    withBenchmarks.sort((a: any, b: any) => {
+      // 벤치마크 데이터 존재 여부 (50점)
+      let scoreA = a.hasBenchmark ? 50 : 0
+      let scoreB = b.hasBenchmark ? 50 : 0
+
+      // 벤치마크 점수 반영
+      if (category === "cpu" || category === "vga") {
+        scoreA += Math.min(a.benchmarkScore / 500, 50)
+        scoreB += Math.min(b.benchmarkScore / 500, 50)
+      }
+
+      // 용도별 추가 점수
+      if (purpose === "gaming" && category === "vga") {
+        const nameA = (a.name || "").toLowerCase()
+        const nameB = (b.name || "").toLowerCase()
+        if (nameA.includes("rtx 4090")) scoreA += 30
+        else if (nameA.includes("rtx 4080")) scoreA += 25
+        else if (nameA.includes("rtx 4070")) scoreA += 20
+        if (nameB.includes("rtx 4090")) scoreB += 30
+        else if (nameB.includes("rtx 4080")) scoreB += 25
+        else if (nameB.includes("rtx 4070")) scoreB += 20
+      }
+
+      return scoreB - scoreA
+    })
+
+    console.log(`[v0] ${firebaseCategory} 정렬 완료, 상위 ${limit}개 반환`)
+
+    // 상위 N개 반환
+    const topComponents = withBenchmarks.slice(0, limit).map((c: any) => ({
+      id: c.id,
+      name: c.name,
+      price: c.price,
+      specs: c.specs || c.description || "",
+      benchmarkScore: c.benchmarkScore,
+      benchmarkInfo: c.benchmarkInfo,
+      hasBenchmark: c.hasBenchmark,
+      socket: category === "cpu" ? getCpuSocket(c.name) : undefined
+    }))
+
+    console.log(`[v0] 검색 결과: ${category} ${topComponents.length}개 발견`)
+
+    return {
+      category,
+      found: topComponents.length,
+      components: topComponents,
+      filter_applied: { min_price, max_price, socket, purpose }
+    }
+  } catch (error) {
+    console.log(`[v0] 검색 실패: ${category} - ${error}`)
+    return { error: true, message: `부품 검색 실패: ${error}` }
+  }
+}
+
+// 부품 선택 함수 (AI가 호출)
+async function selectComponent(args: {
+  category: string
+  component_id: string
+  component_name: string
+  reason: string
+}): Promise<any> {
+  const { category, component_id, component_name, reason } = args
+
+  console.log(`[v0] 부품 선택 시도: ${category} - ${component_name}`)
+
+  // 부품 정보 조회
+  const component = await findComponentById(component_id) || await findComponentById(component_name)
+  
+  if (!component) {
+    console.log(`[v0] 부품을 찾을 수 없음: ${component_name}`)
+    return { error: true, message: `부품을 찾을 수 없습니다: ${component_name}` }
+  }
+
+  if (component.categoryKey !== category || !isEligibleComponent(category as BuildCategory,component)) {
+    return {error:true,message:`부품 유형이 ${category} 슬롯과 일치하지 않아 선택할 수 없습니다: ${component.name}`}
+  }
+  // 선택 저장
+  selectedComponents[category] = {
+    id: component.id || component_id,
+    name: component.name || component_name,
+    price: component.price || 0,
+    reason
+  }
+
+  console.log(`[v0] 부품 선택 완료: ${category} - ${component.name} (${component.price}원)`)
+
+  // 벤치마크 정보 추가
+  let benchmarkInfo = null
+  if (category === "cpu") {
+    const bench = findCpuBenchmark(component.name)
+    if (bench) benchmarkInfo = { cpuMark: bench.cpuMark }
+  } else if (category === "vga") {
+    const bench = findGpuBenchmark(component.name)
+    if (bench) benchmarkInfo = { g3dMark: bench.g3dMark }
+  } else if (category === "ssd") {
+    const bench = findSsdBenchmark(component.name)
+    if (bench) benchmarkInfo = { readSpeed: bench.readSpeed }
+  } else if (category === "memory") {
+    const bench = findMemoryBenchmark(component.name)
+    if (bench) benchmarkInfo = { transferSpeed: bench.transferSpeed }
+  }
+
+  return {
+    success: true,
+    selected: {
+      category,
+      id: component.id,
+      name: component.name,
+      price: component.price,
+      reason,
+      benchmarkInfo
+    },
+    message: `${category} 선택 완료: ${component.name}`
+  }
+}
+
+// 선택된 부품 목록 반환
+export function getSelectedComponents() {
+  return selectedComponents
+}
+
+// 선택 초기화
+export function clearSelectedComponents() {
+  for (const key in selectedComponents) {
+    delete selectedComponents[key]
+  }
+}
+
+async function getComponentSpecs(componentId: string): Promise<any> {
+  const component = await findComponentById(componentId)
+  
+  if (component) {
+    return {
+      id: component.id,
+      name: component.name,
+      category: component.category,
+      price: component.price,
+      specs: component.specs || "스펙 정보 없음",
+      performance_rating: component.performance_rating || 75,
+      value_rating: component.value_rating || 75,
+    }
+  }
+
+  return { error: true, message: "부품을 찾을 수 없습니다" }
+}
+
+async function checkCompatibility(componentAId: string, componentBId: string): Promise<CompatibilityResult> {
+  const compA = await findComponentById(componentAId)
+  const compB = await findComponentById(componentBId)
+
+  if (!compA || !compB) {
+    return {
+      compatible: false,
+      reason: "부품 정보를 찾을 수 없습니다",
+    }
+  }
+
+  const categoryA = compA.category?.toLowerCase() || compA.categoryKey
+  const categoryB = compB.category?.toLowerCase() || compB.categoryKey
+
+  // CPU + 메인보드 호환성
+  if (
+    (categoryA === "cpu" && categoryB === "메인보드") ||
+    (categoryA === "메인보드" && categoryB === "cpu") ||
+    (categoryA === "cpu" && categoryB === "mb") ||
+    (categoryA === "mb" && categoryB === "cpu")
+  ) {
+    const cpu = categoryA.includes("cpu") ? compA : compB
+    const mb = categoryA.includes("cpu") ? compB : compA
+
+    const cpuSocket = extractSocket((cpu.name || "") + " " + (cpu.specs || ""))
+    const mbSocket = extractSocket((mb.name || "") + " " + (mb.specs || ""))
+
+    if (cpuSocket && mbSocket && cpuSocket !== mbSocket) {
+      return {
+        compatible: false,
+        reason: `소켓 불일치: CPU(${cpuSocket}) vs 메인보드(${mbSocket})`,
+      }
+    }
+  }
+
+  // 파워 서플라이 용량 체크
+  if (categoryA === "파워" || categoryA === "power" || categoryB === "파워" || categoryB === "power") {
+    const psu = (categoryA === "파워" || categoryA === "power") ? compA : compB
+    const other = (categoryA === "파워" || categoryA === "power") ? compB : compA
+
+    const psuWattage = Number.parseInt((psu.name || "").match(/(\d+)W/i)?.[1] || "0")
+    const estimatedPower = estimateComponentPower(other)
+
+    if (psuWattage > 0 && estimatedPower > psuWattage * 0.8) {
+      return {
+        compatible: false,
+        reason: `파워 부족: 예상 소비 전력(${estimatedPower}W) vs 파워 용량(${psuWattage}W)`,
+        warnings: ["파워 용량을 최소 20% 여유있게 선택하는 것을 권장합니다"],
+      }
+    }
+  }
+
+  return {
+    compatible: true,
+    reason: "호환 가능",
+  }
+}
+
+function extractSocket(text: string): string | null {
+  const socketPatterns = [/AM5/i, /AM4/i, /LGA\s*1700/i, /LGA\s*1200/i, /LGA\s*1151/i, /LGA\s*2066/i, /TR4/i, /sTRX4/i]
+
+  for (const pattern of socketPatterns) {
+    const match = text.match(pattern)
+    if (match) {
+      return match[0].toUpperCase().replace(/\s+/g, "")
+    }
+  }
+
+  return null
+}
+
+async function getBenchmarkData(componentId: string, benchmarkType: string): Promise<BenchmarkResult> {
+  const component = await findComponentById(componentId)
+
+  if (component) {
+    const categoryKey = component.categoryKey || component.category?.toLowerCase()
+    const componentName = component.name || componentId
+    
+    // 카테고리별 벤치마크 검색
+    let benchmark = null
+    
+    if (categoryKey === "cpu" || categoryKey === "CPU") {
+      const cpuBench = findCpuBenchmark(componentName)
+      if (cpuBench) {
+        benchmark = {
+          cpuMark: cpuBench.cpuMark,
+          value: cpuBench.value,
+          priceUSD: cpuBench.priceUSD
+        }
+      }
+    } else if (categoryKey === "vga" || categoryKey === "VGA" || categoryKey === "gpu") {
+      const gpuBench = findGpuBenchmark(componentName)
+      if (gpuBench) {
+        benchmark = {
+          g3dMark: gpuBench.g3dMark,
+          value: gpuBench.value,
+          priceUSD: gpuBench.priceUSD
+        }
+      }
+    } else if (categoryKey === "ssd" || categoryKey === "SSD" || categoryKey === "storage") {
+      const normalizedName = componentName.toLowerCase()
+      for (const [key, value] of Object.entries(ssdBenchmarks)) {
+        if (normalizedName.includes(key) || key.includes(normalizedName)) {
+          benchmark = value
+          break
+        }
+      }
+    } else if (categoryKey === "memory" || categoryKey === "메모리" || categoryKey === "ram") {
+      const normalizedName = componentName.toLowerCase()
+      for (const [key, value] of Object.entries(memoryBenchmarks)) {
+        if (normalizedName.includes(key)) {
+          benchmark = value
+          break
+        }
+      }
+    }
+
+    if (benchmark) {
+      return {
+        component_name: componentName,
+        benchmark_type: benchmarkType,
+        results: benchmark,
+        source: "database",
+      }
+    }
+
+    // 벤치마크 데이터가 없으면 추정치 생성
+    return {
+      component_name: componentName,
+      benchmark_type: benchmarkType,
+      results: generateEstimatedBenchmark(component, benchmarkType),
+      source: "estimated",
+    }
+  }
+
+  return {
+    component_name: "Unknown",
+    benchmark_type: benchmarkType,
+    results: null,
+    source: "error",
+  }
+}
+
+async function calculateTotalPower(componentIds: string[]): Promise<PowerCalculation> {
+  const breakdown: { category: string; watts: number }[] = []
+  let totalWatts = 0
+
+  for (const componentId of componentIds) {
+    const comp = await findComponentById(componentId)
+    if (comp) {
+      const watts = estimateComponentPower(comp)
+      breakdown.push({
+        category: comp.category || comp.categoryKey,
+        watts: watts,
+      })
+      totalWatts += watts
+    }
+  }
+
+  const recommendedWattage = Math.ceil((totalWatts * 1.3) / 50) * 50
+
+  return {
+    total_watts: totalWatts,
+    recommended_psu_wattage: recommendedWattage,
+    breakdown: breakdown,
+    safety_margin: "30% 여유분 포함",
+  }
+}
+
+async function getPriceTrend(componentId: string): Promise<any> {
+  const component = await findComponentById(componentId)
+  
+  return {
+    component_id: componentId,
+    component_name: component?.name || "Unknown",
+    current_price: component?.price || null,
+    trend: "stable",
+    price_history: [],
+    note: "가격 추이 데이터 수집 중",
+  }
+}
+
+async function findAlternatives(componentId: string, priceRangePercent: number): Promise<any> {
+  const component = await findComponentById(componentId)
+
+  if (component) {
+    return {
+      original_component: {
+        id: component.id,
+        name: component.name,
+        price: component.price,
+      },
+      alternatives: [],
+      note: "대체 부품 추천 기능 개발 중",
+    }
+  }
+
+  return { alternatives: [], error: "부품을 찾을 수 없습니다" }
+}
+
+function estimateComponentPower(component: any): number {
+  const text = ((component.name || "") + " " + (component.specs || "")).toLowerCase()
+
+  // TDP 또는 전력 정보 추출
+  const tdpMatch = text.match(/(\d+)\s*w(?:att)?/i)
+  if (tdpMatch) {
+    return Number.parseInt(tdpMatch[1])
+  }
+
+  // 카테고리별 기본 추정치
+  const categoryKey = component.categoryKey || component.category?.toLowerCase() || ""
+  const defaultPower: Record<string, number> = {
+    cpu: 150,
+    vga: 250,
+    메모리: 10,
+    memory: 10,
+    ssd: 5,
+    메인보드: 50,
+    mb: 50,
+    쿨러: 10,
+    cooler: 10,
+    케이스: 0,
+    case: 0,
+    파워: 0,
+    power: 0,
+  }
+
+  return defaultPower[categoryKey] || 50
+}
+
+// 벤치마크 추정치 생성
+function generateEstimatedBenchmark(component: any, benchmarkType: string): any {
+  const performanceRating = component.performance_rating || 70
+
+  if (benchmarkType.includes("gaming")) {
+    const baseFps = performanceRating * 1.5
+    return {
+      average_fps: Math.round(baseFps),
+      min_fps: Math.round(baseFps * 0.8),
+      max_fps: Math.round(baseFps * 1.2),
+      note: "성능 점수 기반 추정치",
+    }
+  }
+
+  if (benchmarkType === "productivity" || benchmarkType === "rendering") {
+    return {
+      score: Math.round(performanceRating * 100),
+      relative_performance: performanceRating >= 85 ? "높음" : performanceRating >= 70 ? "중간" : "낮음",
+      note: "성능 점수 기반 추정치",
+    }
+  }
+
+  return {
+    score: performanceRating,
+    note: "벤치마크 데이터 수집 필요",
+  }
+}
+
+
+        
+==================================================
+FILE: lib/preset-based-recommender.ts
+==================================================
+
+import { findMatchingPresets, type ExpertPreset } from "./expert-presets"
+import type { FirebaseComponentData } from "./fetch-components"
+import { findCpuBenchmark, findGpuBenchmark, getCpuSocket } from "./benchmark-data-updated"
+import { rankComponentsForRecommendation } from "./recommendation-ranking"
+import { validateRecommendedBuild, budgetLimit } from "./recommendation-build-validator"
+import { normalizeComponent, isEligibleComponent, type BuildCategory } from "./component-normalization"
+
+interface ComponentMatch {
+  component: FirebaseComponentData
+  matchScore: number
+}
+
+/** 제품 모델의 숫자+접미사가 같아야 한다. 'Ryzen 7' 같은 계열만으로 다른 CPU를 선택하지 않음. */
+function isCpuModelMatch(wanted: string, actual: string): boolean {
+  const model = (text: string) => {
+    const normalized = text.toLowerCase().replace(/\s+/g, "")
+    const found = normalized.match(/(\d{3,5}(?:x3d|ks|kf|xt|x|g|f|k|t)?)(?![a-z0-9])/i)
+    return found?.[1] || ""
+  }
+  const expected = model(wanted)
+  if (!expected || model(actual) !== expected) return false
+  const expectedIntel = /(?:intel|인텔|\bi[3579]|ultra|울트라)/i.test(wanted)
+  const expectedAmd = /(?:ryzen|라이젠|amd)/i.test(wanted)
+  if (expectedIntel && !/(?:intel|인텔|\bi[3579]|ultra|울트라)/i.test(actual)) return false
+  if (expectedAmd && !/(?:ryzen|라이젠|amd)/i.test(actual)) return false
+  return true
+}
+
+function isGpuModelMatch(wanted: string, actual: string): boolean {
+  const key = (text: string) => {
+    const compact = text.toLowerCase().replace(/\s+/g, "")
+    const match = compact.match(/(rtx|gtx|rx)(\d{3,4})(ti|super|xtx|xt)?/)
+    if (match) return `${match[1]}${match[2]}${match[3] || ""}`
+    const arc = compact.match(/(?:arc|아크)([ab]\d{3})/)
+    return arc ? `arc${arc[1]}` : ""
+  }
+  return Boolean(key(wanted)) && key(wanted) === key(actual)
+}
+
+function getReliableCpuSocket(name: string): string {
+  const lower = name.toLowerCase()
+  // 구형 getCpuSocket()의 X3D/숫자 부분 문자열 오판을 방지한다.
+  const ryzen = lower.match(/(?:라이젠|ryzen)\s*[- ]?[3579][^\d]{0,15}(\d{4})/i)
+  if (ryzen) {
+    const model = Number(ryzen[1])
+    if (model >= 9000 && model < 10000) return "AM5"
+    if (model >= 7000 && model < 8000) return "AM5"
+    if (model >= 3000 && model < 6000) return "AM4"
+  }
+  const intel = lower.match(/(?:core|코어|i[3579]|울트라|ultra)[^\d]{0,15}(\d{3,5})/i)
+  if (/(?:ultra|울트라)/i.test(lower)) return "LGA1851"
+  if (intel) {
+    const n = intel[1]
+    const generation = n.length === 5 ? Number(n.slice(0, 2)) : Number(n.slice(0, 2))
+    if (generation >= 12 && generation <= 14) return "LGA1700"
+    if (generation >= 10 && generation <= 11) return "LGA1200"
+  }
+  return getCpuSocket(name)
+}
+
+// CPU 이름 매칭 (유사도 점수)
+function matchCpuName(presetCpu: string, componentName: string): number {
+  // 공백 제거본과 원본 소문자 둘 다 사용
+  const presetRaw  = presetCpu.toLowerCase()
+  const preset     = presetRaw.replace(/\s+/g, "")
+  const compRaw    = componentName.toLowerCase()
+  const component  = compRaw.replace(/\s+/g, "")
+
+  let score = 0
+
+  // ── Intel Core (i시리즈) 매칭 ──
+  if (preset.includes("i3") && component.includes("i3")) score += 50
+  if (preset.includes("i5") && component.includes("i5")) score += 50
+  if (preset.includes("i7") && component.includes("i7")) score += 50
+  if (preset.includes("i9") && component.includes("i9")) score += 50
+
+  // ── Intel Core Ultra 매칭 (공백 있는 "울트라 5 / 울트라 7" 포함) ──
+  const isUltra5 = presetRaw.includes("울트라 5") || presetRaw.includes("ultra 5") ||
+                   preset.includes("울트라5")      || preset.includes("ultra5")
+  const isUltra7 = presetRaw.includes("울트라 7") || presetRaw.includes("ultra 7") ||
+                   preset.includes("울트라7")      || preset.includes("ultra7")
+  const isUltra9 = presetRaw.includes("울트라 9") || presetRaw.includes("ultra 9") ||
+                   preset.includes("울트라9")      || preset.includes("ultra9")
+
+  if (isUltra5 && (component.includes("ultra") || compRaw.includes("울트라")) && component.includes("5")) score += 50
+  if (isUltra7 && (component.includes("ultra") || compRaw.includes("울트라")) && component.includes("7")) score += 50
+  if (isUltra9 && (component.includes("ultra") || compRaw.includes("울트라")) && component.includes("9")) score += 50
+
+  // ── AMD Ryzen 매칭 (공백 있는 "라이젠 5 / 7" 포함) ──
+  const isR3 = presetRaw.includes("라이젠 3") || presetRaw.includes("ryzen 3") || preset.includes("라이젠3") || preset.includes("ryzen3")
+  const isR5 = presetRaw.includes("라이젠 5") || presetRaw.includes("ryzen 5") || preset.includes("라이젠5") || preset.includes("ryzen5")
+  const isR7 = presetRaw.includes("라이젠 7") || presetRaw.includes("ryzen 7") || preset.includes("라이젠7") || preset.includes("ryzen7")
+  const isR9 = presetRaw.includes("라이젠 9") || presetRaw.includes("ryzen 9") || preset.includes("라이젠9") || preset.includes("ryzen9")
+
+  if (isR3 && (component.includes("ryzen") || compRaw.includes("라이젠")) && component.includes("3")) score += 50
+  if (isR5 && (component.includes("ryzen") || compRaw.includes("라이젠")) && component.includes("5")) score += 50
+  if (isR7 && (component.includes("ryzen") || compRaw.includes("라이젠")) && component.includes("7")) score += 50
+  if (isR9 && (component.includes("ryzen") || compRaw.includes("라이젠")) && component.includes("9")) score += 50
+
+  // ── 모델 번호 매칭 (4자리 이상 숫자 우선) ──
+  const presetNumbers = preset.match(/\d+/g) || []
+  const componentNumbers = component.match(/\d+/g) || []
+
+  for (const pNum of presetNumbers) {
+    for (const cNum of componentNumbers) {
+      if (pNum.length >= 3 && pNum === cNum) score += 25       // 정확히 일치 (265, 7500 등)
+      else if (pNum === cNum) score += 15                       // 짧은 숫자 일치
+      else if (pNum.length >= 3 && Math.abs(Number.parseInt(pNum) - Number.parseInt(cNum)) <= 50) score += 8
+    }
+  }
+
+  // ── 접미사 매칭 ──
+  if (preset.includes("x3d") && component.includes("x3d")) score += 35
+  if (preset.endsWith("f")   && component.includes("f"))   score += 8
+  if (preset.includes("k")   && component.includes("k") && !component.includes("sk")) score += 8
+
+  return score
+}
+
+// GPU 이름 매칭
+function matchGpuName(presetGpu: string, componentName: string): number {
+  const preset = presetGpu.toLowerCase().replace(/\s+/g, "")
+  const component = componentName.toLowerCase().replace(/\s+/g, "")
+
+  let score = 0
+
+  // 내장 그래픽
+  if (preset.includes("내장") || preset.includes("integrated")) {
+    return 0 // 내장 그래픽은 별도 VGA 불필요
+  }
+
+  // NVIDIA RTX 매칭 (개선)
+  if (preset.includes("rtx") || preset.includes("지포스")) {
+    if (component.includes("rtx") || component.includes("geforce") || component.includes("지포스")) score += 45
+
+    const presetModel = preset.match(/rtx\s*(\d{4})/i)?.[1] // 4자리 (3060, 4090 등)
+    const componentModel = component.match(/rtx\s*(\d{4})/i)?.[1]
+
+    if (presetModel && componentModel) {
+      const diff = Math.abs(Number.parseInt(presetModel) - Number.parseInt(componentModel))
+      if (diff === 0) score += 40
+      else if (diff <= 10) score += 25 // 3060 vs 3070
+      else if (diff <= 100) score += 15 // 3060 vs 3050
+    }
+
+    // Ti/Super 매칭
+    if ((preset.includes("ti") && component.includes("ti")) || 
+        (preset.includes("super") && component.includes("super"))) {
+      score += 20
+    }
+  }
+
+  // NVIDIA GTX 매칭
+  if (preset.includes("gtx")) {
+    if (component.includes("gtx")) score += 50
+
+    const presetModel = preset.match(/gtx\s*(\d+)/)?.[1]
+    const componentModel = component.match(/gtx\s*(\d+)/)?.[1]
+
+    if (presetModel && componentModel && presetModel === componentModel) score += 40
+  }
+
+  // AMD Radeon 매칭
+  if (preset.includes("rx")) {
+    if (component.includes("rx") || component.includes("radeon")) score += 50
+
+    const presetModel = preset.match(/rx\s*(\d+)/)?.[1]
+    const componentModel = component.match(/rx\s*(\d+)/)?.[1]
+
+    if (presetModel && componentModel) {
+      if (presetModel === componentModel) score += 40
+      else if (Math.abs(Number.parseInt(presetModel) - Number.parseInt(componentModel)) <= 100) score += 20
+    }
+  }
+
+  // Ti, XT, SUPER 매칭
+  if (preset.includes("ti") && component.includes("ti")) score += 15
+  if (preset.includes("xt") && component.includes("xt")) score += 15
+  if (preset.includes("super") && component.includes("super")) score += 15
+
+  return score
+}
+
+// 메모리 용량 매칭
+function matchRamCapacity(presetRam: string, componentName: string): number {
+  const presetSize = Number.parseInt(presetRam.match(/(\d+)gb/i)?.[1] || "0")
+  const componentSize = Number.parseInt(componentName.match(/(\d+)gb/i)?.[1] || "0")
+
+  if (presetSize === componentSize) return 100
+  if (Math.abs(presetSize - componentSize) <= 8) return 70
+  if (componentSize > presetSize) return 50 // 더 큰 용량은 허용
+  return 20
+}
+
+// 가격대·용도 기반 품질 등급 판별
+// "quality" : 150만원 이상 게이밍·크리에이티브·스트리밍 → 신뢰 브랜드/인증 부품 우선
+// "balanced": 100~150만원 또는 사무용 100만원 이상      → 중간 품질
+// "budget"  : 그 외 저가                                → 가성비 우선
+type QualityTier = "quality" | "balanced" | "budget"
+
+function getQualityTier(budget: string, purpose: string): QualityTier {
+  const highBudget = ["mid-b", "mid-c", "mid-d", "high"] // 150만원 이상
+  const midBudget  = ["mid-a"]                            // 100~150만원
+
+  if (highBudget.includes(budget) && purpose !== "office") return "quality"
+  if (midBudget.includes(budget)  && purpose !== "office") return "balanced"
+  if (highBudget.includes(budget) && purpose === "office") return "balanced"
+  return "budget"
+}
+
+// 프리셋 기반으로 실제 Firebase 부품 매칭
+export function matchComponentsFromPreset(
+  preset: ExpertPreset,
+  firebaseData: Record<string, FirebaseComponentData[]>,
+  size?: string,
+  budget?: string,
+  purpose?: string
+): Record<string, FirebaseComponentData> | null {
+  const result: Record<string, FirebaseComponentData> = {}
+  const tier: QualityTier = getQualityTier(budget ?? "mid-low", purpose ?? "gaming")
+
+  // 부품 DB 추천순에서 검증한 '핵심 부품 여부' 판정을 추천 견적에도 재사용한다.
+  // 설명(description)은 부속품 안내가 섞여 있으므로 제품 유형 판단에 사용하지 않는다.
+  const filtered: Record<string, FirebaseComponentData[]> = {}
+  const categoryKeys: Record<string, BuildCategory> = {Cpu:'cpu',Vga:'vga','M.B':'mb',Memory:'memory',SSD:'ssd',Power:'power',Case:'case',Cooler:'cooler'}
+  for (const [key, items] of Object.entries(firebaseData)) {
+    const evaluated = rankComponentsForRecommendation(items, key)
+    filtered[key] = evaluated
+      .filter(item => item.tier !== "excluded" && Number.isFinite(item.component.price) && item.component.price >= 10000 && (!categoryKeys[key] || isEligibleComponent(categoryKeys[key],item.component)))
+      .map(item => item.component)
+  }
+
+  console.log(`[v0] 프리셋 매칭 시작: ${preset.id} (${preset.cpu}, ${preset.gpu}) | 품질등급=${tier}`)
+
+  // 1. CPU 매칭 (임계값: 50점 - 개선된 알고리즘으로 충분히 도달 가능)
+  const cpuComponents = filtered.Cpu || []
+  const cpuMatches: ComponentMatch[] = cpuComponents
+    .map((comp) => ({
+      component: comp,
+      matchScore: matchCpuName(preset.cpu, comp.name),
+    }))
+    .filter((m) => m.matchScore >= 50 && isCpuModelMatch(preset.cpu, m.component.name))
+    .sort((a, b) => b.matchScore - a.matchScore || a.component.price - b.component.price)
+
+  if (cpuMatches.length > 0) {
+    result.cpu = cpuMatches[0].component
+    console.log(`[v0] ✅ CPU 매칭 성공: ${preset.cpu} -> ${result.cpu.name} (점수: ${cpuMatches[0].matchScore})`)
+  } else {
+    // 디버깅: 상위 3개 점수 출력
+    const topCpus = cpuComponents
+      .map(c => ({ name: c.name, score: matchCpuName(preset.cpu, c.name) }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 3)
+    console.log(`[v0] ❌ CPU 매칭 실패: ${preset.cpu}`)
+    console.log(`[v0] 최고 점수 3개:`, topCpus)
+    return null
+  }
+
+  // 2. GPU 매칭 (내장 그래픽이 아닌 경우만, 임계값: 60점)
+  if (!preset.gpu.includes("내장")) {
+    const gpuComponents = filtered.Vga || []
+    const gpuMatches: ComponentMatch[] = gpuComponents
+      .map((comp) => ({
+        component: comp,
+        matchScore: matchGpuName(preset.gpu, comp.name),
+      }))
+      .filter((m) => m.matchScore >= 60 && isGpuModelMatch(preset.gpu, m.component.name))
+      .sort((a, b) => b.matchScore - a.matchScore || a.component.price - b.component.price)
+
+    if (gpuMatches.length > 0) {
+      result.vga = gpuMatches[0].component
+      console.log(`[v0] ✅ GPU 매칭 성공: ${preset.gpu} -> ${result.vga.name} (점수: ${gpuMatches[0].matchScore})`)
+    } else {
+      const topGpus = gpuComponents
+        .map(c => ({ name: c.name, score: matchGpuName(preset.gpu, c.name) }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 3)
+      console.log(`[v0] ❌ GPU 매칭 실패: ${preset.gpu}`)
+      console.log(`[v0] 최고 점수 3개:`, topGpus)
+      return null
+    }
+  }
+
+  // 3. 메모리 매칭 (임계값: 40점)
+  const memoryComponents = filtered.Memory || []
+  const ramMatches: ComponentMatch[] = memoryComponents
+    .map((comp) => ({
+      component: comp,
+      matchScore: matchRamCapacity(preset.ram, comp.name),
+    }))
+    .filter((m) => m.matchScore > 40 && /ddr[345]/i.test(m.component.name + " " + (m.component.specs || "")))
+    .sort((a, b) => b.matchScore - a.matchScore || a.component.price - b.component.price)
+
+  const expectedSocket = getReliableCpuSocket(result.cpu.name)
+  const platformRamMatches = ramMatches.filter(m => {
+    const ramType = `${m.component.name} ${m.component.specs || ""}`.match(/ddr\s*([345])/i)?.[1]
+    return expectedSocket === "AM5" ? ramType === "5" : expectedSocket === "AM4" ? ramType === "4" : true
+  })
+  if (platformRamMatches.length > 0) {
+    result.memory = platformRamMatches[0].component
+    console.log(`[v0] RAM 매칭: ${preset.ram} -> ${result.memory.name} (점수: ${ramMatches[0].matchScore})`)
+  } else {
+    console.log(`[v0] RAM 매칭 실패: ${preset.ram}`)
+    return null
+  }
+
+  // 4. CPU 소켓에 맞는 메인보드 선택
+  const cpuSocket = getReliableCpuSocket(result.cpu.name)
+  console.log(`[v0] CPU 소켓 판별: ${result.cpu.name} -> ${cpuSocket}`)
+
+  const mbComponents = filtered["M.B"] || []
+  console.log(`[v0] 메인보드 전체 개수: ${mbComponents.length}`)
+  
+  // 소켓 호환성 매칭 (더 유연한 방식)
+  const mbMatches = mbComponents.filter((comp) => {
+    if (cpuSocket === "Unknown") return false
+    const text = `${comp.name} ${comp.specs || ""} ${comp.description || ""}`.toLowerCase()
+    
+    // 제품명이나 규격에 명시된 소켓/칩셋만 신뢰하며, 주변기기 설명은 판단에 사용하지 않는다.
+    if (!/(?:메인보드|motherboard|\b[abzxh]\d{3,4}\b|\b(?:lga\d{4}|am[45])\b)/i.test(`${comp.name} ${comp.specs || ""}`)) return false
+    // 소켓별 칩셋 매칭
+    if (cpuSocket === "LGA1700") {
+      return text.includes("lga1700") || text.includes("b760") || text.includes("z790") || 
+             text.includes("h770") || text.includes("b660") || text.includes("z690")
+    } else if (cpuSocket === "LGA1200") {
+      return text.includes("lga1200") || text.includes("b560") || text.includes("z590") || text.includes("h510")
+    } else if (cpuSocket === "LGA1851") {
+      return text.includes("lga1851") || /\b(?:b860|h810|z890|h870)(?:m|e)?\b/i.test(text)
+    } else if (cpuSocket === "AM5") {
+      return text.includes("am5") || /\b(?:b650|b850|x670|x870|a620|b840)(?:m|e)?\b/i.test(text)
+    } else if (cpuSocket === "AM4") {
+      return text.includes("am4") || /\b(?:b550|x570|b450|a520|x470)(?:m|e)?\b/i.test(text)
+    }
+    
+    return false
+  })
+
+  const selectedRamDdr = (`${result.memory.name} ${result.memory.specs || ""}`).match(/ddr\s*([345])/i)?.[1]
+  const ddrCompatibleMb = mbMatches.filter(comp => {
+    const text = `${comp.name} ${comp.specs || ""}`.toLowerCase()
+    // Mini-ITX 요청이면 M-ATX 보드로 조용히 대체하지 않는다.
+    if (size === "mini-itx" && !/(?:mini[- ]?itx|\bitx\b|[- ]i(?:\s|$))/i.test(comp.name)) return false
+    const boardDdr = text.match(/ddr\s*([345])/i)?.[1]
+    if (selectedRamDdr && boardDdr && boardDdr !== selectedRamDdr) return false
+    // AM5 플랫폼은 DDR5, AM4 플랫폼은 DDR4를 사용한다.
+    if (cpuSocket === "AM5" && selectedRamDdr !== "5") return false
+    if (cpuSocket === "AM4" && selectedRamDdr !== "4") return false
+    return true
+  })
+  console.log(`[v0] ${cpuSocket} 호환 메인보드: ${ddrCompatibleMb.length}개`)
+  
+  if (ddrCompatibleMb.length > 0) {
+    ddrCompatibleMb.sort((a, b) => a.price - b.price)
+    // quality 티어: 상위 칩셋(X670, Z790, B850) 우선, 없으면 중간 이상 선택
+    // balanced 티어: 중간 선택
+    // budget 티어: 가장 저렴한 것
+    let mbIdx: number
+    if (tier === "quality") {
+      const premiumMb = ddrCompatibleMb.filter(c => {
+        const n = `${c.name} ${c.specs || ""}`.toLowerCase()
+        return n.includes("x670") || n.includes("x870") || n.includes("z790") ||
+               n.includes("z890") || n.includes("b850") || n.includes("b760")
+      })
+      if (premiumMb.length > 0) {
+        premiumMb.sort((a, b) => a.price - b.price)
+        result.mb = premiumMb[0]
+      } else {
+        mbIdx = Math.floor(ddrCompatibleMb.length * 0.6)
+        result.mb = ddrCompatibleMb[Math.min(mbIdx, ddrCompatibleMb.length - 1)]
+      }
+    } else if (tier === "balanced") {
+      mbIdx = Math.floor(ddrCompatibleMb.length / 2)
+      result.mb = ddrCompatibleMb[mbIdx]
+    } else {
+      mbIdx = Math.floor(ddrCompatibleMb.length / 3)
+      result.mb = ddrCompatibleMb[mbIdx]
+    }
+    console.log(`[v0] ✅ 메인보드 [${tier}]: ${cpuSocket} -> ${result.mb?.name}`)
+  } else {
+    console.log(`[v0] ❌ ${cpuSocket} 호환 메인보드 또는 RAM 규격 불일치`)
+    return null
+  }
+
+  // 5. SSD 선택 — 품질 등급별 기준 적용
+  const ssdComponents = filtered.SSD || filtered.Ssd || filtered.ssd || []
+
+  if (ssdComponents.length > 0) {
+    const t = (c: FirebaseComponentData) =>
+      `${c.name} ${c.specs || ""} ${c.description || ""}`.toLowerCase()
+
+    // 신뢰 브랜드 필터 (quality/balanced 티어)
+    const trustedBrands = (c: FirebaseComponentData) => {
+      const name = c.name.toLowerCase()
+      return name.includes("samsung") || name.includes("삼성") ||
+             name.includes("sk hynix") || name.includes("hynix") ||
+             name.includes("western digital") || name.includes("wd") ||
+             name.includes("seagate") || name.includes("crucial") ||
+             name.includes("lexar") || name.includes("kingston") ||
+             name.includes("micron") || name.includes("corsair")
+    }
+
+    // SATA 어댑터·USB 컨트롤러와 같은 비SSD 제품은 목록에 있더라도 후보에서 제외한다.
+    // 2280 규격 필터 (데스크탑 표준)
+    const is2280 = (c: FirebaseComponentData) => {
+      const txt = t(c)
+      return txt.includes("2280") || (!txt.includes("2242") && !txt.includes("2230") && !txt.includes("2260"))
+    }
+
+    // NVMe + 500GB 이상 필터
+    const isNvme500 = (c: FirebaseComponentData) => {
+      const txt = t(c)
+      const nvme = txt.includes("nvme") || txt.includes("m.2") || txt.includes("m2")
+      const cap  = txt.includes("500gb") || txt.includes("512gb") ||
+                   txt.includes("1tb")   || txt.includes("2tb") || txt.includes("4tb")
+      return nvme && cap
+    }
+
+    const isNvmeAny = (c: FirebaseComponentData) => {
+      const txt = t(c)
+      return txt.includes("nvme") || txt.includes("m.2") || txt.includes("m2")
+    }
+
+    let pool: FirebaseComponentData[]
+
+    if (tier === "quality") {
+      // 신뢰브랜드 + 2280 + NVMe 500GB+ → 신뢰브랜드 + NVMe → NVMe 전체
+      const q1 = ssdComponents.filter(c => trustedBrands(c) && is2280(c) && isNvme500(c))
+      const q2 = ssdComponents.filter(c => trustedBrands(c) && isNvmeAny(c))
+      const q3 = ssdComponents.filter(c => isNvme500(c))
+      pool = q1.length > 0 ? q1 : q2.length > 0 ? q2 : q3.length > 0 ? q3 : ssdComponents
+      pool.sort((a, b) => a.price - b.price)
+      // 하위 30% 제외 — 가성비 최하위 배제
+      const pickIdx = Math.max(0, Math.floor(pool.length * 0.3))
+      result.ssd = pool[pickIdx] ?? pool[0]
+    } else if (tier === "balanced") {
+      // 2280 + NVMe → NVMe 전체
+      const b1 = ssdComponents.filter(c => is2280(c) && isNvme500(c))
+      const b2 = ssdComponents.filter(c => isNvmeAny(c))
+      pool = b1.length > 0 ? b1 : b2.length > 0 ? b2 : ssdComponents
+      pool.sort((a, b) => a.price - b.price)
+      result.ssd = pool[0]
+    } else {
+      // budget: 가장 저렴한 NVMe
+      const nvmePool = ssdComponents.filter(c => isNvmeAny(c))
+      pool = nvmePool.length > 0 ? nvmePool : ssdComponents
+      pool.sort((a, b) => a.price - b.price)
+      result.ssd = pool[0]
+    }
+
+    console.log(`[v0] ✅ SSD [${tier}]: ${result.ssd?.name} (${result.ssd?.price?.toLocaleString()}원)`)
+  } else {
+    console.log(`[v0] ❌ SSD 데이터 없음 (키: ${Object.keys(firebaseData).join(", ")})`)
+  }
+
+  // 6. 파워 선택 (정확한 CPU+GPU 전력 계산)
+  let cpuPower = 65
+  let gpuPower = 0
+  let basePower = 150 // MB, RAM, SSD, 팬 등
+  
+  // CPU 전력 계산
+  if (result.cpu) {
+    const cpuName = result.cpu.name.toLowerCase()
+    if (cpuName.includes("14900") || cpuName.includes("13900") || cpuName.includes("9950") || cpuName.includes("9900")) {
+      cpuPower = 250
+    } else if (cpuName.includes("i9") || cpuName.includes("9800") || cpuName.includes("7950") || cpuName.includes("7900")) {
+      cpuPower = 170
+    } else if (cpuName.includes("i7") || cpuName.includes("라이젠 7") || cpuName.includes("ryzen 7") || 
+               cpuName.includes("7800") || cpuName.includes("7700") || cpuName.includes("7500")) {
+      cpuPower = 120
+    } else {
+      cpuPower = 65
+    }
+  }
+  
+  // GPU 전력 계산 (RTX 5000 시���즈 포함)
+  if (result.vga) {
+    const gpuName = result.vga.name.toLowerCase()
+    if (gpuName.includes("5090") || gpuName.includes("4090")) {
+      gpuPower = 450
+    } else if (gpuName.includes("5080") || gpuName.includes("5070") || gpuName.includes("4080") || gpuName.includes("4070")) {
+      gpuPower = 320
+    } else if (gpuName.includes("5060") || gpuName.includes("3090") || gpuName.includes("3080") || gpuName.includes("3070")) {
+      gpuPower = 250
+    } else if (gpuName.includes("4060") || gpuName.includes("3060")) {
+      gpuPower = 170
+    } else {
+      gpuPower = 150
+    }
+  }
+  
+  const totalPower = cpuPower + gpuPower + basePower
+  const recommendedPower = Math.ceil(totalPower * 1.2 / 50) * 50 // 20% 여유, 50W 단위
+  console.log(`[v0] 파워 계산: CPU ${cpuPower}W + GPU ${gpuPower}W + 기타 ${basePower}W = ${totalPower}W -> ���장 ${recommendedPower}W`)
+
+  const powerComponents = filtered.Power || []
+
+  // 80PLUS 인증 필터 (quality/balanced 티어 전용)
+  const hasBronzeOrHigher = (c: FirebaseComponentData) => {
+    const name = `${c.name} ${c.specs || ""}`.toLowerCase()
+    return name.includes("gold") || name.includes("bronze") ||
+           name.includes("platinum") || name.includes("titanium") ||
+           name.includes("80plus") || name.includes("80+") ||
+           name.includes("골드") || name.includes("브론즈")
+  }
+
+  if (powerComponents.length > 0) {
+    const wattFilter = (min: number, max: number) =>
+      powerComponents.filter(c => {
+        const w = Number.parseInt(c.name.match(/(\d+)w/i)?.[1] || "0")
+        return w >= min && w <= max
+      })
+
+    const wattFallback = (min: number) =>
+      powerComponents.filter(c => {
+        const w = Number.parseInt(c.name.match(/(\d+)w/i)?.[1] || "0")
+        return w >= min
+      })
+
+    let powerPool = wattFilter(recommendedPower, recommendedPower + 250)
+    if (powerPool.length === 0) powerPool = wattFallback(recommendedPower)
+    // 출력 미달 제품을 임의로 선택하지 않는다. 적정 출력 파워가 없다면 프리셋 실패 처리.
+    if (powerPool.length === 0) { console.warn("권장 출력에 맞는 파워 없음"); return null }
+
+    if (tier === "quality") {
+      // 인증 제품 우선, 없으면 전체에서 선택
+      const certified = powerPool.filter(hasBronzeOrHigher)
+      const qPool = certified.length > 0 ? certified : powerPool
+      qPool.sort((a, b) => a.price - b.price)
+      // 최하위 20% 제외 (미인증 저가 배제 효과)
+      const qIdx = Math.max(0, Math.floor(qPool.length * 0.2))
+      result.power = qPool[qIdx]
+    } else if (tier === "balanced") {
+      const certified = powerPool.filter(hasBronzeOrHigher)
+      const bPool = certified.length > 0 ? certified : powerPool
+      bPool.sort((a, b) => a.price - b.price)
+      result.power = bPool[0]
+    } else {
+      powerPool.sort((a, b) => a.price - b.price)
+      result.power = powerPool[0]
+    }
+
+    console.log(`[v0] ✅ 파워 [${tier}]: ${result.power?.name} (권장 ${recommendedPower}W)`)
+  }
+
+  // 7. 케이스 선택 (메인보드 폼팩터 + size 파라미터 반영)
+  const caseComponents = filtered.Case || []
+  if (caseComponents.length > 0) {
+    const boardFactor = result.mb ? normalizeComponent("mb",result.mb).specs.formFactor : undefined
+    if (!boardFactor) return null // 제품명 추측 대신 DB의 '폼팩터'를 사용
+    let compatibleCases = caseComponents.filter(c => {
+      const cs=normalizeComponent("case",c).specs
+      if (!cs.supportedMotherboards?.includes(boardFactor)) return false
+      if (size === "mid-tower" || size === "미들타워" || size === "미드타워") return cs.caseSize === "미들타워"
+      if (size === "mini-tower" || size === "미니타워") return cs.caseSize === "미니타워"
+      return true
+    })
+    if (!compatibleCases.length) return null
+    const isAtxMb = boardFactor === "ATX" || boardFactor === "EATX"
+
+    compatibleCases.sort((a, b) => a.price - b.price)
+
+    // quality 티어: 하위 25% 저가 케이스 제외
+    // balanced 티어: 하위 10% 제외
+    const skipRatio = tier === "quality" ? 0.25 : tier === "balanced" ? 0.1 : 0
+    const pickIdx = Math.min(
+      Math.floor(compatibleCases.length * skipRatio) + Math.floor(compatibleCases.length * 0.2),
+      compatibleCases.length - 1
+    )
+    result.case = compatibleCases[Math.max(0, pickIdx)]
+    console.log(`[v0] 케이스 [${tier}]: size=${size}, MB폼팩터=${isAtxMb ? "ATX" : "Micro-ATX"} -> ${result.case?.name}`)
+  }
+
+  // 8. 쿨러 선택: 가격·브랜드보다 실제 CPU 쿨러 여부를 먼저 검사한다.
+  // 이름이 모호하면 제품 사양에 '쿨러'가 적혀 있어도 자동 추천하지 않는다.
+  const coolerComponents = (filtered.Cooler || []).filter(comp => isEligibleComponent("cooler",comp))
+  console.log(`[v0] CPU 쿨러 적격 후보: ${coolerComponents.length}/${(filtered.Cooler || []).length}개`)
+  if (coolerComponents.length === 0) {
+    console.warn("CPU 쿨러 후보가 없습니다. 써멀패드나 팬으로 대체하지 않습니다.")
+    return null
+  }
+  if (coolerComponents.length > 0 && result.cpu) {
+    const cpuTier = result.cpu.name.toLowerCase()
+    let coolerTier = "보급형"
+    let priceRatio = 0.2
+
+    // CPU 등급에 따라 쿨러 가격 비율 결정
+    if (cpuTier.includes("14900") || cpuTier.includes("13900") || cpuTier.includes("i9") ||
+        cpuTier.includes("9950") || cpuTier.includes("9900") || cpuTier.includes("9800")) {
+      priceRatio = 0.75
+      coolerTier = "최상급"
+    } else if (cpuTier.includes("i7") || cpuTier.includes("라이젠 7") || cpuTier.includes("ryzen 7") ||
+               cpuTier.includes("7800") || cpuTier.includes("7900") || cpuTier.includes("7700")) {
+      priceRatio = 0.55
+      coolerTier = "상급"
+    } else if (cpuTier.includes("i5") || cpuTier.includes("라이젠 5") || cpuTier.includes("ryzen 5") ||
+               cpuTier.includes("7600") || cpuTier.includes("7500")) {
+      priceRatio = 0.35
+      coolerTier = "중급"
+    }
+
+    // 소켓 호환 쿨러만 필터링
+    const socketCompatibleCoolers = coolerComponents.filter((comp) => {
+      const text = `${comp.name} ${comp.specs || ""} ${comp.description || ""}`.toLowerCase()
+      const hasSocketInfo = text.includes("am5") || text.includes("am4") ||
+                            text.includes("lga1700") || text.includes("lga1851") || text.includes("lga1200")
+      // 규격 정보가 없는 쿨러는 자동으로 범용 호환이라고 추정하지 않는다.
+      if (!hasSocketInfo) return false
+
+      if (cpuSocket === "AM5") return text.includes("am5")
+      if (cpuSocket === "AM4") return text.includes("am4")
+      if (cpuSocket === "LGA1700") return text.includes("lga1700") || text.includes("1700")
+      if (cpuSocket === "LGA1851") return text.includes("lga1851") || text.includes("1851")
+      if (cpuSocket === "LGA1200") return text.includes("lga1200") || text.includes("1200")
+      return true
+    })
+
+    // 소켓 지원이 명시적으로 불일치하면 쿨러를 임의로 대체하지 않는다.
+    const pool = socketCompatibleCoolers
+    if (pool.length === 0) {
+      console.warn(`CPU 소켓 ${cpuSocket} 지원이 확인된 쿨러가 없습니다.`)
+      return null
+    }
+    pool.sort((a, b) => a.price - b.price)
+
+    // quality 티어: 듀얼 타워 / 수랭 우선 — 없으면 상위 50% 가격대에서 선택
+    // balanced 티어: 상위 40% 가격대에서 선택
+    // budget 티어: priceRatio 그대로
+    let coolerIndex: number
+    if (tier === "quality") {
+      const isDualOrLiquid = (c: FirebaseComponentData) => {
+        const n = `${c.name} ${c.specs || ""}`.toLowerCase()
+        return n.includes("240") || n.includes("280") || n.includes("360") ||
+               n.includes("aio") || n.includes("수랭") || n.includes("liquid") ||
+               n.includes("dual") || n.includes("듀얼") || n.includes("pa120") ||
+               n.includes("peerless") || n.includes("assassin")
+      }
+      const highEndPool = pool.filter(isDualOrLiquid)
+      if (highEndPool.length > 0) {
+        highEndPool.sort((a, b) => a.price - b.price)
+        coolerIndex = 0
+        result.cooler = highEndPool[coolerIndex]
+      } else {
+        // 고급 쿨러 없으면 상위 50% 가격대
+        coolerIndex = Math.max(0, Math.floor(pool.length * 0.5))
+        result.cooler = pool[Math.min(coolerIndex, pool.length - 1)]
+      }
+    } else if (tier === "balanced") {
+      coolerIndex = Math.min(Math.floor(pool.length * 0.4), pool.length - 1)
+      result.cooler = pool[coolerIndex]
+    } else {
+      coolerIndex = Math.min(Math.floor(pool.length * priceRatio), pool.length - 1)
+      result.cooler = pool[coolerIndex]
+    }
+    console.log(`[v0] ✅ 쿨러 [${tier}]: 소켓=${cpuSocket} -> ${result.cooler?.name}`)
+  }
+
+  const componentKeys = Object.keys(result)
+  console.log(`[v0] 프리셋 매칭 완료: 총 ${componentKeys.length}개 부품`)
+  console.log(`[v0] ✅ 포함된 부품:`, componentKeys.join(', '))
+  console.log(`[v0] ${result.mb ? '✅' : '❌'} MB 포함, ${result.ssd ? '✅' : '❌'} SSD 포함`)
+  return result
+}
+
+// 최적의 견적 추천
+export function recommendFromPresets(
+  budget: string,
+  purpose: string,
+  brand: string,
+  firebaseData: Record<string, FirebaseComponentData[]>,
+  size?: string,
+  performance?: string
+): Record<string, FirebaseComponentData> | null {
+  console.log("[v0] 프리셋 기반 추천 시작:", { budget, purpose, brand })
+
+  // 1. 매칭되는 프리셋 찾기
+  const matchingPresets = findMatchingPresets(budget, purpose, brand || undefined, 10)
+
+  if (matchingPresets.length === 0) {
+    console.log("[v0] 매칭되는 프리셋 없음")
+    return null
+  }
+
+  console.log(`[v0] ${matchingPresets.length}개 프리셋 발견:`, matchingPresets.map((p) => p.id))
+
+  // 실제 제품 총액의 상한 (프리셋 표기 가격이 아닌 Firestore 실가격 기준).
+  const budgetCeiling = budgetLimit(budget)
+  console.log(`예산 상한: ${budgetCeiling.toLocaleString()}원`)
+
+  // 2. 각 프리셋을 실제 부품으로 매칭 시도
+  for (const preset of matchingPresets) {
+    const components = matchComponentsFromPreset(preset, firebaseData, size, budget, purpose)
+
+    if (components) {
+      const validity = validateRecommendedBuild(components, budget, preset.gpu.includes("내장"), size)
+      if (!validity.ok) {
+        console.warn(`프리셋 ${preset.id} 거부: ${validity.reasons.join(" / ")}`)
+        continue
+      }
+      console.log(`프리셋 ${preset.id} 완성 견적 검증 통과: ${validity.total.toLocaleString()}원`)
+      return components
+    }
+  }
+
+  console.log("모든 프리셋 매칭 실패 — 이전 예산 구간 폴백 시도")
+
+  // 예산 구간 계층: 현재 구간 초과 시 한 단계 낮은 구간에서 가장 비싼 순으로 재시도
+  const budgetTierOrder = ["mid-low", "mid-a", "mid-b", "mid-c", "mid-d", "high"]
+  const currentTierIndex = budgetTierOrder.indexOf(budget)
+
+  if (currentTierIndex > 0) {
+    const fallbackBudget = budgetTierOrder[currentTierIndex - 1]
+    console.log(`폴백 예산 구간: ${budget} → ${fallbackBudget} (가장 비싼 순)`)
+
+    const fallbackPresets = findMatchingPresets(fallbackBudget, purpose, brand || undefined, 10)
+    // 가장 비싼 프리셋부터 시도 (price 내림차순)
+    fallbackPresets.sort((a, b) => b.price - a.price)
+
+    for (const preset of fallbackPresets) {
+      const components = matchComponentsFromPreset(preset, firebaseData, size, fallbackBudget, purpose)
+      if (components) {
+        const validity = validateRecommendedBuild(components, budget, preset.gpu.includes("내장"), size)
+        if (validity.ok) {
+          console.log(`폴백 프리셋 ${preset.id} 검증 통과: ${validity.total.toLocaleString()}원`)
+          return components
+        }
+        console.warn(`폴백 프리셋 ${preset.id} 거부: ${validity.reasons.join(" / ")}`)
+      }
+    }
+    console.log("폴백 구간에서도 매칭 실패")
+  }
+
+  return null
+}
+
+
+        
+==================================================
+FILE: lib/recommendation-build-validator.ts
+==================================================
+
+/** 최종 추천 견적의 필수 구성·DB 형식·예산·물리적 호환성 검사. */
+import type { FirebaseComponentData } from "./fetch-components"
+import { rankComponentsForRecommendation } from "./recommendation-ranking"
+import { normalizeComponent, type BuildCategory } from "./component-normalization"
+import { checkPhysicalCompatibility } from "./physical-compatibility"
+
+export const REQUIRED_BUILD_PARTS = ["cpu", "mb", "memory", "ssd", "power", "case", "cooler"] as const
+const BUDGETS: Record<string, number> = {
+  "mid-low":1000000, "mid-a":1500000, "mid-b":2000000, "mid-c":2500000, "mid-d":3000000,
+  "budget-1":1000000, "budget-2":1500000, "budget-3":2000000,
+  "budget-4":2500000, "budget-5":3000000,
+  low:1000000, mid:2000000, "mid-high":3000000,
+}
+export function budgetLimit(key: string): number {
+  if (!key || key === "high" || key === "premium" || key === "budget-6") return Infinity
+  // 실험 용도로 직접 정수 예산을 입력한 경우도 지원
+  if (/^\d{6,9}$/.test(key)) return Number(key)
+  return BUDGETS[key] ?? Infinity
+}
+const categoryMap: Record<string,string> = {
+  cpu:"Cpu", vga:"Vga", mb:"M.B", memory:"Memory", ssd:"SSD", power:"Power", case:"Case", cooler:"Cooler",
+}
+function integratedGpuAvailable(name: string): boolean {
+  const n = name.toLowerCase().replace(/\s+/g, "")
+  if (/인텔|intel|core|코어/.test(n)) {
+    const m = n.match(/(?:i[3579]-?|core(?:i[3579])?-?)(\d{4,5})([a-z]*)/)
+    return Boolean(m && !/(?:kf|f)$/.test(m[2]))
+  }
+  const m = n.match(/(?:ryzen|라이젠)[3579].*?(\d{4})([a-z0-9]*)/)
+  if (!m) return false
+  const num = Number(m[1])
+  return m[2].includes("g") || (num >= 7000 && num < 10000 && !m[2].includes("f"))
+}
+export interface BuildValidation { ok:boolean; total:number; reasons:string[]; unverified:string[]; confirmed:string[] }
+export function validateRecommendedBuild(
+  parts: Record<string,FirebaseComponentData>, budget: string, allowIntegratedGpu = false, requestedSize = "",
+): BuildValidation {
+  const reasons:string[] = []
+  const unverified:string[] = []
+  if (!parts || typeof parts !== "object") return {ok:false,total:0,reasons:["견적 데이터가 없음"],unverified,confirmed:[]}
+  for (const category of REQUIRED_BUILD_PARTS) if (!parts[category]) reasons.push(`${category} 필수 부품 누락`)
+  if (!parts.vga && !(allowIntegratedGpu && parts.cpu && integratedGpuAvailable(parts.cpu.name))) reasons.push("그래픽카드 누락 또는 내장 GPU 확인 불가")
+  let total = 0
+  for (const [category, part] of Object.entries(parts)) {
+    if (!categoryMap[category]) { reasons.push(`지원하지 않는 부품 카테고리: ${category}`); continue }
+    if (!part || typeof part.id !== "string" || !part.id || !part.name || !Number.isFinite(part.price) || part.price <= 0) {
+      reasons.push(`${category} 모델 ID 또는 가격이 유효하지 않음`)
+      continue
+    }
+    total += part.price
+    const classified = rankComponentsForRecommendation([part],categoryMap[category])[0]
+    if (classified?.tier === "excluded") reasons.push(`부품 오분류: ${category} - ${part.name}`)
+    const classification = normalizeComponent(category as BuildCategory,part).eligibility
+    if (!classification.eligible) reasons.push(`부품 유형 부적합: ${category} - ${part.name} (${classification.reason})`)
+  }
+  const limit = budgetLimit(budget)
+  if (total > limit) reasons.push(`예산 초과: ${total.toLocaleString()}원 / ${limit.toLocaleString()}원`)
+  else if (!Number.isFinite(limit)) unverified.push("상한이 없는 예산 범위: 예산 준수 여부 미검증")
+
+  const physical = checkPhysicalCompatibility(parts,requestedSize)
+  reasons.push(...physical.errors)
+  unverified.push(...physical.unverified)
+
+  // CPU/GPU 전력 합산은 가이드 값이지 실측값이 아니므로 별도 식별한다.
+  if (parts.power) {
+    const psuText = `${parts.power.name} ${parts.power.specs || ""}`
+    const wattValue=normalizeComponent("power",parts.power).specs.psuWatt
+    const watt = wattValue ? [String(wattValue),String(wattValue)] : psuText.match(/(?:^|[^\d])(\d{3,4})\s*w(?:\b|$)/i)
+    if (!watt) unverified.push("파워 정격 출력 정보 없음")
+    else {
+      const cpu = (parts.cpu?.name || "").toLowerCase()
+      const gpu = (parts.vga?.name || "").toLowerCase()
+      const cpuEstimate = /14900|13900|9950|9900/.test(cpu) ? 250 : /i9|9800|7950|7900/.test(cpu) ? 170 : /i7|라이젠7|ryzen\s*7|7800|7700/.test(cpu) ? 125 : /i5|라이젠5|ryzen\s*5/.test(cpu) ? 95 : 65
+      const gpuEstimate = /5090|4090/.test(gpu) ? 450 : /5080|4080/.test(gpu) ? 330 : /5070|4070/.test(gpu) ? 230 : /5060|4060/.test(gpu) ? 180 : parts.vga ? 200 : 0
+      const required = Math.ceil((cpuEstimate+gpuEstimate+150)*1.25/50)*50
+      if (Number(watt[1]) < required) reasons.push(`파워 용량 부족 가능성: ${watt[1]}W, 보수적 권장량 ${required}W`)
+      else unverified.push(`파워 용량은 추정 소비전력 기준으로만 확인됨: ${watt[1]}W / 추정 ${required}W (제조사 확인 필요)`)
+    }
+  }
+  return {ok:reasons.length===0,total,reasons:[...new Set(reasons)],unverified:[...new Set(unverified)],confirmed:physical.confirmed}
+}
+
+
+        
+==================================================
+FILE: lib/server-build-verifier.ts
+==================================================
+
+import { doc, getDoc } from "firebase/firestore"
+import { db } from "./firebase"
+import { validateRecommendedBuild, budgetLimit } from "./recommendation-build-validator"
+import { checkPhysicalCompatibility } from "./physical-compatibility"
+import type { FirebaseComponentData } from "./fetch-components"
+import { getRamCapacityGb, getSsdCapacityGb } from "./requirement-capacity"
+
+export const BUILD_CATEGORIES: Record<string, string> = {
+  cpu:"Cpu", vga:"Vga", mb:"M.B", memory:"Memory", ssd:"SSD", power:"Power", case:"Case", cooler:"Cooler",
+}
+export interface DbPartCheck {
+  category: string; id: string; match: boolean; nameMatch: boolean; priceMatch: boolean;
+  specsMatch: boolean | null; reason: string
+}
+export interface BuildDbVerification {
+  status: "pass" | "fail" | "unverified"
+  canonicalComponents: Record<string, FirebaseComponentData>
+  dbChecks: DbPartCheck[]
+  price: { total: number; budgetLimit: number | null; withinBudget: boolean | null }
+  errors: string[]; unverified: string[]; confirmed: string[]; verifiedAt: string
+}
+const equal = (a: string, b: string) => a.trim().replace(/\s+/g," ").toLowerCase() === b.trim().replace(/\s+/g," ").toLowerCase()
+
+// 본 함수는 신뢰할 수 없는 사용자 입력을 Firestore ID에 맞춰 다시 불러온 뒤 판정한다.
+export async function verifyBuildAgainstDb(args: {
+  components: Record<string, FirebaseComponentData>, budget?: string, size?: string,
+  ramMin?: number, ssdMin?: number, allowIntegratedGpu?: boolean,
+}): Promise<BuildDbVerification> {
+  const { components, budget = "", size = "", ramMin = 0, ssdMin = 0, allowIntegratedGpu = false } = args
+  const canonical: Record<string, FirebaseComponentData> = {}
+  const dbChecks: DbPartCheck[] = []
+  const suppliedKeys = Object.keys(components || {})
+  const invalidCategories = suppliedKeys.filter(k => !(k in BUILD_CATEGORIES))
+  if (invalidCategories.length) throw new Error(`지원하지 않는 부품 카테고리: ${invalidCategories.join(", ")}`)
+
+  await Promise.all(Object.entries(BUILD_CATEGORIES).map(async ([key, dbCategory]) => {
+    const part = components[key]
+    // 내장 그래픽을 쓰는 사무용 견적에는 VGA가 없을 수 있음.
+    if (key === "vga" && !part && allowIntegratedGpu) return
+    if (!part?.id || /[/\\]/.test(part.id)) {
+      dbChecks.push({category:key,id:"",match:false,nameMatch:false,priceMatch:false,specsMatch:null,reason:"부품 누락 또는 ID 형식 오류"})
+      return
+    }
+    const snap = await getDoc(doc(db, "crawled_components", dbCategory, "items",part.id))
+    if (!snap.exists()) {
+      dbChecks.push({category:key,id:part.id,match:false,nameMatch:false,priceMatch:false,specsMatch:null,reason:"DB에 해당 문서 ID 없음"})
+      return
+    }
+    const data = snap.data()
+    const actual: FirebaseComponentData = {
+      id:snap.id, category:dbCategory, name:String(data.name||""), price:Number(data.price),
+      specs:String(data.specs||""), description:String(data.description||""), image:data.image || "/placeholder.svg", url:data.url || "",
+    }
+    canonical[key] = actual
+    const nameMatch = equal(String(part.name || ""),actual.name)
+    const priceMatch = Number(part.price) === actual.price
+    const submittedSpecs = String(part.specs || "").trim()
+    // specs 미전달 시 일치 여부는 미평가: 일치라고 보고하지 않는다.
+    const specsMatch = !submittedSpecs ? null : equal(submittedSpecs,actual.specs)
+    const match = nameMatch && priceMatch && specsMatch !== false && Number.isFinite(actual.price) && actual.price > 0
+    dbChecks.push({ category:key,id:part.id,match,nameMatch,priceMatch,specsMatch,
+      reason:!match?"모델명·가격·사양 불일치 또는 잘못된 DB 가격":specsMatch === null?"모델명·가격 일치, 입력 사양 미제공":"모델명·가격·사양 일치" })
+  }))
+
+  const strict = validateRecommendedBuild(canonical,budget || "high",allowIntegratedGpu,size)
+  const physical = checkPhysicalCompatibility(canonical,size)
+  const issues: string[] = [...strict.reasons]
+  const unverified = [...strict.unverified]
+  const ramCapacity = getRamCapacityGb(canonical.memory)
+  if (ramMin > 0) {
+    if (ramCapacity === null) unverified.push(`RAM 용량 ${ramMin}GB 충족 여부 확인 필요`)
+    else if (ramCapacity < ramMin) issues.push(`최소 RAM ${ramMin}GB 미충족: ${ramCapacity}GB`)
+  }
+  const ssdCapacity = getSsdCapacityGb(canonical.ssd)
+  if (ssdMin > 0) {
+    if (ssdCapacity === null) unverified.push(`SSD 용량 ${ssdMin}GB 충족 여부 확인 필요`)
+    else if (ssdCapacity < ssdMin) issues.push(`최소 SSD ${ssdMin}GB 미충족: ${ssdCapacity}GB`)
+  }
+  if (dbChecks.some(c=>c.specsMatch===null && c.match)) unverified.push("일부 부품의 사양 문자열은 입력값과 대조하지 못함(원본 DB 사양 사용)")
+  const limit = budget ? budgetLimit(budget) : Infinity
+  const budgetKnown = budget ? Number.isFinite(limit) : false
+  if (budget && !budgetKnown) unverified.push("예산 상한 미정: 초과 여부 평가 불가")
+  const status = issues.length || dbChecks.some(c=>!c.match) ? "fail" : unverified.length ? "unverified" : "pass"
+  return {
+    status, canonicalComponents:canonical,
+    dbChecks:dbChecks.sort((a,b)=>a.category.localeCompare(b.category)),
+    price:{total:strict.total,budgetLimit:budgetKnown?limit:null,withinBudget:budgetKnown?strict.total<=limit:null},
+    errors:[...new Set(issues)], unverified:[...new Set(unverified)],confirmed:physical.confirmed,
+    verifiedAt:new Date().toISOString(),
+  }
+}
+
+
+        
+==================================================
+FILE: lib/physical-compatibility.ts
+==================================================
+
+/** 명시적인 제품 규격만을 근거로 한 보수적 물리 호환성 검사. */
+import type { FirebaseComponentData } from "./fetch-components"
+import { getMbSocket } from "./get-mb-socket"
+import { getCpuSocket } from "./benchmark-data-updated"
+import { normalizeComponent } from "./component-normalization"
+
+export interface PhysicalCheck {
+  errors: string[]
+  unverified: string[]
+  confirmed: string[]
+}
+const textOf = (c?: FirebaseComponentData) => `${c?.name || ""} ${c?.specs || ""} ${c?.description || ""}`.toLowerCase()
+const norm = (v: string) => v.toLowerCase().replace(/[\s_-]/g, "")
+const numberNear = (text: string, patterns: RegExp[]): number | null => {
+  for (const pattern of patterns) {
+    const match = text.match(pattern)
+    if (match) return Number(match[1])
+  }
+  return null
+}
+function boardFactor(part?: FirebaseComponentData): string | null {
+  return part ? normalizeComponent("mb",part).specs.formFactor || null : null
+}
+function caseFactors(part?: FirebaseComponentData): Set<string> | null {
+  if (!part) return null
+  const accepted=normalizeComponent("case",part).specs.supportedMotherboards || []
+  return accepted.length ? new Set(accepted) : null
+}
+export function checkPhysicalCompatibility(parts: Record<string, FirebaseComponentData>, requestedSize = ""): PhysicalCheck {
+  const errors: string[] = []
+  const unverified: string[] = []
+  const confirmed: string[] = []
+  const cpu = parts.cpu, mb = parts.mb, memory = parts.memory, box = parts.case
+  const gpu = parts.vga, cooler = parts.cooler, power = parts.power
+  if (cpu && mb) {
+    const chipSocket = normalizeComponent("cpu",cpu).specs.socket || (/(?:core\s*ultra|코어\s*울트라)/i.test(cpu.name) ? "LGA1851" : getCpuSocket(cpu.name))
+    const mbSocket = normalizeComponent("mb",mb).specs.socket || getMbSocket(mb.name, mb.specs, mb.description)
+    if (!chipSocket || chipSocket === "Unknown" || mbSocket === "Unknown") unverified.push("CPU 또는 메인보드 소켓 정보 부족")
+    else if (chipSocket !== mbSocket) errors.push(`CPU/메인보드 소켓 불일치: ${chipSocket} / ${mbSocket}`)
+    else confirmed.push(`CPU 소켓 ${chipSocket} 일치`)
+  }
+  if (mb && memory) {
+    const detect = (s:string) => [...new Set([...s.matchAll(/ddr\s*([345])/gi)].map(m=>m[1]))]
+    const ddrMb = detect(`${mb.name} ${mb.specs || ""}`), ddrMem = detect(`${memory.name} ${memory.specs || ""}`)
+    if (ddrMb.length !== 1 || ddrMem.length !== 1) unverified.push("메인보드/RAM DDR 세대 확정 불가")
+    else if (ddrMb[0] !== ddrMem[0]) errors.push(`DDR 규격 불일치: DDR${ddrMb[0]} / DDR${ddrMem[0]}`)
+    else confirmed.push(`DDR${ddrMb[0]} 호환 확인`)
+  }
+  if (mb && box) {
+    const board = boardFactor(mb), accepted = caseFactors(box)
+    if (!board || !accepted) unverified.push("메인보드/케이스의 명시적 폼팩터 지원 정보 부족")
+    else if (!accepted.has(board)) errors.push(`${board} 메인보드의 케이스 장착 규격 불일치`)
+    else confirmed.push(`${board} 메인보드 케이스 지원 확인`)
+    if (requestedSize === "mini-itx" && board !== "ITX") errors.push("Mini-ITX 요청을 충족하지 못하는 메인보드")
+  }
+  if (cooler) {
+    if (!normalizeComponent("cooler",cooler).eligibility.eligible) errors.push(`CPU 쿨러가 아닌 상품: ${cooler.name}`)
+    else if (cpu) {
+      const socket = normalizeComponent("cpu",cpu).specs.socket || (/(?:core\s*ultra|코어\s*울트라)/i.test(cpu.name) ? "LGA1851" : getCpuSocket(cpu.name))
+      const sockets=normalizeComponent("cooler",cooler).specs.sockets || []
+      if (!sockets.length || !socket || socket === "Unknown") unverified.push("쿨러의 CPU 소켓 지원 규격 확인 필요")
+      else if (!sockets.includes(socket.toUpperCase()) && !(socket.toUpperCase().startsWith('LGA115') && sockets.includes('LGA115X'))) errors.push(`CPU 쿨러가 ${socket} 소켓을 지원하지 않음`)
+      else confirmed.push("CPU 쿨러 소켓 지원 확인")
+    }
+  }
+  if (gpu && box) {
+    const gpuLen = normalizeComponent("vga",gpu).specs.gpuLengthMm ?? numberNear(textOf(gpu), [/(?:가로\s*\(길이\)|gpu\s*length|length)\s*[:：]?\s*(\d{3}(?:\.\d+)?)\s*mm/i])
+    const caseLen = normalizeComponent("case",box).specs.maxGpuLengthMm ?? numberNear(textOf(box), [/(?:gpu|vga)\s*(?:최대\s*)?(?:장착\s*)?(?:가능\s*)?(?:길이|공간|지원)?\s*[:：]?\s*(\d{3}(?:\.\d+)?)\s*mm/i])
+    if (gpuLen === null || caseLen === null) unverified.push("GPU 실제 길이 또는 케이스 최대 GPU 장착 길이 확인 필요")
+    else if (gpuLen > caseLen) errors.push(`GPU 장착 길이 초과: ${gpuLen}mm > ${caseLen}mm`)
+    else confirmed.push(`GPU 장착 길이 ${gpuLen}mm / 한계 ${caseLen}mm`)
+  }
+  if (cooler && box && normalizeComponent("cooler",cooler).eligibility.eligible) {
+    const coolerSpecs=normalizeComponent("cooler",cooler).specs
+    const caseSpecs=normalizeComponent("case",box).specs
+    if (coolerSpecs.radiatorClassMm) {
+      const supported=caseSpecs.supportedRadiatorClassesMm || []
+      if (!supported.length) unverified.push("케이스 라디에이터 장착 규격 확인 필요")
+      else if (!supported.includes(coolerSpecs.radiatorClassMm)) errors.push(`수랭 라디에이터 ${coolerSpecs.radiatorClassMm}mm 장착 불가`)
+      else unverified.push(`라디에이터 ${coolerSpecs.radiatorClassMm}mm 지원은 확인됨. 실제 ${coolerSpecs.radiatorLengthMm || '미상'}mm 길이·두께·장착 위치 간섭 확인 필요`)
+    } else {
+    const height = coolerSpecs.coolerHeightMm ?? numberNear(textOf(cooler), [/(?:높이|height)\s*[:：]?\s*(\d{2,3}(?:\.\d+)?)\s*mm/i])
+    const limit = caseSpecs.maxCoolerHeightMm ?? numberNear(textOf(box), [/(?:cpu\s*쿨러|쿨러|cpu\s*cooler)\s*(?:최대\s*)?(?:높이|장착\s*높이|height)\s*[:：]?\s*(\d{2,3}(?:\.\d+)?)\s*mm/i])
+    if (height === null || limit === null) unverified.push("CPU 쿨러 높이 또는 케이스 쿨러 높이 제한 확인 필요")
+    else if (height > limit) errors.push(`쿨러 높이 초과: ${height}mm > ${limit}mm`)
+    else confirmed.push(`CPU 쿨러 높이 ${height}mm / 한계 ${limit}mm`)
+    }
+  }
+  if (power && box) {
+    // PSU 길이와 케이스 PSU 장착 깊이: 두 값이 명시된 경우에만 판정.
+    const psuLength = normalizeComponent("power",power).specs.psuLengthMm ?? numberNear(textOf(power), [/(?:본체\s*길이|제품\s*길이|파워\s*길이|psu\s*length|depth|깊이)\s*[:：]?\s*(\d{2,3}(?:\.\d+)?)\s*mm/i])
+    const casePsuLimit = normalizeComponent("case",box).specs.maxPsuLengthMm ?? numberNear(textOf(box), [/(?:psu|파워(?:서플라이)?|전원공급장치)\s*(?:최대\s*)?(?:장착\s*)?(?:가능\s*)?(?:길이|깊이|depth|공간)\s*(?:최대\s*)?[:：]?\s*(\d{2,3}(?:\.\d+)?)\s*mm/i])
+    if (psuLength === null || casePsuLimit === null) unverified.push("파워서플라이 실제 길이/케이스 장착 깊이 확인 필요")
+    else if (psuLength > casePsuLimit) errors.push(`파워서플라이 길이 초과: ${psuLength}mm > ${casePsuLimit}mm`)
+    else confirmed.push(`파워서플라이 길이 ${psuLength}mm / 한계 ${casePsuLimit}mm`)
+    const psuType = normalizeComponent("power",power).specs.psuFormFactor ?? textOf(power).match(/\b(?:sfx-l|sfx|atx)\b/i)?.[0]?.toUpperCase()
+    const caseText = textOf(box)
+    const psuContexts = [...caseText.matchAll(/(?:파워(?:서플라이)?|psu|전원공급장치)\s*(?:장착\s*)?(?:규격|지원|타입|form\s*factor)\s*[:：]?\s*([^;\n.]{0,65})/gi)].map(m=>m[1])
+    const types = normalizeComponent("case",box).specs.supportedPsuFormFactors || [...psuContexts.join(" ").matchAll(/\b(?:sfx-l|sfx|atx)\b/gi)].map(m=>m[0].toUpperCase())
+    if (!psuType || !types.length) unverified.push("파워서플라이/케이스 장착 규격(ATX·SFX) 확인 필요")
+    else if (!types.includes(psuType)) errors.push(`파워 장착 규격 불일치: PSU ${psuType}, 케이스 지원 ${types.join("/")}`)
+    else confirmed.push(`파워 장착 규격 ${psuType} 지원 확인`)
+  }
+  return { errors: [...new Set(errors)], unverified: [...new Set(unverified)], confirmed }
+}
+
+
+        
+==================================================
+FILE: lib/component-normalization.ts
+==================================================
+
+/**
+ * Firestore 원문(specs/description) 읽기 전용 정규화.
+ * 불명확한 상품은 자동 추천 후보에 포함하지 않는다. 기존 문서는 변경하지 않는다.
+ * 제품 타입 결정 시 '구성품 써멀컴파운드'처럼 주변 액세서리 문구는 제품 종류로 쓰지 않는다.
+ */
+export type BuildCategory = 'cpu' | 'mb' | 'memory' | 'ssd' | 'vga' | 'power' | 'case' | 'cooler'
+export type ProductEligibility = { eligible: boolean; type: string; reason: string }
+export interface ExtractedSpecs {
+  socket?: string
+  sockets?: string[]
+  ddr?: string
+  formFactor?: string
+  supportedMotherboards?: string[]
+  caseSize?: string
+  gpuLengthMm?: number
+  maxGpuLengthMm?: number
+  coolerHeightMm?: number
+  maxCoolerHeightMm?: number
+  psuLengthMm?: number
+  maxPsuLengthMm?: number
+  psuFormFactor?: string
+  supportedPsuFormFactors?: string[]
+  psuWatt?: number
+  gpuRecommendedPsuW?: number
+  gpuPowerW?: number
+  cpuTdpW?: number
+  radiatorClassMm?: number
+  radiatorLengthMm?: number
+  supportedRadiatorClassesMm?: number[]
+  capacityGb?: number
+  interfaceType?: string
+  pcieGeneration?: number
+}
+export type NormalizedComponent = { eligibility: ProductEligibility; specs: ExtractedSpecs }
+export interface ComponentLike { name?: string; specs?: string; description?: string }
+
+function raw(c: ComponentLike): string {
+  // specs와 description이 대체로 중복된다. specs를 우선해 문자열 중복을 피한다.
+  return String(c.specs || c.description || '').replace(/\r/g, '')
+}
+function near(s: string, re: RegExp): number | undefined {
+  const m = s.match(re)
+  if (!m) return undefined
+  const n = Number(m[1].replace(/,/g, ''))
+  return Number.isFinite(n) ? n : undefined
+}
+function phrase(s: string, re: RegExp): string | undefined { return s.match(re)?.[1]?.trim() }
+function socketList(s: string): string[] {
+  // LGA115x는 LGA1151 등 구형 소켓 묶음으로 보존한다.
+  return [...new Set([...s.matchAll(/\b(?:LGA\s*[- ]?\d{3,4}x?|AM[345]|FM[12])\b/gi)]
+    .map(m=>m[0].replace(/[\s-]/g,'').toUpperCase()))]
+}
+function factor(v: string): string | undefined {
+  const f = v.toUpperCase().replace(/\s/g,'').replace(/_/g,'-')
+  if (/^(?:M-?ITX|MINI-?ITX|ITX)$/.test(f)) return 'ITX'
+  if (/^(?:M-?ATX|MICRO-?ATX|MATX)$/.test(f)) return 'MATX'
+  if (/^(?:E-?ATX|EATX)$/.test(f)) return 'EATX'
+  if (f === 'ATX') return 'ATX'
+  return undefined
+}
+const factorToken = /E-?ATX|M-?ATX|MICRO-?ATX|MINI-?ITX|M-?ITX|\bATX\b|\bITX\b/gi
+function supportedBoards(s: string): string[] {
+  // '제품 분류 ATX 케이스'는 지원 ATX 보드라는 의미가 아니다.
+  const m = s.match(/지원\s*보드\s*규격\s*([\s\S]*?)(?=VGA\s*길이|CPU\s*쿨러\s*높이|케이스\s*크기|파워\s*포함|지원\s*파워|내부\s*확장|\[|$)/i)
+  if (!m) return []
+  const found = [...m[1].matchAll(factorToken)].map(x=>factor(x[0])).filter((x):x is string=>Boolean(x))
+  // 후면 커넥터 방식은 별도 메타데이터로 취급; 기본 보드와 혼동하지 않는다.
+  return [...new Set(found)]
+}
+function typeEligibility(category: BuildCategory, c: ComponentLike, s: string): ProductEligibility {
+  const name = String(c.name || '')
+  const deny = (type:string,reason:string):ProductEligibility=>({eligible:false,type,reason})
+  const allow = (type:string):ProductEligibility=>({eligible:true,type,reason:'명시된 제품 규격으로 유형 확인'})
+  const uncertain = (reason:string)=>deny('unknown',reason)
+  if (category === 'cooler') {
+    const kind = phrase(s, /제품\s*종류\s*([^\n]{1,70}?)(?=\s+(?:색상|A\/S|가로|써멀유형|용량|팬\s*크기|부가기능)|\n|$)/i) || ''
+    const group = phrase(s, /분류\s*([^\n]{1,45}?)(?=\s+제품\s*종류|\n|$)/i) || ''
+    if (/시스템\s*\/\s*케이스용|시스템\s*쿨러|케이스\s*(?:팬|쿨러)|case\s*fan/i.test(kind+' '+group)) return deny('case-fan','시스템/케이스 팬은 CPU 쿨러 슬롯에 사용 불가')
+    if (/RAM\s*쿨러|메모리\s*쿨러/i.test(kind)) return deny('ram-cooler','RAM 쿨러는 CPU 쿨러가 아님')
+    if (/써멀|서멀|그리스|구리스|페이스트|compound|thermal\s*(?:pad|paste|grease)/i.test(kind)) return deny('thermal-material','써멀 소모품은 CPU 쿨러가 아님')
+    if (/방열판|히트싱크|heatsink/i.test(kind)) return deny('heatsink','방열판 단품은 CPU 쿨러가 아님')
+    if (/M\.2\s*호환규격|M\.2\s*방열판\s*타입/i.test(s)) return deny('m2-heatsink','SSD M.2 방열판은 CPU 쿨러가 아님')
+    if (/^(?:시스템|케이스|ram|메모리)\s*(?:팬|쿨러)/i.test(name) || /써멀패드|써멀구리스|써멀컴파운드|열전도\s*패드|라이저|브라켓/i.test(name)) return deny('accessory','부품명에 액세서리 유형이 명시됨')
+    if (/냉각\s*방식\s*수랭/i.test(s) && socketList(s).length) return allow('cpu-liquid-cooler')
+    if (/냉각\s*방식\s*공랭/i.test(s) && socketList(s).length) return allow('cpu-air-cooler')
+    // 사양에 CPU 쿨러 유형이 직접 적힌 경우에만 보조 허용; 소켓 미기재 시 호환성은 미확인.
+    if (/제품\s*종류\s*CPU\s*쿨러|분류\s*CPU\s*쿨러/i.test(s)) return allow('cpu-cooler')
+    if (/cpu\s*(?:air|liquid|water)?\s*cooler|\bpeerless\s*assassin\b|\bphantom\s*spirit\b|\bassassin\s*x\b|\bnh-d\d+\b|\bmasterliquid\b/i.test(name) && !/제품\s*종류|분류\s*시스템/i.test(s)) return allow('cpu-cooler-name-fallback')
+    return uncertain('CPU 냉각 제품임을 확인할 명시적 근거 없음')
+  }
+  if (category === 'case') {
+    if (/제품\s*분류\s*액세서리|제품\s*상세\s*분류\s*(?:라이저|케이블|브라켓)/i.test(s)) return deny('case-accessory','케이스 액세서리는 케이스 본체가 아님')
+    if (/제품\s*분류\s*랙마운트|케이스\s*크기\s*랙마운트/i.test(s)) return deny('rackmount-case','일반 데스크톱 추천에서 랙마운트 제외')
+    if (/제품\s*분류\s*[^\n]{0,25}케이스/i.test(s) || /케이스\s*크기\s*(?:미들타워|미니타워|빅타워|슬림|ITX)/i.test(s)) return allow('pc-case')
+    return uncertain('PC 케이스 본체임을 확인할 분류 정보 없음')
+  }
+  if (category === 'power') {
+    if (/제품\s*분류\s*(?:UPS|무정전|배터리|어댑터|충전기)/i.test(s)) return deny('ups-or-accessory','PC 내부 파워서플라이가 아닌 전원 장치')
+    if (/제품\s*분류\s*[^\n]{0,24}(?:ATX|SFX|FLEX|TFX)\s*(?:파워|전원)/i.test(s) && /정격\s*출력\s*\d+\s*W/i.test(s)) return allow('pc-psu')
+    if (/\b(?:ATX|SFX|TFX)\b/i.test(name) && /정격\s*출력\s*\d+\s*W/i.test(s)) return allow('pc-psu')
+    return uncertain('정격출력과 PC 파워 규격을 확인할 수 없음')
+  }
+  if (category === 'ssd') {
+    if (/제품\s*분류\s*외장형|제품분류\s*외장형|외장\s*SSD/i.test(s)) return deny('external-ssd','외장 SSD는 내부 시스템 드라이브와 구분')
+    if (/제품\s*분류\s*내장형\s*SSD|제품분류\s*내장형\s*SSD|\bM\.2\s*\(?2280\)?/i.test(s)) return allow('internal-ssd')
+    return uncertain('내장 SSD 여부 확인 불가')
+  }
+  if (category === 'memory') {
+    if (/사용\s*장치\s*(?:노트북|서버)/i.test(s)) return deny('non-desktop-memory','데스크톱 일반 DIMM이 아님')
+    if (/사용\s*장치\s*데스크탑용|메모리\s*규격\s*(?:DIMM|UDIMM)/i.test(s)) return allow('desktop-memory')
+    return uncertain('데스크톱 메모리 여부 확인 불가')
+  }
+  if (category === 'mb') {
+    if (/CPU\s*소켓\s*|폼팩터\s*|메모리\s*종류/i.test(s)) return allow('motherboard')
+    return uncertain('메인보드 상세 규격 없음')
+  }
+  if (category === 'cpu') {
+    if (/소켓\s*구분|CPU\s*종류/i.test(s)) return allow('cpu')
+    return uncertain('CPU 정보 부족')
+  }
+  if (category === 'vga') {
+    if (/칩셋\s*제조사|(?:NVIDIA|AMD)\s*칩셋|메모리\s*종류\s*GDDR/i.test(s)) return allow('graphics-card')
+    return uncertain('그래픽카드 여부 확인 불가')
+  }
+  return uncertain('미지원 카테고리')
+}
+export function normalizeComponent(category: BuildCategory, c: ComponentLike): NormalizedComponent {
+  const s=raw(c), o:ExtractedSpecs={}
+  const eligibility=typeEligibility(category,c,s)
+  if (category==='cpu' || category==='mb') {
+    o.socket=phrase(s, category==='cpu' ? /소켓\s*구분\s*(?:인텔|AMD)?\s*\(?소켓\s*([\w\d]+)\)?/i : /CPU\s*소켓\s*(?:인텔|AMD)?\s*\(?소켓\s*([\w\d]+)\)?/i)?.toUpperCase()
+    if (o.socket && /^\d{4}(?:V\d+)?$/.test(o.socket)) o.socket='LGA'+o.socket
+    if (!o.socket) o.socket=socketList(s)[0]
+    const d=phrase(s,category==='cpu' ? /메모리\s*규격\s*(DDR[345])/i : /메모리\s*종류\s*(DDR[345])/i)
+    if(d) o.ddr=d.toUpperCase()
+  }
+  if (category==='mb') {
+    const f=phrase(s,/폼팩터\s*(E-?ATX|M-?ATX|M-?iTX|mini-?ITX|micro-?ATX|ATX|ITX)/i)
+    if(f) o.formFactor=factor(f)
+  }
+  if (category==='memory') {
+    const d=phrase(s,/제품\s*분류\s*(DDR[345])/i); if(d)o.ddr=d.toUpperCase()
+    o.capacityGb=near(s,/메모리\s*용량\s*(\d+)\s*GB/i)
+  }
+  if (category==='case') {
+    o.supportedMotherboards=supportedBoards(s)
+    o.maxGpuLengthMm=near(s,/VGA\s*길이\s*(\d+(?:\.\d+)?)\s*mm/i)
+    o.maxCoolerHeightMm=near(s,/CPU\s*쿨러\s*높이\s*(\d+(?:\.\d+)?)\s*mm/i)
+    o.maxPsuLengthMm=near(s,/파워\s*장착\s*길이\s*(\d+(?:\.\d+)?)\s*mm/i)
+    o.caseSize=phrase(s,/케이스\s*크기\s*(미들타워|미니타워|빅타워|슬림|랙마운트[^\s]*)/i)
+    const psu=phrase(s,/지원\s*파워\s*규격\s*(표준-?ATX|ATX|SFX-L|SFX|FLEX|TFX)/i)
+    if(psu) o.supportedPsuFormFactors=[psu.toUpperCase().replace('표준-','')]
+    // 케이스별 라디 장착 위치의 제한을 별도로 보존할 필요가 있으므로
+    // 단일 길이만으로 '호환' 판정하지 않는다. 지원 클래스만 추출한다.
+    const rs: number[]=[]
+    for(const line of s.split('\n')) {
+      // 라디에이터(상단) 최대360mm, 280mm 처럼 같은 위치에서 지원하는 규격들.
+      for(const match of line.matchAll(/라디에이터\([^)]*\)\s*최대\s*(\d{3}\s*mm(?:\s*,\s*\d{3}\s*mm)*)/gi)) {
+        for(const size of match[1].matchAll(/(\d{3})\s*mm/gi)) rs.push(Number(size[1]))
+      }
+    }
+    o.supportedRadiatorClassesMm=[...new Set(rs)]
+  }
+  if(category==='vga') {
+    o.gpuLengthMm=near(s,/가로\s*\(\s*길이\s*\)\s*(\d+(?:\.\d+)?)\s*mm/i)
+    o.gpuRecommendedPsuW=near(s,/권장\s*파워\s*용량\s*정격\s*파워\s*(\d+)\s*W/i)
+    o.gpuPowerW=near(s,/사용\s*전력\s*(\d+)\s*W/i)
+  }
+  if(category==='power') {
+    o.psuWatt=near(s,/정격\s*출력\s*(\d{3,4})\s*W/i)
+    o.psuLengthMm=near(s,/깊이\s*(\d+(?:\.\d+)?)\s*mm/i)
+    const p=phrase(s,/제품\s*분류\s*(ATX|SFX-L|SFX|FLEX|TFX)\s*파워/i)
+    if(p)o.psuFormFactor=p.toUpperCase()
+  }
+  if(category==='cooler') {
+    o.sockets=socketList(s)
+    if(eligibility.type==='cpu-air-cooler'||eligibility.type==='cpu-cooler'||eligibility.type==='cpu-cooler-name-fallback')
+      o.coolerHeightMm=near(s,/(?:^|\n|\s)높이\s*(\d+(?:\.\d+)?)\s*mm/i)
+    if(eligibility.type==='cpu-liquid-cooler') {
+      const row=near(s,/라디에이터\s*(\d)\s*열/i)
+      if(row)o.radiatorClassMm=row*120
+      o.radiatorLengthMm=near(s,/라디에이터\s*길이\s*(\d+(?:\.\d+)?)\s*mm/i)
+    }
+  }
+  if(category==='ssd') {
+    const cap=s.match(/(?:^|\s)용량\s*([\d.]+)\s*(TB|GB)/i)
+    if(cap) o.capacityGb=Math.round(Number(cap[1])*(cap[2].toUpperCase()==='TB'?1024:1))
+    const gen=near(s,/인터페이스\s*PCIe\s*(\d)(?:\.\d)?/i);if(gen)o.pcieGeneration=gen
+    o.interfaceType=phrase(s,/폼팩터\s*(M\.2\s*\(?\d+\)?|2\.5인치|SATA)/i)
+  }
+  if(category==='cpu') {
+    o.cpuTdpW=near(s,/\bTDP\s*(\d+)\s*W/i)
+    if(o.cpuTdpW===undefined) o.cpuTdpW=near(s,/PBP\s*[-–]\s*MTP\s*\d+\s*[-–]\s*(\d+)\s*W/i)
+  }
+  return {eligibility,specs:o}
+}
+export function isEligibleComponent(category: BuildCategory, c: ComponentLike): boolean { return normalizeComponent(category,c).eligibility.eligible }
+
+
+        
+==================================================
+FILE: app/recommend-result/page.tsx
+==================================================
+
+"use client"
+
+import { useSearchParams, useRouter } from "next/navigation"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Cpu, HardDrive, Monitor, Zap, DollarSign, Star, CheckCircle, AlertCircle, ArrowRight, Lightbulb, Award, TrendingUp, Shield, Sparkles, Target, ThumbsUp, Info, BarChart3, Layers, Settings2 } from 'lucide-react'
+import { Suspense, useState, useEffect, useCallback } from "react"
+import { useAuthState } from "react-firebase-hooks/auth"
+import { auth, db } from "@/lib/firebase"
+import { collection, addDoc, serverTimestamp } from "firebase/firestore"
+import { fetchComponents, type FirebaseComponentData } from "@/lib/fetch-components"
+import { findCpuBenchmark, findGpuBenchmark, findSsdBenchmark, findMemoryBenchmark, getCpuSocket } from "@/lib/benchmark-data-updated"
+import { getMbSocket } from "@/lib/get-mb-socket"
+import { CompatibilityFlowDiagram } from "@/components/compatibility-flow-diagram"
+import { getPurposeLabel, getBudgetLabel, getBrandLabel, getDesignLabel, getPerformanceLabel, getSizeLabel } from "@/lib/survey-labels"
+import { calculatePowerRequirement, generateCoolerRecommendation, type CompatibilityResult } from "@/lib/compatibility-checker"
+import { recommendFromPresets } from "@/lib/preset-based-recommender"
+import { validateRecommendedBuild, budgetLimit } from "@/lib/recommendation-build-validator"
+import { getRamCapacityGb, getSsdCapacityGb } from "@/lib/requirement-capacity"
+
+
+interface RecommendedPC {
+  name: string
+  description: string
+  totalPrice: string
+  priceRange: string
+  components: {
+    cpu: string
+    gpu: string
+    ram: string
+    storage: string
+    motherboard: string
+    psu: string
+    case: string
+    cooler: string
+  }
+  pros: string[]
+  considerations: string[]
+  bestFor: string[]
+  badge: string
+}
+
+// AI 분석 결과 인터페이스 (표준 리포트 형식)
+interface AIAnalysisResult {
+  summary: string
+  componentAnalysis: {
+    category: string
+    name: string
+    benchmarkScore: string
+    reasoning: string
+  }[]
+  compatibility: {
+    status: "pass" | "warning" | "fail"
+    details: string
+  }
+  powerRecommendation: {
+    totalPower: number
+    recommendedPsu: number
+    calculation: string
+  }
+  coolerRecommendation: {
+    type: string
+    examples: string[]
+    reason: string
+  }
+  advice: string
+}
+
+// 사용자별 키 생성 함수들
+function getQuoteProgressKey(userId?: string): string {
+  return userId ? `quoteProgress_${userId}` : "quoteProgress_guest"
+}
+
+function getPcConfigKey(userId?: string): string {
+  return userId ? `pc_config_${userId}` : "pc_config_guest"
+}
+
+function getCustomQuoteDataKey(userId?: string): string {
+  return userId ? `customQuoteData_${userId}` : "customQuoteData_guest"
+}
+
+// 견적 진행상황 초기화 함수
+function clearQuoteProgress(userId?: string) {
+  try {
+    const progressKey = getQuoteProgressKey(userId)
+    const customDataKey = getCustomQuoteDataKey(userId)
+    const pcConfigKey = getPcConfigKey(userId)
+
+    // sessionStorage 초기화
+    sessionStorage.removeItem(progressKey)
+    sessionStorage.removeItem(customDataKey)
+
+    // localStorage 초기화
+    localStorage.removeItem(pcConfigKey)
+
+    console.log(`[${userId || "guest"}] 기존 견적 진행상황 초기화 완료`)
+  } catch (error) {
+    console.error("견적 진행상황 초기화 실패:", error)
+  }
+}
+
+// Category mapping
+const categoryMapping: Record<string, string> = {
+  cpu: "Cpu",
+  vga: "Vga",
+  memory: "Memory",
+  ssd: "SSD",
+  mb: "M.B",
+  power: "Power",
+  case: "Case",
+  cooler: "Cooler"
+}
+
+// Firebase 데이터에서 추천 부품 선택하는 함수 (프리셋 기반)
+async function getRecommendedComponents(
+  purpose: string,
+  budget: string,
+  brand: string,
+  size?: string,
+  performance?: string,
+  ramMin = 0,
+  ssdMin = 0,
+): Promise<Record<string, FirebaseComponentData> | null> {
+  console.log("[v0] ===== 프리셋 기반 추천 시작 =====")
+  console.log("[v0] 요청 파라미터:", { purpose, budget, brand, size, performance })
+  try {
+    console.log(`추천 부품 검색 시작 - 용도: ${purpose}, 예산: ${budget}`)
+
+    const firebaseData = await fetchComponents()
+    const hasFirebaseData = Object.values(firebaseData).some((arr) => arr.length > 0)
+
+    if (!hasFirebaseData) {
+      console.log("Firebase 데이터가 없어서 기본 구성 사용")
+      return null
+    }
+
+    // ===== 전문가 프리셋 기반 추천만 사용 =====
+    console.log("[v0] 전문가 프리셋 매칭 시작...")
+    console.log("[v0] 요청: budget=" + budget + ", purpose=" + purpose + ", brand=" + brand)
+
+    const presetRecommendation = recommendFromPresets(budget, purpose, brand, firebaseData, size, performance)
+    if (presetRecommendation) {
+      const updated = { ...presetRecommendation }
+      const chooseCapacity = (
+        category: "memory" | "ssd", minimum: number,
+        readCapacity: (part?: FirebaseComponentData) => number | null,
+      ) => {
+        if (!minimum || (readCapacity(updated[category]) ?? 0) >= minimum) return
+        const group = category === "memory" ? "Memory" : "SSD"
+        const candidates = Object.entries(firebaseData)
+          .filter(([key])=>key.toLowerCase()===group.toLowerCase())
+          .flatMap(([,list])=>list)
+        const currentDdr = `${updated.mb?.name || ""} ${updated.mb?.specs || ""}`.match(/DDR\s*([45])/i)?.[1]
+        const withoutOld = Object.values(updated).reduce((sum,c)=>sum+Number(c.price || 0),0)-Number(updated[category]?.price || 0)
+        const max = budgetLimit(budget)
+        const selectable = candidates.filter(item => {
+          if (!item?.id || !item.name || !Number.isFinite(item.price) || item.price<=0) return false
+          if ((readCapacity(item)??0) < minimum || withoutOld + item.price > max) return false
+          if (category === "memory" && currentDdr) {
+            const itemDdr = `${item.name} ${item.specs || ""}`.match(/DDR\s*([45])/i)?.[1]
+            if (itemDdr !== currentDdr) return false
+          }
+          return true
+        }).sort((a,b)=>a.price-b.price)
+        if (selectable[0]) updated[category] = selectable[0]
+      }
+      chooseCapacity("memory",ramMin,getRamCapacityGb)
+      chooseCapacity("ssd",ssdMin,getSsdCapacityGb)
+      const safety = validateRecommendedBuild(updated,budget,purpose === "office",size)
+      if (safety.ok && (ramMin<=0 || (getRamCapacityGb(updated.memory)??0)>=ramMin) &&
+          (ssdMin<=0 || (getSsdCapacityGb(updated.ssd)??0)>=ssdMin)) {
+        console.log("[v0] 검증 가능한 추천 프리셋:",Object.keys(updated))
+        return updated
+      }
+      console.warn("[v0] 추천 프리셋 검증 실패:", safety.reasons)
+    }
+
+    console.log("[v0] ❌ 프리셋 매칭 완전 실패 - 데이터 부족 또는 Firebase 연결 문제")
+    return null
+  } catch (error) {
+    console.error("[v0] 추천 부품 선택 실패:", error)
+    return null
+  }
+}
+
+// ===== getRecommendedComponents 함수 종료 =====
+
+// 추천 결과 페이지 컴포넌트
+function RecommendResultContent() {
+  const searchParams = useSearchParams()
+  const router = useRouter()
+  const [user] = useAuthState(auth)
+  const [isLoading, setIsLoading] = useState(false)
+  const [verification, setVerification] = useState<{
+    status: "pass" | "fail" | "unverified";
+    dbChecks: {category:string; id:string; match:boolean; reason:string}[];
+    price: {total:number;budgetLimit:number|null;withinBudget:boolean|null};
+    errors:string[];unverified:string[];confirmed:string[];verifiedAt:string
+  } | null>(null)
+  const [validationError, setValidationError] = useState<string | null>(null)
+  const [actualComponents, setActualComponents] = useState<Record<string, FirebaseComponentData> | null>(null)
+  const [componentsLoaded, setComponentsLoaded] = useState(false)
+
+  // 호환성 체크 상태
+  const [compatibilityResult, setCompatibilityResult] = useState<CompatibilityResult | null>(null)
+
+  // AI 분석 상태
+  const [aiAnalysis, setAiAnalysis] = useState<AIAnalysisResult | null>(null)
+  const [aiLoading, setAiLoading] = useState(false)
+  const [aiError, setAiError] = useState<string | null>(null)
+  const [useAISelection, setUseAISelection] = useState(false) // 템플릿 기반 방식 사용 (안정적)
+  const [aiSelectionLoading, setAiSelectionLoading] = useState(false)
+  const [aiSelectedComponents, setAiSelectedComponents] = useState<Record<string, any> | null>(null)
+
+  const purpose = searchParams.get("purpose") || ""
+  const budget = searchParams.get("budget") || ""
+  const brand = searchParams.get("brand") || ""
+  const performance = searchParams.get("performance") || ""
+  const design = searchParams.get("design") || ""
+  const size = searchParams.get("size") || ""
+  const ramMin = searchParams.get("ramMin") || ""
+  const ssdMin = searchParams.get("ssdMin") || ""
+
+  // Firestore 원본 문서와 비교한 서버 측 최종 검증. 실패하면 견적 확정 불가.
+  const verifyWithDatabase = useCallback(async (components: Record<string, FirebaseComponentData>) => {
+    const response = await fetch("/api/verify-recommendation", {
+      method: "POST", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ components, budget, size, ramMin, ssdMin, purpose }),
+      cache: "no-store",
+    })
+    if (!response.ok) throw new Error("Firestore DB 대조를 완료하지 못했습니다.")
+    const data = await response.json()
+    setVerification(data)
+    if (data.status === "fail") {
+      throw new Error(`최종 검증 실패: ${[...data.errors, ...data.dbChecks.filter((c: any)=>!c.match).map((c: any)=>`${c.category} DB 불일치`)].join("; ")}`)
+    }
+    return data
+  }, [budget, size, ramMin, ssdMin, purpose])
+
+  // AI 함수 호출 방식으로 부품 선택 요청
+  const requestAISelection = useCallback(async () => {
+    try {
+      setAiSelectionLoading(true)
+      setAiError(null)
+
+      const response = await fetch("/api/ai-recommend-with-tools", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          purpose,
+          budget,
+          brand,
+          performance,
+          design,
+          size,
+          requestType: "ai_selection"
+        })
+      })
+
+      if (!response.ok) {
+        throw new Error("AI 추천 요청 실패")
+      }
+
+      const data = await response.json()
+
+      if (data.success && data.recommendation?.components) {
+        const aiComponents: Record<string, FirebaseComponentData> = {}
+        for (const [category, comp] of Object.entries(data.recommendation.components)) {
+          const c = comp as any
+          aiComponents[category] = {
+            id: c.id,
+            name: c.name,
+            price: c.price,
+            category: category,
+            specs: "",
+            description: c.reason
+          }
+        }
+
+        const verified = await verifyWithDatabase(aiComponents)
+        const trusted = verified.canonicalComponents as Record<string, FirebaseComponentData>
+        setAiSelectedComponents(trusted)
+        setActualComponents(trusted)
+        setComponentsLoaded(true)
+
+        if (data.recommendation.ai_summary) {
+          setAiAnalysis({
+            summary: data.recommendation.ai_summary,
+            componentAnalysis: Object.entries(data.recommendation.components).map(([cat, comp]: [string, any]) => ({
+              category: cat,
+              name: comp.name,
+              benchmarkScore: comp.benchmarkInfo ? JSON.stringify(comp.benchmarkInfo) : "N/A",
+              reasoning: comp.reason
+            })),
+            compatibility: { status: "warning", details: "실제 규격 검사 결과를 확인하세요." },
+            powerRecommendation: calculatePowerRequirement(trusted),
+            coolerRecommendation: { type: "AI 추천", examples: [], reason: "CPU에 맞게 선택됨" },
+            advice: data.recommendation.ai_summary
+          })
+        }
+
+        console.log("[v0] AI 선택 완료:", data.recommendation)
+      }
+    } catch (error) {
+      console.error("AI 선택 오류:", error)
+      setAiError("AI 추천을 가져오는데 실패했습니다.")
+      setUseAISelection(false)
+    } finally {
+      setAiSelectionLoading(false)
+    }
+  }, [purpose, budget, brand, performance, design, size, verifyWithDatabase])
+
+  // AI 분석 요청 함수
+  const requestAIAnalysis = useCallback(async (components: Record<string, FirebaseComponentData>) => {
+    try {
+      setAiLoading(true)
+      setAiError(null)
+
+      const componentList = Object.entries(components).map(([category, comp]) => ({
+        category,
+        id: comp.id,
+        name: comp.name,
+        price: comp.price,
+        specs: comp.specs || comp.description || ""
+      }))
+
+      const response = await fetch("/api/ai-recommend-with-tools", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          purpose,
+          budget,
+          ramMin, ssdMin,
+          components: componentList,
+          requestType: "analysis"
+        })
+      })
+
+      if (!response.ok) {
+        throw new Error("AI 분석 요청 실패")
+      }
+
+      const data = await response.json()
+
+      if (data.success && data.analysis) {
+        setAiAnalysis(data.analysis)
+      } else if (data.success && data.recommendation) {
+        setAiAnalysis({
+          summary: data.recommendation,
+          componentAnalysis: componentList.map(comp => ({
+            category: comp.category,
+            name: comp.name,
+            benchmarkScore: "N/A",
+            reasoning: "규칙 기반 선택"
+          })),
+          compatibility: {
+            status: "warning" as const,
+            details: "별도 규격 검증 결과를 확인하세요."
+          },
+          powerRecommendation: actualComponents ? calculatePowerRequirement(actualComponents) : { totalPower: 0, recommendedPsu: 0, calculation: "부품 정보 없음" },
+          coolerRecommendation: actualComponents ? generateCoolerRecommendation(actualComponents) : { type: "알 수 없음", examples: [], reason: "부품 정보 없음" },
+          advice: "추가 분석이 필요합니다."
+        })
+      } else {
+        throw new Error(data.error || "AI 분석 데이터를 확인하지 못했습니다.")
+      }
+    } catch (error) {
+      console.error("AI 분석 오류:", error)
+      setAiError(error instanceof Error ? error.message : "AI 분석 실패")
+    } finally {
+      setAiLoading(false)
+    }
+  }, [purpose, budget, ramMin, ssdMin])
+
+  // 실제 Firebase 부품 데이터 로드
+  useEffect(() => {
+    const loadComponents = async () => {
+      if (useAISelection) {
+        // AI 함수 호출 방식
+        await requestAISelection()
+      } else {
+        // 기존 규칙 기반 추천 (검증된 방식)
+        try {
+          const components = await getRecommendedComponents(purpose, budget, brand, size, performance, Number(ramMin), Number(ssdMin))
+
+          if (!components || Object.keys(components).length === 0) {
+            console.log("[v0] 추천 결과 없음 - 부품 데이터 부족")
+            setComponentsLoaded(true)
+            return
+          }
+
+          const localSafety = validateRecommendedBuild(components, budget, purpose === "office", size)
+          if (!localSafety.ok) {
+            console.error("추천 견적 검증 실패:", localSafety.reasons)
+            setActualComponents(null)
+            setComponentsLoaded(true)
+            return
+          }
+          const verified = await verifyWithDatabase(components)
+          const trusted = verified.canonicalComponents as Record<string, FirebaseComponentData>
+          setActualComponents(trusted)
+          setComponentsLoaded(true)
+
+          const totalPrice = Object.values(trusted).reduce((sum, c) => sum + (c.price || 0), 0)
+          console.log("[v0] 추천 완료:", {
+            부품수: Object.keys(components).length,
+            총가격: totalPrice
+          })
+
+          // Firestore 기준의 결정적 규격 검사. API 오류 시 검증을 성공으로 간주하지 않는다.
+          try {
+            const res = await fetch("/api/compatibility-check", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ components: trusted, budget, size, purpose, ramMin, ssdMin }),
+            })
+            if (res.ok) {
+              const compatResult = await res.json()
+              setCompatibilityResult(compatResult)
+            } else {
+              throw new Error("API 응답 오류")
+            }
+          } catch (error) {
+            console.error("호환성 조회 실패",error)
+            const issue = (message:string) => ({level:"info" as const,category:"검증",title:message,description:message,affected:[]})
+            setCompatibilityResult({
+              isCompatible: verified.status !== "fail",
+              issues:verified.errors.map((message:string)=>({...issue(message),level:"critical" as const})),
+              warnings:[],info:verified.unverified.map(issue),
+            })
+          }
+
+          // AI 분석도 요청
+          requestAIAnalysis(trusted)
+        } catch (error) {
+          console.error("추천 실패:", error)
+          setValidationError(error instanceof Error ? error.message : "추천 생성 실패")
+          setActualComponents(null)
+          setComponentsLoaded(true)
+        }
+      }
+    }
+
+    if (purpose && budget) {
+      loadComponents()
+    }
+  }, [purpose, budget, useAISelection, requestAIAnalysis, requestAISelection, verifyWithDatabase])
+
+  // 실제 Firestore 데이터에 존재하는 부품만 표시한다. 예시 부품명/임의 평가 점수를 사용하지 않는다.
+  const getRecommendedPC = (): RecommendedPC => {
+    const parts = actualComponents || {}
+    const label: Record<string,string> = {gaming:"게이밍 PC",creative:"그래픽 작업 PC",office:"사무용 PC",streaming:"방송용 PC"}
+    const getName = (key:string) => parts[key]?.name || "선택되지 않음"
+    return {
+      name: label[purpose] || "맞춤 PC",
+      description: "선택한 사용자 조건과 DB 부품을 기반으로 구성된 견적입니다.",
+      totalPrice: `${Object.values(parts as Record<string, FirebaseComponentData>).reduce((sum: number,c: FirebaseComponentData)=>sum+Number(c.price || 0),0).toLocaleString()}원`,
+      priceRange: getBudgetLabel(budget), badge: "DB 기반 추천",
+      components: {
+        cpu:getName("cpu"), gpu:getName("vga"), ram:getName("memory"), storage:getName("ssd"),
+        motherboard:getName("mb"), psu:getName("power"), case:getName("case"), cooler:getName("cooler"),
+      },
+      pros: [], considerations: [], bestFor: [],
+    }
+  }
+
+  const recommendedPC = getRecommendedPC()
+
+  // 추천 견적을 견적 진행상황에 저장하는 함수
+  const saveRecommendedQuote = async () => {
+    try {
+      setIsLoading(true)
+      const userId = user?.uid
+
+      let selectedComponents: Record<string, any> = {}
+
+      if (!actualComponents || !validateRecommendedBuild(actualComponents, budget, purpose === "office", size).ok) {
+        alert("완성된 유효 견적이 없습니다. 추천 조건이나 부품 데이터를 확인해 주세요.")
+        return null
+      }
+      const renewed = await verifyWithDatabase(actualComponents)
+      selectedComponents = Object.entries(renewed.canonicalComponents as Record<string, FirebaseComponentData>).reduce((acc, [category, component]) => {
+        acc[category] = {
+          id: component.id,
+          name: component.name,
+          price: component.price,
+          image: component.image || "/placeholder.svg",
+          description: component.description || component.specs || "상세 정보가 없습니다.",
+          rank: 1,
+        }
+        return acc
+      }, {} as Record<string, any>)
+
+      clearQuoteProgress(userId)
+      const progressKey = getQuoteProgressKey(userId)
+      const pcConfigKey = getPcConfigKey(userId)
+      const customDataKey = getCustomQuoteDataKey(userId)
+
+      const progressData = {
+        selectedComponents,
+        currentStep: "vga",
+        timestamp: Date.now(),
+        source: "recommend",
+        purpose,
+        budget,
+      }
+
+      const quoteData = Object.fromEntries(
+        Object.entries(selectedComponents)
+          .filter(([_, component]) => component !== null && component !== undefined)
+          .map(([category, component]) => [
+            category,
+            { id: component!.id, name: component!.name, price: component!.price, image: component!.image, category: category },
+          ]),
+      )
+
+      sessionStorage.setItem(progressKey, JSON.stringify(progressData))
+      sessionStorage.setItem(customDataKey, JSON.stringify(quoteData))
+      localStorage.setItem(pcConfigKey, JSON.stringify(selectedComponents))
+
+      window.dispatchEvent(
+        new CustomEvent("quoteProgressUpdated", {
+          detail: { ...progressData, userId },
+        }),
+      )
+
+      return selectedComponents
+    } catch (error) {
+      console.error("추천 견적 저장 실패:", error)
+      alert(error instanceof Error ? error.message : "최종 검증 실패")
+      return null
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleCreateQuote = async () => {
+    const savedComponents = await saveRecommendedQuote()
+
+    if (savedComponents) {
+      router.push(`/quote?source=recommend&purpose=${encodeURIComponent(purpose)}&budget=${encodeURIComponent(budget)}&size=${encodeURIComponent(size)}`)
+    } else {
+      alert("견적 저장에 실패했습니다. 다시 시도해주세요.")
+    }
+  }
+
+  const handleRetakeSurvey = () => {
+    router.push("/recommend-survey")
+  }
+
+  const handleCustomBuild = async () => {
+    const savedComponents = await saveRecommendedQuote()
+
+    if (savedComponents) {
+      router.push("/custom")
+    } else {
+      alert("견적 저장에 실패했습니다. 다시 시도해주세요.")
+    }
+  }
+
+  if (!componentsLoaded || aiSelectionLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex items-center justify-center">
+        <div className="text-center">
+          <div className="relative">
+            <div className="animate-spin rounded-full h-32 w-32 border-b-4 border-blue-400 mx-auto mb-6"></div>
+            <div className="absolute inset-0 flex items-center justify-center">
+              <Sparkles className="w-8 h-8 text-yellow-400 animate-pulse" />
+            </div>
+          </div>
+          <h2 className="text-2xl font-bold text-white mb-2">
+            {useAISelection ? "AI가 최적의 부품을 선택하고 있습니다..." : "추천 부품 분석 중..."}
+          </h2>
+          {useAISelection && (
+            <p className="text-blue-300 text-sm">함수 호출 방식으로 부품을 검색하고 호환성을 검증합니다</p>
+          )}
+          <p className="text-blue-200">Firebase에서 최적의 부품을 찾고 있습니다</p>
+          <div className="flex justify-center space-x-1 mt-4">
+            <div className="w-2 h-2 bg-blue-400 rounded-full animate-bounce"></div>
+            <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: "0.1s" }}></div>
+            <div className="w-2 h-2 bg-pink-400 rounded-full animate-bounce" style={{ animationDelay: "0.2s" }}></div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (!actualComponents) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex items-center justify-center p-6">
+        <div className="max-w-lg bg-slate-800 border border-yellow-500/40 rounded-xl p-8 text-center text-white">
+          <AlertCircle className="mx-auto mb-4 text-yellow-400" size={44} />
+          <h1 className="text-2xl font-bold mb-3">조건에 맞는 완성 견적을 만들지 못했습니다</h1>
+          <p className="text-slate-300 mb-4">현재 부품 데이터와 설문 조건으로 검증 가능한 견적을 생성하지 못했습니다.</p>
+          {validationError && <p className="text-amber-200 text-sm mb-5 break-words">{validationError}</p>}
+          <Button onClick={handleRetakeSurvey}>추천 조건 다시 선택</Button>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900">
+      <div className="max-w-6xl mx-auto px-4 py-8">
+        {/* 헤더 */}
+        <div className="text-center mb-10">
+          <div className="flex items-center justify-center mb-6">
+            <Sparkles className="w-12 h-12 text-yellow-400 mr-3 animate-pulse" />
+            <h1 className="text-4xl font-bold text-white">추천 결과</h1>
+          </div>
+          <p className="text-blue-200 text-xl">설문 조건과 DB 부품 정보를 바탕으로 구성한 견적입니다</p>
+          <div className="inline-block mt-4 px-4 py-2 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full text-white font-semibold">
+            {recommendedPC.badge}
+          </div>
+          {actualComponents && (
+            <div className="mt-2 text-sm text-green-400">
+              Firebase 실제 부품 데이터 기반 추천
+            </div>
+          )}
+        </div>
+
+        {/* 메인 추천 카드 */}
+        <Card className="mb-8 shadow-2xl bg-white/5 backdrop-blur-xl border-white/10">
+          <CardHeader>
+            <div className="flex items-start justify-between">
+              <div className="flex-1">
+                <div className="flex items-center mb-3">
+                  <Shield className="w-8 h-8 text-blue-400 mr-3" />
+                  <CardTitle className="text-3xl text-white">{recommendedPC.name}</CardTitle>
+                </div>
+                <p className="text-blue-200 text-lg mb-4">{recommendedPC.description}</p>
+              </div>
+              <div className="text-right">
+                <div className="text-4xl font-bold text-green-400 mb-2">{recommendedPC.totalPrice}</div>
+                <div className="inline-block px-3 py-1 bg-green-500/20 text-green-300 text-sm rounded-full border border-green-500/30">
+                  {recommendedPC.priceRange}
+                </div>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-8">
+            {/* 검증된 가격·DB·물리 규격 상태만 노출 (근거 없는 100점 평가 제거) */}
+            {verification && (
+              <div className="rounded-xl border border-blue-400/30 bg-blue-500/10 p-5 space-y-3">
+                <h3 className="font-bold text-white text-lg">최종 견적 검증 결과</h3>
+                <div className="flex gap-3 flex-wrap text-sm">
+                  <span className={verification.status === "pass" ? "text-green-300" : verification.status === "fail" ? "text-red-300" : "text-yellow-300"}>
+                    {verification.status === "pass" ? "확인된 규격 검증 통과" : verification.status === "fail" ? "검증 실패" : "일부 규격 확인 필요"}
+                  </span>
+                  <span className={verification.price.withinBudget === null ? "text-amber-300" : verification.price.withinBudget ? "text-green-300" : "text-red-300"}>
+                    {verification.price.withinBudget === null ? "예산 확인 필요" : verification.price.withinBudget ? "예산 충족" : "예산 초과"}: {verification.price.total.toLocaleString()}원
+                  </span>
+                  <span className="text-blue-200">모델명·가격 DB 일치 {verification.dbChecks.filter(c=>c.match).length}/{verification.dbChecks.length}개</span>
+                </div>
+                {verification.unverified.length > 0 && (
+                  <div className="text-amber-200 text-sm">추가 규격 확인: {verification.unverified.join(" · ")}</div>
+                )}
+                {verification.errors.map((error,i)=><p key={i} className="text-red-300 text-sm">{error}</p>)}
+                <p className="text-slate-400 text-xs">가격·모델 ID·사양은 Firestore 기준이며, 규격 정보가 없는 항목은 검증 완료로 표시하지 않습니다.</p>
+              </div>
+            )}
+
+            {/* 주요 부품 */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              <div className="space-y-4">
+                <h3 className="font-bold text-xl text-white mb-4 flex items-center">
+                  <Cpu className="w-6 h-6 text-blue-400 mr-2" />
+                  핵심 부품
+                </h3>
+                <div className="space-y-3">
+                  <div className="flex items-center p-4 bg-gradient-to-r from-blue-500/10 to-blue-600/10 rounded-lg border border-blue-500/20">
+                    <Cpu className="w-5 h-5 text-blue-400 mr-3" />
+                    <span className="text-gray-300 mr-3 min-w-[80px] font-medium">CPU:</span>
+                    <span className="font-semibold text-white text-sm">{recommendedPC.components.cpu}</span>
+                  </div>
+                  <div className="flex items-center p-4 bg-gradient-to-r from-green-500/10 to-green-600/10 rounded-lg border border-green-500/20">
+                    <Monitor className="w-5 h-5 text-green-400 mr-3" />
+                    <span className="text-gray-300 mr-3 min-w-[80px] font-medium">GPU:</span>
+                    <span className="font-semibold text-white text-sm">{recommendedPC.components.gpu}</span>
+                  </div>
+                  <div className="flex items-center p-4 bg-gradient-to-r from-purple-500/10 to-purple-600/10 rounded-lg border border-purple-500/20">
+                    <Zap className="w-5 h-5 text-purple-400 mr-3" />
+                    <span className="text-gray-300 mr-3 min-w-[80px] font-medium">RAM:</span>
+                    <span className="font-semibold text-white text-sm">{recommendedPC.components.ram}</span>
+                  </div>
+                  <div className="flex items-center p-4 bg-gradient-to-r from-orange-500/10 to-orange-600/10 rounded-lg border border-orange-500/20">
+                    <HardDrive className="w-5 h-5 text-orange-400 mr-3" />
+                    <span className="text-gray-300 mr-3 min-w-[80px] font-medium">저장장치:</span>
+                    <span className="font-semibold text-white text-sm">{recommendedPC.components.storage}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <h3 className="font-bold text-xl text-white mb-4 flex items-center">
+                  <HardDrive className="w-6 h-6 text-orange-400 mr-2" />
+                  기타 부품
+                </h3>
+                <div className="space-y-3">
+                  <div className="flex justify-between items-center p-4 bg-white/5 rounded-lg">
+                    <span className="text-gray-300 font-medium">메인보드:</span>
+                    <span className="font-semibold text-white text-sm text-right">{recommendedPC.components.motherboard}</span>
+                  </div>
+                  <div className="flex justify-between items-center p-4 bg-white/5 rounded-lg">
+                    <span className="text-gray-300 font-medium">파워:</span>
+                    <span className="font-semibold text-white text-sm text-right">{recommendedPC.components.psu}</span>
+                  </div>
+                  <div className="flex justify-between items-center p-4 bg-white/5 rounded-lg">
+                    <span className="text-gray-300 font-medium">케이스:</span>
+                    <span className="font-semibold text-white text-sm text-right">{recommendedPC.components.case}</span>
+                  </div>
+                  <div className="flex justify-between items-center p-4 bg-white/5 rounded-lg">
+                    <span className="text-gray-300 font-medium">쿨러:</span>
+                    <span className="font-semibold text-white text-sm text-right">{recommendedPC.components.cooler}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* 검증 전 AI 단정 문구 제거, 실제 설문 조건만 표시 */}
+            <div className="grid grid-cols-1 gap-6">
+              <div className="bg-gradient-to-br from-blue-500/10 to-blue-600/10 p-6 rounded-xl border border-blue-500/20">
+                <h3 className="font-bold text-lg text-white mb-4 flex items-center">
+                  <Target className="w-6 h-6 text-blue-400 mr-2" />
+                  귀하의 설문 답변
+                </h3>
+                <ul className="space-y-3">
+                  <li className="flex items-start text-sm text-blue-200">
+                    <Star className="w-4 h-4 text-blue-400 mr-2 flex-shrink-0 mt-0.5" />
+                    <span><strong>용도:</strong> {getPurposeLabel(purpose)}</span>
+                  </li>
+                  <li className="flex items-start text-sm text-blue-200">
+                    <Star className="w-4 h-4 text-blue-400 mr-2 flex-shrink-0 mt-0.5" />
+                    <span><strong>예산:</strong> {getBudgetLabel(budget)}</span>
+                  </li>
+                  {ramMin && <li className="text-blue-200 text-sm">최소 RAM: {ramMin}GB</li>}
+                  {ssdMin && <li className="text-blue-200 text-sm">최소 SSD: {Number(ssdMin) >= 1024 ? `${Number(ssdMin)/1024}TB` : `${ssdMin}GB`}</li>}
+                  {brand && (
+                    <li className="flex items-start text-sm text-blue-200">
+                      <Star className="w-4 h-4 text-blue-400 mr-2 flex-shrink-0 mt-0.5" />
+                      <span><strong>브랜드:</strong> {getBrandLabel(brand)}</span>
+                    </li>
+                  )}
+                  {design && (
+                    <li className="flex items-start text-sm text-blue-200">
+                      <Star className="w-4 h-4 text-blue-400 mr-2 flex-shrink-0 mt-0.5" />
+                      <span><strong>디자인:</strong> {getDesignLabel(design)}</span>
+                    </li>
+                  )}
+                  {performance && (
+                    <li className="flex items-start text-sm text-blue-200">
+                      <Star className="w-4 h-4 text-blue-400 mr-2 flex-shrink-0 mt-0.5" />
+                      <span><strong>성능 우선:</strong> {getPerformanceLabel(performance)}</span>
+                    </li>
+                  )}
+                  {size && (
+                    <li className="flex items-start text-sm text-blue-200">
+                      <Star className="w-4 h-4 text-blue-400 mr-2 flex-shrink-0 mt-0.5" />
+                      <span><strong>크기:</strong> {getSizeLabel(size)}</span>
+                    </li>
+                  )}
+                </ul>
+              </div>
+            </div>
+
+            {/* AI 전문가 분석 섹션 */}
+            <div className="p-6 bg-gradient-to-br from-purple-500/10 to-indigo-600/10 rounded-xl border border-purple-500/20">
+              <h3 className="font-bold text-xl text-white mb-4 flex items-center">
+                <Sparkles className="w-6 h-6 text-purple-400 mr-2" />
+                AI 전문가 분석
+                <span className="ml-2 text-xs bg-purple-500/30 px-2 py-1 rounded-full text-purple-200">
+                  함수 호출 + 벤치마크 기반
+                </span>
+              </h3>
+
+              {aiLoading ? (
+                <div className="flex items-center justify-center py-8">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-400 mr-3"></div>
+                  <span className="text-purple-200">AI가 부품을 분석하고 있습니다...</span>
+                </div>
+              ) : aiError ? (
+                <div className="text-center py-6">
+                  <AlertCircle className="w-8 h-8 text-orange-400 mx-auto mb-2" />
+                  <p className="text-orange-200">{aiError}</p>
+                  <Button
+                    onClick={() => actualComponents && requestAIAnalysis(actualComponents)}
+                    className="mt-3 bg-purple-600 hover:bg-purple-700"
+                    size="sm"
+                  >
+                    다시 시도
+                  </Button>
+                </div>
+              ) : aiAnalysis ? (
+                <div className="space-y-6">
+                  {/* 호환성 체크 결과 */}
+                  {compatibilityResult && (
+                    <div className={`p-5 rounded-xl border-2 ${compatibilityResult.isCompatible
+                        ? "bg-gradient-to-br from-green-500/10 to-green-600/10 border-green-400/40"
+                        : "bg-gradient-to-br from-red-500/10 to-red-600/10 border-red-400/40"
+                      }`}>
+                      <div className="flex items-center justify-between mb-4">
+                        <h4 className={`font-bold text-lg flex items-center ${compatibilityResult.isCompatible && verification?.status === "pass" ? "text-green-300" : compatibilityResult.isCompatible ? "text-yellow-300" : "text-red-300"
+                          }`}>
+                          {compatibilityResult.isCompatible ? (
+                            <><CheckCircle className="w-6 h-6 mr-2" /> {verification?.status === "pass" ? "규격 검증 통과" : "확인 가능한 규격에서 충돌 미발견"}</>
+                          ) : (
+                            <><AlertCircle className="w-6 h-6 mr-2" /> 호환성 문제 발견</>
+                          )}
+                        </h4>
+
+                      </div>
+
+                      {/* 치명적 문제 */}
+                      {compatibilityResult.issues.length > 0 && (
+                        <div className="space-y-3 mb-4">
+                          {compatibilityResult.issues.map((issue, idx) => (
+                            <div key={idx} className="bg-red-500/20 border border-red-400/50 rounded-lg p-4">
+                              <div className="flex items-start gap-3">
+                                <AlertCircle className="w-5 h-5 text-red-300 flex-shrink-0 mt-0.5" />
+                                <div className="flex-1">
+                                  <div className="font-bold text-red-200 mb-1">{issue.title}</div>
+                                  <div className="text-sm text-red-100 mb-2">{issue.description}</div>
+                                  <div className="text-xs text-red-300">
+                                    영향: {issue.affected.join(", ")}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* 경고 */}
+                      {compatibilityResult.warnings.length > 0 && (
+                        <div className="space-y-2 mb-4">
+                          {compatibilityResult.warnings.map((warning, idx) => (
+                            <div key={idx} className="bg-orange-500/20 border border-orange-400/50 rounded-lg p-3">
+                              <div className="flex items-start gap-3">
+                                <AlertCircle className="w-4 h-4 text-orange-300 flex-shrink-0 mt-0.5" />
+                                <div className="flex-1">
+                                  <div className="font-semibold text-orange-200 text-sm mb-1">{warning.title}</div>
+                                  <div className="text-xs text-orange-100">{warning.description}</div>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* 정보 */}
+                      {(compatibilityResult.info ?? []).length > 0 && (
+                        <div className="space-y-2">
+                          {(compatibilityResult.info ?? []).map((info, idx) => (
+                            <div key={idx} className="bg-blue-500/20 border border-blue-400/50 rounded-lg p-3">
+                              <div className="flex items-start gap-3">
+                                <Info className="w-4 h-4 text-blue-300 flex-shrink-0 mt-0.5" />
+                                <div className="flex-1">
+                                  <div className="font-semibold text-blue-200 text-sm mb-1">{info.title}</div>
+                                  <div className="text-xs text-blue-100">{info.description}</div>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {compatibilityResult.isCompatible && compatibilityResult.warnings.length === 0 && (
+                        <p className="text-green-200 text-sm">
+                          확인된 조건에서 치명적인 충돌이 없습니다. 미확인 규격은 별도 확인이 필요합니다.
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {/* AI 종합 요약 */}
+                  <div className="bg-white/5 p-4 rounded-lg">
+                    <h4 className="font-semibold text-white mb-2 flex items-center">
+                      <Award className="w-5 h-5 text-yellow-400 mr-2" />
+                      AI 구성 설명
+                    </h4>
+                    <p className="text-gray-300 text-sm leading-relaxed whitespace-pre-wrap">
+                      {aiAnalysis.summary}
+                    </p>
+                  </div>
+
+                  {/* 부품별 분석 (CPU, GPU, SSD, Memory만) */}
+                  {aiAnalysis.componentAnalysis && aiAnalysis.componentAnalysis.length > 0 && (
+                    <div>
+                      <h4 className="font-semibold text-white mb-3 flex items-center">
+                        <Cpu className="w-5 h-5 text-blue-400 mr-2" />
+                        부품별 선택 이유
+                      </h4>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {aiAnalysis.componentAnalysis
+                          .filter(comp => ["cpu", "vga", "gpu", "ssd", "memory", "ram", "storage", "mb", "power", "case", "cooler"].includes(comp.category.toLowerCase()))
+                          .map((comp, index) => (
+                            <div key={index} className="bg-white/5 p-3 rounded-lg">
+                              <div className="flex items-center justify-between mb-1">
+                                <span className="text-purple-300 font-medium text-sm">
+                                  {comp.category.toUpperCase()}
+                                </span>
+                                {comp.benchmarkScore && comp.benchmarkScore !== "N/A" && (
+                                  <span className="text-xs bg-green-500/20 text-green-300 px-2 py-0.5 rounded">
+                                    {comp.benchmarkScore}
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-white text-sm font-semibold">{comp.name}</p>
+                              <p className="text-gray-400 text-xs mt-1">{comp.reasoning}</p>
+                            </div>
+                          ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* 호환성 플로우 다이어그램 - 화살표로 연결 */}
+                  <div className="bg-white/5 p-6 rounded-xl border border-white/10">
+                    <CompatibilityFlowDiagram
+                      cpuSocket={actualComponents?.cpu ? getCpuSocket(actualComponents.cpu.name) : "Unknown"}
+                      mbSocket={actualComponents?.mb ? getMbSocket(actualComponents.mb.name, actualComponents.mb.specs, actualComponents.mb.description) : "Unknown"}
+                      cpuName={actualComponents?.cpu?.name}
+                      mbName={actualComponents?.mb?.name}
+                    />
+                  </div>
+
+                  {/* 전력 및 쿨러 */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+
+                    {/* 권장 파워 */}
+                    <div className="bg-white/5 p-4 rounded-lg border border-yellow-500/30">
+                      <h4 className="font-semibold text-white mb-2 flex items-center">
+                        <Zap className="w-5 h-5 text-yellow-400 mr-2" />
+                        권장 파워
+                      </h4>
+                      {aiAnalysis.powerRecommendation ? (
+                        <div>
+                          <p className="text-yellow-300 text-lg font-bold">
+                            {aiAnalysis.powerRecommendation.recommendedPsu}W
+                          </p>
+                          <p className="text-gray-400 text-xs mt-1">
+                            {aiAnalysis.powerRecommendation.calculation}
+                          </p>
+                        </div>
+                      ) : (
+                        <p className="text-yellow-300 text-sm">전력 정보 없음</p>
+                      )}
+                    </div>
+
+                    {/* 쿨러 추천 */}
+                    <div className="bg-white/5 p-4 rounded-lg border border-blue-500/30">
+                      <h4 className="font-semibold text-white mb-2 flex items-center">
+                        <TrendingUp className="w-5 h-5 text-blue-400 mr-2" />
+                        쿨러 추천
+                      </h4>
+                      {aiAnalysis.coolerRecommendation ? (
+                        <div>
+                          <p className="text-blue-300 text-sm font-bold">
+                            {aiAnalysis.coolerRecommendation.type}
+                          </p>
+                          <p className="text-gray-400 text-xs mt-1">
+                            {aiAnalysis.coolerRecommendation.reason}
+                          </p>
+                        </div>
+                      ) : (
+                        <p className="text-blue-300 text-sm">쿨러 정보 없음</p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* 종합 조언 */}
+                  {aiAnalysis.advice && (
+                    <div className="bg-gradient-to-r from-indigo-500/10 to-purple-500/10 p-4 rounded-lg border border-indigo-500/20">
+                      <h4 className="font-semibold text-white mb-2 flex items-center">
+                        <Lightbulb className="w-5 h-5 text-indigo-400 mr-2" />
+                        전문가 조언
+                      </h4>
+                      <p className="text-indigo-200 text-sm">{aiAnalysis.advice}</p>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="text-center py-6 text-gray-400">
+                  <p>AI 분석을 불러오는 중...</p>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* 액션 버튼 */}
+        <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
+          <Button
+            onClick={handleCreateQuote}
+            disabled={isLoading}
+            size="lg"
+            className="bg-gradient-to-r from-green-600 to-green-500 hover:from-green-700 hover:to-green-600 text-white font-bold px-8 py-4 shadow-lg transform hover:scale-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+          >
+            {isLoading ? (
+              <>
+                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+                견적 준비 중...
+              </>
+            ) : (
+              <>
+                <CheckCircle className="w-5 h-5 mr-2" />
+                이 구성으로 견적서 만들기
+                <ArrowRight className="w-5 h-5 ml-2" />
+              </>
+            )}
+          </Button>
+
+          <Button
+            onClick={handleCustomBuild}
+            disabled={isLoading}
+            size="lg"
+            variant="outline"
+            className="bg-transparent border-blue-400/50 text-blue-300 hover:bg-blue-600/30 px-8 py-4 transform hover:scale-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+          >
+            {isLoading ? (
+              <>
+                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-300 mr-2"></div>
+                견적 준비 중...
+              </>
+            ) : (
+              <>
+                <Cpu className="w-5 h-5 mr-2" />
+                직접 부품 선택하기
+              </>
+            )}
+          </Button>
+
+          <Button
+            onClick={handleRetakeSurvey}
+            disabled={isLoading}
+            size="lg"
+            variant="outline"
+            className="bg-transparent border-white/20 text-white hover:bg-white/10 px-8 py-4 transform hover:scale-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+          >
+            <Lightbulb className="w-5 h-5 mr-2" />
+            다시 설문하기
+          </Button>
+
+        </div>
+
+        {/* 추가 정보 */}
+        <div className="text-center">
+          <div className="bg-gradient-to-r from-white/5 to-white/10 backdrop-blur-sm rounded-xl p-6 border border-white/10">
+            <div className="flex items-center justify-center mb-4">
+              <Sparkles className="w-6 h-6 text-yellow-400 mr-2" />
+              <h3 className="text-xl font-bold text-white">참고사항</h3>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+              <div className="flex items-center justify-center p-3 bg-blue-500/10 rounded-lg">
+                <DollarSign className="w-4 h-4 text-blue-400 mr-2" />
+                <span className="text-blue-200">가격은 시장 상황에 따라 변동</span>
+              </div>
+              <div className="flex items-center justify-center p-3 bg-purple-500/10 rounded-lg">
+                <Cpu className="w-4 h-4 text-purple-400 mr-2" />
+                <span className="text-purple-200">부품DB에서 세부 조정 가능</span>
+              </div>
+              <div className="flex items-center justify-center p-3 bg-green-500/10 rounded-lg">
+                <Target className="w-4 h-4 text-green-400 mr-2" />
+                <span className="text-green-200">Firebase 실제 부품 데이터 기반</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  )
+}
+
+export default function RecommendResult() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex items-center justify-center">
+          <div className="text-center">
+            <div className="relative">
+              <div className="animate-spin rounded-full h-32 w-32 border-b-4 border-blue-400 mx-auto mb-6"></div>
+              <div className="absolute inset-0 flex items-center justify-center">
+                <Sparkles className="w-8 h-8 text-yellow-400 animate-pulse" />
+              </div>
+            </div>
+            <h2 className="text-2xl font-bold text-white mb-2">추천 결과 분석 중...</h2>
+            <p className="text-blue-200">최적의 PC 구성을 찾고 있습니다</p>
+            <div className="flex justify-center space-x-1 mt-4">
+              <div className="w-2 h-2 bg-blue-400 rounded-full animate-bounce"></div>
+              <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: "0.1s" }}></div>
+              <div className="w-2 h-2 bg-pink-400 rounded-full animate-bounce" style={{ animationDelay: "0.2s" }}></div>
+            </div>
+          </div>
+        </div>
+      }
+    >
+      <RecommendResultContent />
+    </Suspense>
+  )
+}
+
+
