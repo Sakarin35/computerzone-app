@@ -400,3 +400,5 @@ FodyWeavers.xsd
 .next/
 .env.local
 .env.local
+tsconfig.tsbuildinfo
+reports/step1-firestore-audit.json
