@@ -1,197 +1,1167 @@
 /**
- * Firestore 원문(specs/description) 읽기 전용 정규화.
- * 불명확한 상품은 자동 추천 후보에 포함하지 않는다. 기존 문서는 변경하지 않는다.
- * 제품 타입 결정 시 '구성품 써멀컴파운드'처럼 주변 액세서리 문구는 제품 종류로 쓰지 않는다.
+ * lib/component-normalization.ts
+ *
+ * Firestore 원문 규격의 읽기 전용 정규화.
+ * 원문에 없는 값은 만들어내지 않는다.
+ *
+ * 2단계 최종 보완:
+ * - CPU/GPU/RAM/SSD 등 구조화 규격 추출
+ * - 보조전원 커넥터의 다른 규격 혼입 방지
+ * - 복수 GPU 보조전원 커넥터 지원
+ * - 기존 적격성 및 물리 호환성 필드 유지
  */
-export type BuildCategory = 'cpu' | 'mb' | 'memory' | 'ssd' | 'vga' | 'power' | 'case' | 'cooler'
-export type ProductEligibility = { eligible: boolean; type: string; reason: string }
+
+export type BuildCategory =
+  | "cpu"
+  | "mb"
+  | "memory"
+  | "ssd"
+  | "vga"
+  | "power"
+  | "case"
+  | "cooler"
+
+export type ProductEligibility = {
+  eligible: boolean
+  type: string
+  reason: string
+}
+
 export interface ExtractedSpecs {
   socket?: string
   sockets?: string[]
   ddr?: string
   formFactor?: string
+
+  cpuBrand?: "Intel" | "AMD"
+  coreCount?: number
+  threadCount?: number
+  hasIntegratedGpu?: boolean
+  cpuTdpW?: number
+
+  memorySlots?: number
+  maxMemoryGb?: number
+  m2Slots?: number
+
+  capacityGb?: number
+  moduleCount?: number
+  speedMtS?: number
+
+  vramGb?: number
+  chipsetBrand?: "NVIDIA" | "AMD" | "Intel"
+  gpuModel?: string
+  gpuThicknessSlots?: number
+  powerConnectors?: string[]
+
+  gpuLengthMm?: number
+  gpuRecommendedPsuW?: number
+  gpuPowerW?: number
+
+  interfaceType?: string
+  pcieGeneration?: number
+  advertisedReadMBps?: number
+  advertisedWriteMBps?: number
+
   supportedMotherboards?: string[]
   caseSize?: string
-  gpuLengthMm?: number
   maxGpuLengthMm?: number
-  coolerHeightMm?: number
   maxCoolerHeightMm?: number
-  psuLengthMm?: number
   maxPsuLengthMm?: number
+
+  psuLengthMm?: number
   psuFormFactor?: string
   supportedPsuFormFactors?: string[]
   psuWatt?: number
-  gpuRecommendedPsuW?: number
-  gpuPowerW?: number
-  cpuTdpW?: number
+
+  coolerType?: "air" | "liquid"
+  coolerHeightMm?: number
   radiatorClassMm?: number
   radiatorLengthMm?: number
+  radiatorThicknessMm?: number
   supportedRadiatorClassesMm?: number[]
-  capacityGb?: number
-  interfaceType?: string
-  pcieGeneration?: number
 }
-export type NormalizedComponent = { eligibility: ProductEligibility; specs: ExtractedSpecs }
-export interface ComponentLike { name?: string; specs?: string; description?: string }
+
+export type NormalizedComponent = {
+  eligibility: ProductEligibility
+  specs: ExtractedSpecs
+}
+
+export interface ComponentLike {
+  name?: string
+  specs?: string
+  description?: string
+}
 
 function raw(c: ComponentLike): string {
-  // specs와 description이 대체로 중복된다. specs를 우선해 문자열 중복을 피한다.
-  return String(c.specs || c.description || '').replace(/\r/g, '')
+  return String(
+    c.specs || c.description || "",
+  ).replace(/\r/g, "")
 }
-function near(s: string, re: RegExp): number | undefined {
+
+function near(
+  s: string,
+  re: RegExp,
+): number | undefined {
   const m = s.match(re)
-  if (!m) return undefined
-  const n = Number(m[1].replace(/,/g, ''))
-  return Number.isFinite(n) ? n : undefined
+
+  if (!m?.[1]) {
+    return undefined
+  }
+
+  const n = Number(
+    m[1].replace(/,/g, ""),
+  )
+
+  return Number.isFinite(n)
+    ? n
+    : undefined
 }
-function phrase(s: string, re: RegExp): string | undefined { return s.match(re)?.[1]?.trim() }
-function socketList(s: string): string[] {
-  // LGA115x는 LGA1151 등 구형 소켓 묶음으로 보존한다.
-  return [...new Set([...s.matchAll(/\b(?:LGA\s*[- ]?\d{3,4}x?|AM[345]|FM[12])\b/gi)]
-    .map(m=>m[0].replace(/[\s-]/g,'').toUpperCase()))]
+
+function phrase(
+  s: string,
+  re: RegExp,
+): string | undefined {
+  return s.match(re)?.[1]?.trim()
 }
-function factor(v: string): string | undefined {
-  const f = v.toUpperCase().replace(/\s/g,'').replace(/_/g,'-')
-  if (/^(?:M-?ITX|MINI-?ITX|ITX)$/.test(f)) return 'ITX'
-  if (/^(?:M-?ATX|MICRO-?ATX|MATX)$/.test(f)) return 'MATX'
-  if (/^(?:E-?ATX|EATX)$/.test(f)) return 'EATX'
-  if (f === 'ATX') return 'ATX'
+
+function socketList(
+  s: string,
+): string[] {
+  const matches = [
+    ...s.matchAll(
+      /\b(?:LGA\s*[- ]?\d{3,4}x?|AM[345]|FM[12])\b/gi,
+    ),
+  ]
+
+  return [
+    ...new Set(
+      matches.map((m) =>
+        m[0]
+          .replace(/[\s-]/g, "")
+          .toUpperCase(),
+      ),
+    ),
+  ]
+}
+
+function factor(
+  value: string,
+): string | undefined {
+  const f = value
+    .toUpperCase()
+    .replace(/\s/g, "")
+    .replace(/_/g, "-")
+
+  if (
+    /^(?:M-?ITX|MINI-?ITX|ITX)$/.test(f)
+  ) {
+    return "ITX"
+  }
+
+  if (
+    /^(?:M-?ATX|MICRO-?ATX|MATX)$/.test(f)
+  ) {
+    return "MATX"
+  }
+
+  if (
+    /^(?:E-?ATX|EATX)$/.test(f)
+  ) {
+    return "EATX"
+  }
+
+  if (f === "ATX") {
+    return "ATX"
+  }
+
   return undefined
 }
-const factorToken = /E-?ATX|M-?ATX|MICRO-?ATX|MINI-?ITX|M-?ITX|\bATX\b|\bITX\b/gi
-function supportedBoards(s: string): string[] {
-  // '제품 분류 ATX 케이스'는 지원 ATX 보드라는 의미가 아니다.
-  const m = s.match(/지원\s*보드\s*규격\s*([\s\S]*?)(?=VGA\s*길이|CPU\s*쿨러\s*높이|케이스\s*크기|파워\s*포함|지원\s*파워|내부\s*확장|\[|$)/i)
-  if (!m) return []
-  const found = [...m[1].matchAll(factorToken)].map(x=>factor(x[0])).filter((x):x is string=>Boolean(x))
-  // 후면 커넥터 방식은 별도 메타데이터로 취급; 기본 보드와 혼동하지 않는다.
-  return [...new Set(found)]
+
+const factorToken =
+  /E-?ATX|M-?ATX|MICRO-?ATX|MINI-?ITX|M-?ITX|\bATX\b|\bITX\b/gi
+
+function supportedBoards(
+  s: string,
+): string[] {
+  const m = s.match(
+    /지원\s*보드\s*규격\s*([\s\S]*?)(?=VGA\s*길이|CPU\s*쿨러\s*높이|케이스\s*크기|파워\s*포함|지원\s*파워|내부\s*확장|\[|$)/i,
+  )
+
+  if (!m) {
+    return []
+  }
+
+  const found = [
+    ...m[1].matchAll(factorToken),
+  ]
+    .map((x) => factor(x[0]))
+    .filter(
+      (x): x is string =>
+        Boolean(x),
+    )
+
+  return [
+    ...new Set(found),
+  ]
 }
-function typeEligibility(category: BuildCategory, c: ComponentLike, s: string): ProductEligibility {
-  const name = String(c.name || '')
-  const deny = (type:string,reason:string):ProductEligibility=>({eligible:false,type,reason})
-  const allow = (type:string):ProductEligibility=>({eligible:true,type,reason:'명시된 제품 규격으로 유형 확인'})
-  const uncertain = (reason:string)=>deny('unknown',reason)
-  if (category === 'cooler') {
-    const kind = phrase(s, /제품\s*종류\s*([^\n]{1,70}?)(?=\s+(?:색상|A\/S|가로|써멀유형|용량|팬\s*크기|부가기능)|\n|$)/i) || ''
-    const group = phrase(s, /분류\s*([^\n]{1,45}?)(?=\s+제품\s*종류|\n|$)/i) || ''
-    if (/시스템\s*\/\s*케이스용|시스템\s*쿨러|케이스\s*(?:팬|쿨러)|case\s*fan/i.test(kind+' '+group)) return deny('case-fan','시스템/케이스 팬은 CPU 쿨러 슬롯에 사용 불가')
-    if (/RAM\s*쿨러|메모리\s*쿨러/i.test(kind)) return deny('ram-cooler','RAM 쿨러는 CPU 쿨러가 아님')
-    if (/써멀|서멀|그리스|구리스|페이스트|compound|thermal\s*(?:pad|paste|grease)/i.test(kind)) return deny('thermal-material','써멀 소모품은 CPU 쿨러가 아님')
-    if (/방열판|히트싱크|heatsink/i.test(kind)) return deny('heatsink','방열판 단품은 CPU 쿨러가 아님')
-    if (/M\.2\s*호환규격|M\.2\s*방열판\s*타입/i.test(s)) return deny('m2-heatsink','SSD M.2 방열판은 CPU 쿨러가 아님')
-    if (/^(?:시스템|케이스|ram|메모리)\s*(?:팬|쿨러)/i.test(name) || /써멀패드|써멀구리스|써멀컴파운드|열전도\s*패드|라이저|브라켓/i.test(name)) return deny('accessory','부품명에 액세서리 유형이 명시됨')
-    if (/냉각\s*방식\s*수랭/i.test(s) && socketList(s).length) return allow('cpu-liquid-cooler')
-    if (/냉각\s*방식\s*공랭/i.test(s) && socketList(s).length) return allow('cpu-air-cooler')
-    // 사양에 CPU 쿨러 유형이 직접 적힌 경우에만 보조 허용; 소켓 미기재 시 호환성은 미확인.
-    if (/제품\s*종류\s*CPU\s*쿨러|분류\s*CPU\s*쿨러/i.test(s)) return allow('cpu-cooler')
-    if (/cpu\s*(?:air|liquid|water)?\s*cooler|\bpeerless\s*assassin\b|\bphantom\s*spirit\b|\bassassin\s*x\b|\bnh-d\d+\b|\bmasterliquid\b/i.test(name) && !/제품\s*종류|분류\s*시스템/i.test(s)) return allow('cpu-cooler-name-fallback')
-    return uncertain('CPU 냉각 제품임을 확인할 명시적 근거 없음')
+
+/**
+ * CPU 내장 그래픽 확인.
+ *
+ * true      명시적으로 탑재
+ * false     명시적으로 미탑재
+ * undefined 확인 불가
+ */
+function integratedGpuStatus(
+  s: string,
+): boolean | undefined {
+  const prefix =
+    /내장\s*그래픽(?:\s*내장\s*그래픽)?\s*[:：]?\s*/
+
+  const negative = new RegExp(
+    prefix.source +
+      "(?:미탑재|미지원|미포함|미장착|없음|없다|X\\b)",
+    "i",
+  )
+
+  if (negative.test(s)) {
+    return false
   }
-  if (category === 'case') {
-    if (/제품\s*분류\s*액세서리|제품\s*상세\s*분류\s*(?:라이저|케이블|브라켓)/i.test(s)) return deny('case-accessory','케이스 액세서리는 케이스 본체가 아님')
-    if (/제품\s*분류\s*랙마운트|케이스\s*크기\s*랙마운트/i.test(s)) return deny('rackmount-case','일반 데스크톱 추천에서 랙마운트 제외')
-    if (/제품\s*분류\s*[^\n]{0,25}케이스/i.test(s) || /케이스\s*크기\s*(?:미들타워|미니타워|빅타워|슬림|ITX)/i.test(s)) return allow('pc-case')
-    return uncertain('PC 케이스 본체임을 확인할 분류 정보 없음')
+
+  const positive = new RegExp(
+    prefix.source +
+      "(?:탑재|지원|있음|인텔|Intel|AMD|Radeon|UHD|Iris|Arc|라데온)",
+    "i",
+  )
+
+  if (positive.test(s)) {
+    return true
   }
-  if (category === 'power') {
-    if (/제품\s*분류\s*(?:UPS|무정전|배터리|어댑터|충전기)/i.test(s)) return deny('ups-or-accessory','PC 내부 파워서플라이가 아닌 전원 장치')
-    if (/제품\s*분류\s*[^\n]{0,24}(?:ATX|SFX|FLEX|TFX)\s*(?:파워|전원)/i.test(s) && /정격\s*출력\s*\d+\s*W/i.test(s)) return allow('pc-psu')
-    if (/\b(?:ATX|SFX|TFX)\b/i.test(name) && /정격\s*출력\s*\d+\s*W/i.test(s)) return allow('pc-psu')
-    return uncertain('정격출력과 PC 파워 규격을 확인할 수 없음')
-  }
-  if (category === 'ssd') {
-    if (/제품\s*분류\s*외장형|제품분류\s*외장형|외장\s*SSD/i.test(s)) return deny('external-ssd','외장 SSD는 내부 시스템 드라이브와 구분')
-    if (/제품\s*분류\s*내장형\s*SSD|제품분류\s*내장형\s*SSD|\bM\.2\s*\(?2280\)?/i.test(s)) return allow('internal-ssd')
-    return uncertain('내장 SSD 여부 확인 불가')
-  }
-  if (category === 'memory') {
-    if (/사용\s*장치\s*(?:노트북|서버)/i.test(s)) return deny('non-desktop-memory','데스크톱 일반 DIMM이 아님')
-    if (/사용\s*장치\s*데스크탑용|메모리\s*규격\s*(?:DIMM|UDIMM)/i.test(s)) return allow('desktop-memory')
-    return uncertain('데스크톱 메모리 여부 확인 불가')
-  }
-  if (category === 'mb') {
-    if (/CPU\s*소켓\s*|폼팩터\s*|메모리\s*종류/i.test(s)) return allow('motherboard')
-    return uncertain('메인보드 상세 규격 없음')
-  }
-  if (category === 'cpu') {
-    if (/소켓\s*구분|CPU\s*종류/i.test(s)) return allow('cpu')
-    return uncertain('CPU 정보 부족')
-  }
-  if (category === 'vga') {
-    if (/칩셋\s*제조사|(?:NVIDIA|AMD)\s*칩셋|메모리\s*종류\s*GDDR/i.test(s)) return allow('graphics-card')
-    return uncertain('그래픽카드 여부 확인 불가')
-  }
-  return uncertain('미지원 카테고리')
+
+  return undefined
 }
-export function normalizeComponent(category: BuildCategory, c: ComponentLike): NormalizedComponent {
-  const s=raw(c), o:ExtractedSpecs={}
-  const eligibility=typeEligibility(category,c,s)
-  if (category==='cpu' || category==='mb') {
-    o.socket=phrase(s, category==='cpu' ? /소켓\s*구분\s*(?:인텔|AMD)?\s*\(?소켓\s*([\w\d]+)\)?/i : /CPU\s*소켓\s*(?:인텔|AMD)?\s*\(?소켓\s*([\w\d]+)\)?/i)?.toUpperCase()
-    if (o.socket && /^\d{4}(?:V\d+)?$/.test(o.socket)) o.socket='LGA'+o.socket
-    if (!o.socket) o.socket=socketList(s)[0]
-    const d=phrase(s,category==='cpu' ? /메모리\s*규격\s*(DDR[345])/i : /메모리\s*종류\s*(DDR[345])/i)
-    if(d) o.ddr=d.toUpperCase()
+
+function cpuBrand(
+  c: ComponentLike,
+  s: string,
+): "Intel" | "AMD" | undefined {
+  const maker = phrase(
+    s,
+    /제조회사\s*(AMD|Intel|인텔)\b/i,
+  )
+
+  if (maker) {
+    return /^AMD$/i.test(maker)
+      ? "AMD"
+      : "Intel"
   }
-  if (category==='mb') {
-    const f=phrase(s,/폼팩터\s*(E-?ATX|M-?ATX|M-?iTX|mini-?ITX|micro-?ATX|ATX|ITX)/i)
-    if(f) o.formFactor=factor(f)
+
+  const name = c.name || ""
+
+  if (
+    /\bAMD\b|라이젠|RYZEN|EPYC/i.test(name) ||
+    /소켓\s*구분\s*AMD/i.test(s)
+  ) {
+    return "AMD"
   }
-  if (category==='memory') {
-    const d=phrase(s,/제품\s*분류\s*(DDR[345])/i); if(d)o.ddr=d.toUpperCase()
-    o.capacityGb=near(s,/메모리\s*용량\s*(\d+)\s*GB/i)
+
+  if (
+    /\bIntel\b|인텔|코어\s*i[3579]/i.test(name) ||
+    /소켓\s*구분\s*인텔/i.test(s)
+  ) {
+    return "Intel"
   }
-  if (category==='case') {
-    o.supportedMotherboards=supportedBoards(s)
-    o.maxGpuLengthMm=near(s,/VGA\s*길이\s*(\d+(?:\.\d+)?)\s*mm/i)
-    o.maxCoolerHeightMm=near(s,/CPU\s*쿨러\s*높이\s*(\d+(?:\.\d+)?)\s*mm/i)
-    o.maxPsuLengthMm=near(s,/파워\s*장착\s*길이\s*(\d+(?:\.\d+)?)\s*mm/i)
-    o.caseSize=phrase(s,/케이스\s*크기\s*(미들타워|미니타워|빅타워|슬림|랙마운트[^\s]*)/i)
-    const psu=phrase(s,/지원\s*파워\s*규격\s*(표준-?ATX|ATX|SFX-L|SFX|FLEX|TFX)/i)
-    if(psu) o.supportedPsuFormFactors=[psu.toUpperCase().replace('표준-','')]
-    // 케이스별 라디 장착 위치의 제한을 별도로 보존할 필요가 있으므로
-    // 단일 길이만으로 '호환' 판정하지 않는다. 지원 클래스만 추출한다.
-    const rs: number[]=[]
-    for(const line of s.split('\n')) {
-      // 라디에이터(상단) 최대360mm, 280mm 처럼 같은 위치에서 지원하는 규격들.
-      for(const match of line.matchAll(/라디에이터\([^)]*\)\s*최대\s*(\d{3}\s*mm(?:\s*,\s*\d{3}\s*mm)*)/gi)) {
-        for(const size of match[1].matchAll(/(\d{3})\s*mm/gi)) rs.push(Number(size[1]))
+
+  return undefined
+}
+
+function gpuChipsetBrand(
+  s: string,
+): "NVIDIA" | "AMD" | "Intel" | undefined {
+  const value = phrase(
+    s,
+    /칩셋\s*제조사\s*(NVIDIA|AMD|Intel|인텔)/i,
+  )
+
+  if (value) {
+    if (/NVIDIA/i.test(value)) {
+      return "NVIDIA"
+    }
+
+    if (/AMD/i.test(value)) {
+      return "AMD"
+    }
+
+    return "Intel"
+  }
+
+  if (/\bNVIDIA\s*칩셋/i.test(s)) {
+    return "NVIDIA"
+  }
+
+  if (/\bAMD\s*칩셋/i.test(s)) {
+    return "AMD"
+  }
+
+  if (/\bIntel\s*칩셋/i.test(s)) {
+    return "Intel"
+  }
+
+  return undefined
+}
+
+/**
+ * 2단계 보완 핵심 함수.
+ *
+ * 전원 포트 뒤에 GPU 길이/출력 단자 등의
+ * 다른 규격이 이어져도 커넥터만 추출한다.
+ *
+ * 예시:
+ * "8핀 x1 가로(길이) 251mm"
+ *     -> ["8핀 x1"]
+ *
+ * "16핀(12V2x6) x1 가로(길이) 246mm"
+ *     -> ["16핀(12V2x6) x1"]
+ *
+ * "8핀(6+2) x2 + 6핀 x1"
+ *     -> ["8핀(6+2) x2", "6핀 x1"]
+ *
+ * 커넥터 정보가 없다면 undefined.
+ */
+function extractGpuPowerConnectors(
+  s: string,
+): string[] | undefined {
+  const portText = phrase(
+    s,
+    /전원\s*(?:포트|커넥터)\s*([^\n]{1,150})/i,
+  )
+
+  if (!portText) {
+    return undefined
+  }
+
+  // 동일한 줄에 이어지는 다른 제품 정보는 제외.
+  const relevantText = portText.split(
+    /\s+(?=(?:가로\s*\(|가로\s+|세로\s*\(|세로\s+|두께\s+|GPU\s*길이|VGA\s*길이|그래픽\s*출력|출력\s*단자|팬\s*개수|냉각\s*방식|제품\s*외형|제품\s*크기))/i,
+  )[0]
+
+  // '핀'이 포함된 실제 커넥터 표현만 수집.
+  const tokenPattern =
+    /(\d{1,2}\s*핀(?:\s*\([^)\n]{1,24}\))?(?:\s*[x×]\s*\d+|\s*\d+\s*개)?)/gi
+
+  const matches = [
+    ...relevantText.matchAll(
+      tokenPattern,
+    ),
+  ]
+
+  if (!matches.length) {
+    return undefined
+  }
+
+  const connectors = matches.map((m) =>
+    m[1]
+      .replace(/\s+/g, " ")
+      .replace(/(\d)\s+핀/g, "$1핀")
+      .replace(/\(\s*/g, "(")
+      .replace(/\s*\)/g, ")")
+      .replace(/(핀(?:\s*\([^)]*\))?)\s*[x×]\s*(\d+)/i, "$1 x$2")
+      .trim(),
+  )
+
+  return [
+    ...new Set(connectors),
+  ]
+}
+
+/**
+ * 기존 제품 유형 적격성 검사.
+ * 범주 확인 불가 제품은 자동 추천 후보에서 제외.
+ */
+function typeEligibility(
+  category: BuildCategory,
+  c: ComponentLike,
+  s: string,
+): ProductEligibility {
+  const name = String(c.name || "")
+
+  const deny = (
+    type: string,
+    reason: string,
+  ): ProductEligibility => ({
+    eligible: false,
+    type,
+    reason,
+  })
+
+  const allow = (
+    type: string,
+  ): ProductEligibility => ({
+    eligible: true,
+    type,
+    reason:
+      "명시된 제품 규격으로 유형 확인",
+  })
+
+  const uncertain = (
+    reason: string,
+  ) => deny("unknown", reason)
+
+  if (category === "cooler") {
+    const kind =
+      phrase(
+        s,
+        /제품\s*종류\s*([^\n]{1,70}?)(?=\s+(?:색상|A\/S|가로|써멀유형|용량|팬\s*크기|부가기능)|\n|$)/i,
+      ) || ""
+
+    const group =
+      phrase(
+        s,
+        /분류\s*([^\n]{1,45}?)(?=\s+제품\s*종류|\n|$)/i,
+      ) || ""
+
+    if (
+      /시스템\s*\/\s*케이스용|시스템\s*쿨러|케이스\s*(?:팬|쿨러)|case\s*fan/i.test(
+        kind + " " + group,
+      )
+    ) {
+      return deny(
+        "case-fan",
+        "시스템/케이스 팬은 CPU 쿨러 슬롯에 사용 불가",
+      )
+    }
+
+    if (
+      /RAM\s*쿨러|메모리\s*쿨러/i.test(
+        kind,
+      )
+    ) {
+      return deny(
+        "ram-cooler",
+        "RAM 쿨러는 CPU 쿨러가 아님",
+      )
+    }
+
+    if (
+      /써멀|서멀|그리스|구리스|페이스트|compound|thermal\s*(?:pad|paste|grease)/i.test(
+        kind,
+      )
+    ) {
+      return deny(
+        "thermal-material",
+        "써멀 소모품은 CPU 쿨러가 아님",
+      )
+    }
+
+    if (
+      /방열판|히트싱크|heatsink/i.test(
+        kind,
+      )
+    ) {
+      return deny(
+        "heatsink",
+        "방열판 단품은 CPU 쿨러가 아님",
+      )
+    }
+
+    if (
+      /M\.2\s*호환규격|M\.2\s*방열판\s*타입/i.test(
+        s,
+      )
+    ) {
+      return deny(
+        "m2-heatsink",
+        "SSD M.2 방열판은 CPU 쿨러가 아님",
+      )
+    }
+
+    if (
+      /^(?:시스템|케이스|ram|메모리)\s*(?:팬|쿨러)/i.test(
+        name,
+      ) ||
+      /써멀패드|써멀구리스|써멀컴파운드|열전도\s*패드|라이저|브라켓/i.test(
+        name,
+      )
+    ) {
+      return deny(
+        "accessory",
+        "부품명에 액세서리 유형이 명시됨",
+      )
+    }
+
+    if (
+      /냉각\s*방식\s*수랭/i.test(s) &&
+      socketList(s).length
+    ) {
+      return allow(
+        "cpu-liquid-cooler",
+      )
+    }
+
+    if (
+      /냉각\s*방식\s*공랭/i.test(s) &&
+      socketList(s).length
+    ) {
+      return allow(
+        "cpu-air-cooler",
+      )
+    }
+
+    if (
+      /제품\s*종류\s*CPU\s*쿨러|분류\s*CPU\s*쿨러/i.test(
+        s,
+      )
+    ) {
+      return allow("cpu-cooler")
+    }
+
+    if (
+      /cpu\s*(?:air|liquid|water)?\s*cooler|\bpeerless\s*assassin\b|\bphantom\s*spirit\b|\bassassin\s*x\b|\bnh-d\d+\b|\bmasterliquid\b/i.test(
+        name,
+      ) &&
+      !/제품\s*종류|분류\s*시스템/i.test(s)
+    ) {
+      return allow(
+        "cpu-cooler-name-fallback",
+      )
+    }
+
+    return uncertain(
+      "CPU 냉각 제품임을 확인할 명시적 근거 없음",
+    )
+  }
+
+  if (category === "case") {
+    if (
+      /제품\s*분류\s*액세서리|제품\s*상세\s*분류\s*(?:라이저|케이블|브라켓)/i.test(
+        s,
+      )
+    ) {
+      return deny(
+        "case-accessory",
+        "케이스 액세서리는 케이스 본체가 아님",
+      )
+    }
+
+    if (
+      /제품\s*분류\s*랙마운트|케이스\s*크기\s*랙마운트/i.test(
+        s,
+      )
+    ) {
+      return deny(
+        "rackmount-case",
+        "일반 데스크톱 추천에서 랙마운트 제외",
+      )
+    }
+
+    if (
+      /제품\s*분류\s*[^\n]{0,25}케이스/i.test(
+        s,
+      ) ||
+      /케이스\s*크기\s*(?:미들타워|미니타워|빅타워|슬림|ITX)/i.test(
+        s,
+      )
+    ) {
+      return allow("pc-case")
+    }
+
+    return uncertain(
+      "PC 케이스 본체임을 확인할 분류 정보 없음",
+    )
+  }
+
+  if (category === "power") {
+    if (
+      /제품\s*분류\s*(?:UPS|무정전|배터리|어댑터|충전기)/i.test(
+        s,
+      )
+    ) {
+      return deny(
+        "ups-or-accessory",
+        "PC 내부 파워서플라이가 아닌 전원 장치",
+      )
+    }
+
+    if (
+      /제품\s*분류\s*[^\n]{0,24}(?:ATX|SFX|FLEX|TFX)\s*(?:파워|전원)/i.test(
+        s,
+      ) &&
+      /정격\s*출력\s*\d+\s*W/i.test(s)
+    ) {
+      return allow("pc-psu")
+    }
+
+    if (
+      /\b(?:ATX|SFX|TFX)\b/i.test(
+        name,
+      ) &&
+      /정격\s*출력\s*\d+\s*W/i.test(s)
+    ) {
+      return allow("pc-psu")
+    }
+
+    return uncertain(
+      "정격출력과 PC 파워 규격을 확인할 수 없음",
+    )
+  }
+
+  if (category === "ssd") {
+    if (
+      /제품\s*분류\s*외장형|제품분류\s*외장형|외장\s*SSD/i.test(
+        s,
+      )
+    ) {
+      return deny(
+        "external-ssd",
+        "외장 SSD는 내부 시스템 드라이브와 구분",
+      )
+    }
+
+    if (
+      /제품\s*분류\s*SSD\s*\/\s*HDD\s*주변기기|제품분류\s*SSD\s*\/\s*HDD\s*주변기기/i.test(
+        s,
+      )
+    ) {
+      return deny(
+        "ssd-accessory",
+        "SSD/HDD 주변기기는 저장장치 본체가 아님",
+      )
+    }
+
+    if (
+      /제품\s*분류\s*내장형\s*SSD|제품분류\s*내장형\s*SSD|\bM\.2\s*\(?2280\)?/i.test(
+        s,
+      )
+    ) {
+      return allow("internal-ssd")
+    }
+
+    return uncertain(
+      "내장 SSD 여부 확인 불가",
+    )
+  }
+
+  if (category === "memory") {
+    if (
+      /사용\s*장치\s*(?:노트북|서버)/i.test(
+        s,
+      )
+    ) {
+      return deny(
+        "non-desktop-memory",
+        "데스크톱 일반 DIMM이 아님",
+      )
+    }
+
+    if (
+      /사용\s*장치\s*데스크탑용|메모리\s*규격\s*(?:DIMM|UDIMM)/i.test(
+        s,
+      )
+    ) {
+      return allow(
+        "desktop-memory",
+      )
+    }
+
+    return uncertain(
+      "데스크톱 메모리 여부 확인 불가",
+    )
+  }
+
+  if (category === "mb") {
+    if (
+      /CPU\s*소켓\s*|폼팩터\s*|메모리\s*종류/i.test(
+        s,
+      )
+    ) {
+      return allow(
+        "motherboard",
+      )
+    }
+
+    return uncertain(
+      "메인보드 상세 규격 없음",
+    )
+  }
+
+  if (category === "cpu") {
+    if (
+      /소켓\s*구분|CPU\s*종류/i.test(
+        s,
+      )
+    ) {
+      return allow("cpu")
+    }
+
+    return uncertain(
+      "CPU 정보 부족",
+    )
+  }
+
+  if (category === "vga") {
+    if (
+      /칩셋\s*제조사|(?:NVIDIA|AMD)\s*칩셋|메모리\s*종류\s*GDDR/i.test(
+        s,
+      )
+    ) {
+      return allow(
+        "graphics-card",
+      )
+    }
+
+    return uncertain(
+      "그래픽카드 여부 확인 불가",
+    )
+  }
+
+  return uncertain(
+    "미지원 카테고리",
+  )
+}
+
+/**
+ * 원문 규격 추출의 진입점.
+ * 기존 호출 시그니처를 유지한다.
+ */
+export function normalizeComponent(
+  category: BuildCategory,
+  c: ComponentLike,
+): NormalizedComponent {
+  const s = raw(c)
+  const o: ExtractedSpecs = {}
+
+  const eligibility =
+    typeEligibility(
+      category,
+      c,
+      s,
+    )
+
+  // CPU / 메인보드 공통
+  if (
+    category === "cpu" ||
+    category === "mb"
+  ) {
+    o.socket = phrase(
+      s,
+      category === "cpu"
+        ? /소켓\s*구분\s*(?:인텔|AMD)?\s*\(?소켓\s*([\w\d]+)\)?/i
+        : /CPU\s*소켓\s*(?:인텔|AMD)?\s*\(?소켓\s*([\w\d]+)\)?/i,
+    )?.toUpperCase()
+
+    if (
+      o.socket &&
+      /^\d{4}(?:V\d+)?$/.test(
+        o.socket,
+      )
+    ) {
+      o.socket = "LGA" + o.socket
+    }
+
+    if (!o.socket) {
+      o.socket = socketList(
+        s,
+      )[0]
+    }
+
+    const d = phrase(
+      s,
+      category === "cpu"
+        ? /메모리\s*규격\s*(DDR[345])/i
+        : /메모리\s*종류\s*(DDR[345])/i,
+    )
+
+    if (d) {
+      o.ddr = d.toUpperCase()
+    }
+  }
+
+  if (category === "cpu") {
+    o.cpuBrand = cpuBrand(
+      c,
+      s,
+    )
+
+    o.coreCount = near(
+      s,
+      /코어\s*수\s*(\d+)\s*코어/i,
+    )
+
+    o.threadCount = near(
+      s,
+      /스레드\s*수\s*(\d+)\s*스레드/i,
+    )
+
+    o.hasIntegratedGpu =
+      integratedGpuStatus(
+        s,
+      )
+
+    o.cpuTdpW = near(
+      s,
+      /\bTDP\s*(\d+)\s*W/i,
+    )
+
+    if (
+      o.cpuTdpW === undefined
+    ) {
+      o.cpuTdpW = near(
+        s,
+        /PBP\s*[-–]\s*MTP\s*\d+\s*[-–]\s*(\d+)\s*W/i,
+      )
+    }
+  }
+
+  if (category === "mb") {
+    const f = phrase(
+      s,
+      /폼팩터\s*(E-?ATX|M-?ATX|M-?ITX|mini-?ITX|micro-?ATX|ATX|ITX)/i,
+    )
+
+    if (f) {
+      o.formFactor = factor(
+        f,
+      )
+    }
+
+    o.memorySlots = near(
+      s,
+      /메모리\s*슬롯\s*(\d+)\s*개/i,
+    )
+
+    o.maxMemoryGb = near(
+      s,
+      /메모리\s*용량\s*최대\s*([\d,]+)\s*GB/i,
+    )
+
+    o.m2Slots = near(
+      s,
+      /\bM\.2\s*(\d+)\s*개/i,
+    )
+  }
+
+  if (category === "memory") {
+    const d = phrase(
+      s,
+      /제품\s*분류\s*(DDR[345])/i,
+    )
+
+    if (d) {
+      o.ddr = d.toUpperCase()
+    }
+
+    o.capacityGb = near(
+      s,
+      /메모리\s*용량\s*([\d,]+)\s*GB/i,
+    )
+
+    o.moduleCount = near(
+      s,
+      /램\s*개수\s*(\d+)\s*개/i,
+    )
+
+    if (
+      o.moduleCount === undefined
+    ) {
+      o.moduleCount = near(
+        s,
+        /모듈\s*개수\s*(\d+)\s*개/i,
+      )
+    }
+
+    if (
+      o.moduleCount === undefined
+    ) {
+      o.moduleCount = near(
+        c.name || "",
+        /\d+(?:\.\d+)?\s*GB\s*[x×]\s*(\d+)/i,
+      )
+    }
+
+    o.speedMtS = near(
+      s,
+      /동작\s*클럭\s*\(\s*대역폭\s*\)\s*([\d,]+)\s*MHz/i,
+    )
+
+    if (
+      o.speedMtS === undefined
+    ) {
+      o.speedMtS = near(
+        s,
+        /(?:동작\s*속도|데이터\s*전송률)\s*([\d,]+)\s*MT\/s/i,
+      )
+    }
+  }
+
+  if (category === "vga") {
+    o.gpuLengthMm = near(
+      s,
+      /가로\s*\(\s*길이\s*\)\s*(\d+(?:\.\d+)?)\s*mm/i,
+    )
+
+    o.gpuRecommendedPsuW = near(
+      s,
+      /권장\s*파워\s*용량\s*정격\s*파워\s*(\d+)\s*W/i,
+    )
+
+    o.gpuPowerW = near(
+      s,
+      /사용\s*전력\s*(\d+)\s*W/i,
+    )
+
+    o.vramGb = near(
+      s,
+      /메모리\s*용량\s*([\d,]+)\s*GB/i,
+    )
+
+    if (
+      o.vramGb === undefined
+    ) {
+      o.vramGb = near(
+        s,
+        /\bVRAM\s*[:：]?\s*([\d,]+)\s*GB/i,
+      )
+    }
+
+    o.chipsetBrand =
+      gpuChipsetBrand(
+        s,
+      )
+
+    o.gpuModel = phrase(
+      s,
+      /(?:NVIDIA|AMD|Intel)\s*칩셋\s*([^\n]{1,60}?)(?=\s+(?:인터페이스|권장\s*파워|사용\s*전력|메모리\s*종류|클럭)|\n|$)/i,
+    )
+
+    o.gpuThicknessSlots = near(
+      s,
+      /(?:슬롯\s*두께|두께)\s*(\d+(?:\.\d+)?)\s*슬롯/i,
+    )
+
+    // 2단계 최종 보완:
+    // 원문 필드 전체가 아니라 실제 커넥터만 저장.
+    o.powerConnectors =
+      extractGpuPowerConnectors(
+        s,
+      )
+  }
+
+  if (category === "ssd") {
+    const cap = s.match(
+      /(?:^|\s)용량\s*([\d.]+)\s*(TB|GB)/i,
+    )
+
+    if (cap) {
+      const size = Number(
+        cap[1],
+      )
+
+      if (
+        Number.isFinite(size) &&
+        size > 0
+      ) {
+        o.capacityGb = Math.round(
+          size *
+            (
+              cap[2].toUpperCase() === "TB"
+                ? 1024
+                : 1
+            ),
+        )
       }
     }
-    o.supportedRadiatorClassesMm=[...new Set(rs)]
+
+    o.pcieGeneration = near(
+      s,
+      /인터페이스\s*PCIe\s*(\d)(?:\.\d)?/i,
+    )
+
+    o.interfaceType = phrase(
+      s,
+      /폼팩터\s*(M\.2\s*\(?\d+\)?|2\.5인치|SATA)/i,
+    )
+
+    o.advertisedReadMBps = near(
+      s,
+      /순차\s*읽기\s*([\d,]+)\s*MB\s*\/\s*s/i,
+    )
+
+    o.advertisedWriteMBps = near(
+      s,
+      /순차\s*쓰기\s*([\d,]+)\s*MB\s*\/\s*s/i,
+    )
   }
-  if(category==='vga') {
-    o.gpuLengthMm=near(s,/가로\s*\(\s*길이\s*\)\s*(\d+(?:\.\d+)?)\s*mm/i)
-    o.gpuRecommendedPsuW=near(s,/권장\s*파워\s*용량\s*정격\s*파워\s*(\d+)\s*W/i)
-    o.gpuPowerW=near(s,/사용\s*전력\s*(\d+)\s*W/i)
-  }
-  if(category==='power') {
-    o.psuWatt=near(s,/정격\s*출력\s*(\d{3,4})\s*W/i)
-    o.psuLengthMm=near(s,/깊이\s*(\d+(?:\.\d+)?)\s*mm/i)
-    const p=phrase(s,/제품\s*분류\s*(ATX|SFX-L|SFX|FLEX|TFX)\s*파워/i)
-    if(p)o.psuFormFactor=p.toUpperCase()
-  }
-  if(category==='cooler') {
-    o.sockets=socketList(s)
-    if(eligibility.type==='cpu-air-cooler'||eligibility.type==='cpu-cooler'||eligibility.type==='cpu-cooler-name-fallback')
-      o.coolerHeightMm=near(s,/(?:^|\n|\s)높이\s*(\d+(?:\.\d+)?)\s*mm/i)
-    if(eligibility.type==='cpu-liquid-cooler') {
-      const row=near(s,/라디에이터\s*(\d)\s*열/i)
-      if(row)o.radiatorClassMm=row*120
-      o.radiatorLengthMm=near(s,/라디에이터\s*길이\s*(\d+(?:\.\d+)?)\s*mm/i)
+
+  if (category === "power") {
+    o.psuWatt = near(
+      s,
+      /정격\s*출력\s*(\d{3,4})\s*W/i,
+    )
+
+    o.psuLengthMm = near(
+      s,
+      /깊이\s*(\d+(?:\.\d+)?)\s*mm/i,
+    )
+
+    const p = phrase(
+      s,
+      /제품\s*분류\s*(ATX|SFX-L|SFX|FLEX|TFX)\s*파워/i,
+    )
+
+    if (p) {
+      o.psuFormFactor =
+        p.toUpperCase()
     }
   }
-  if(category==='ssd') {
-    const cap=s.match(/(?:^|\s)용량\s*([\d.]+)\s*(TB|GB)/i)
-    if(cap) o.capacityGb=Math.round(Number(cap[1])*(cap[2].toUpperCase()==='TB'?1024:1))
-    const gen=near(s,/인터페이스\s*PCIe\s*(\d)(?:\.\d)?/i);if(gen)o.pcieGeneration=gen
-    o.interfaceType=phrase(s,/폼팩터\s*(M\.2\s*\(?\d+\)?|2\.5인치|SATA)/i)
+
+  if (category === "case") {
+    o.supportedMotherboards =
+      supportedBoards(
+        s,
+      )
+
+    o.maxGpuLengthMm = near(
+      s,
+      /VGA\s*길이\s*(\d+(?:\.\d+)?)\s*mm/i,
+    )
+
+    o.maxCoolerHeightMm = near(
+      s,
+      /CPU\s*쿨러\s*높이\s*(\d+(?:\.\d+)?)\s*mm/i,
+    )
+
+    o.maxPsuLengthMm = near(
+      s,
+      /파워\s*장착\s*길이\s*(\d+(?:\.\d+)?)\s*mm/i,
+    )
+
+    o.caseSize = phrase(
+      s,
+      /케이스\s*크기\s*(미들타워|미니타워|빅타워|슬림|랙마운트[^\s]*)/i,
+    )
+
+    const psu = phrase(
+      s,
+      /지원\s*파워\s*규격\s*(표준-?ATX|ATX|SFX-L|SFX|FLEX|TFX)/i,
+    )
+
+    if (psu) {
+      o.supportedPsuFormFactors = [
+        psu
+          .toUpperCase()
+          .replace(
+            "표준-",
+            "",
+          ),
+      ]
+    }
+
+    const rs: number[] = []
+
+    for (
+      const line of s.split(
+        "\n",
+      )
+    ) {
+      for (
+        const match of line.matchAll(
+          /라디에이터\([^)]*\)\s*최대\s*(\d{3}\s*mm(?:\s*,\s*\d{3}\s*mm)*)/gi,
+        )
+      ) {
+        for (
+          const size of match[1].matchAll(
+            /(\d{3})\s*mm/gi,
+          )
+        ) {
+          rs.push(
+            Number(
+              size[1],
+            ),
+          )
+        }
+      }
+    }
+
+    o.supportedRadiatorClassesMm = [
+      ...new Set(rs),
+    ]
   }
-  if(category==='cpu') {
-    o.cpuTdpW=near(s,/\bTDP\s*(\d+)\s*W/i)
-    if(o.cpuTdpW===undefined) o.cpuTdpW=near(s,/PBP\s*[-–]\s*MTP\s*\d+\s*[-–]\s*(\d+)\s*W/i)
+
+  if (category === "cooler") {
+    o.sockets = socketList(
+      s,
+    )
+
+    if (
+      eligibility.eligible &&
+      /냉각\s*방식\s*공랭/i.test(
+        s,
+      )
+    ) {
+      o.coolerType = "air"
+    }
+
+    if (
+      eligibility.eligible &&
+      /냉각\s*방식\s*수랭/i.test(
+        s,
+      )
+    ) {
+      o.coolerType = "liquid"
+    }
+
+    if (
+      eligibility.type ===
+        "cpu-air-cooler" ||
+      eligibility.type ===
+        "cpu-cooler" ||
+      eligibility.type ===
+        "cpu-cooler-name-fallback"
+    ) {
+      o.coolerHeightMm = near(
+        s,
+        /(?:^|\n|\s)높이\s*(\d+(?:\.\d+)?)\s*mm/i,
+      )
+    }
+
+    if (
+      eligibility.type ===
+      "cpu-liquid-cooler"
+    ) {
+      const row = near(
+        s,
+        /라디에이터\s*(\d)\s*열/i,
+      )
+
+      if (row) {
+        o.radiatorClassMm =
+          row * 120
+      }
+
+      o.radiatorLengthMm = near(
+        s,
+        /라디에이터\s*길이\s*(\d+(?:\.\d+)?)\s*mm/i,
+      )
+
+      o.radiatorThicknessMm = near(
+        s,
+        /라디에이터\s*두께\s*(\d+(?:\.\d+)?)\s*mm/i,
+      )
+    }
   }
-  return {eligibility,specs:o}
+
+  return {
+    eligibility,
+    specs: o,
+  }
 }
-export function isEligibleComponent(category: BuildCategory, c: ComponentLike): boolean { return normalizeComponent(category,c).eligibility.eligible }
+
+export function isEligibleComponent(
+  category: BuildCategory,
+  c: ComponentLike,
+): boolean {
+  return normalizeComponent(
+    category,
+    c,
+  ).eligibility.eligible
+}
