@@ -402,3 +402,5 @@ FodyWeavers.xsd
 .env.local
 tsconfig.tsbuildinfo
 reports/step1-firestore-audit.json
+/backups/firestore-step3/
+/reports/step3/

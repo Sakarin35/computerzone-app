@@ -129,7 +129,7 @@ function socketList(
 ): string[] {
   const matches = [
     ...s.matchAll(
-      /\b(?:LGA\s*[- ]?\d{3,4}x?|AM[345]|FM[12])\b/gi,
+      /\b(?:LGA\s*[- ]?\d{3,4}x?|AM[345]\+?|FM[12]\+?)(?![A-Za-z0-9])/gi,
     ),
   ]
 
@@ -554,13 +554,15 @@ function typeEligibility(
       )
     }
 
+    // 다나와는 Mini-ITX 본체를 "제품 분류 미니ITX"처럼
+    // '케이스'라는 단어 없이 표기하기도 한다.
+    // 보드 지원 규격만으로는 케이스의 실제 장착 규격을 확정하지 않는다.
     if (
-      /제품\s*분류\s*[^\n]{0,25}케이스/i.test(
-        s,
-      ) ||
-      /케이스\s*크기\s*(?:미들타워|미니타워|빅타워|슬림|ITX)/i.test(
-        s,
-      )
+      /제품\s*분류\s*[^\n]{0,25}케이스/i.test(s) ||
+      /제품\s*분류\s*미니\s*-?\s*ITX(?=\s|\(|$)/i.test(s) ||
+      /케이스\s*크기\s*(?:미들타워|미니타워|빅타워|슬림|ITX|미니\s*-?\s*ITX)/i.test(s) ||
+      (/지원\s*보드\s*규격/i.test(s) &&
+        /(?:VGA\s*길이|CPU\s*쿨러\s*높이|파워\s*장착\s*길이)/i.test(s))
     ) {
       return allow("pc-case")
     }
@@ -582,11 +584,12 @@ function typeEligibility(
       )
     }
 
+    // 제품 종류(적격성)와 정격 출력 존재 여부를 별도로 판정한다.
+    // "M-ATX(SFX) 파워" / "Flex-ATX 파워"는 PC용 PSU 규격이다.
+    // 전력 수치가 없는 경우에도 유형은 PC PSU일 수 있지만,
+    // 나중의 호환성 검증에서는 출력 수치가 없으면 unverified로 처리한다.
     if (
-      /제품\s*분류\s*[^\n]{0,24}(?:ATX|SFX|FLEX|TFX)\s*(?:파워|전원)/i.test(
-        s,
-      ) &&
-      /정격\s*출력\s*\d+\s*W/i.test(s)
+      /제품\s*분류\s*(?:M-?ATX\s*\(\s*SFX\s*\)|Flex-?ATX|SFX-L|SFX|ATX|FLEX|TFX)\s*(?:파워|전원)/i.test(s)
     ) {
       return allow("pc-psu")
     }
@@ -606,6 +609,15 @@ function typeEligibility(
   }
 
   if (category === "ssd") {
+    // 내장형 SSD 분류가 함께 붙어 있어도 컨버터/어댑터 본체는 제외.
+    // 실제 데이터: "상세분류 변환 컨버터" (COMS SW519).
+    if (
+      /(?:상세\s*분류|제품\s*상세\s*분류)\s*(?:변환\s*(?:컨버터|가이드)|어댑터|젠더|케이블|브라켓)/i.test(s) ||
+      /(?:SSD|M\.2)\s*(?:to|→|->)\s*(?:SATA|USB|PCIe)\s*(?:변환\s*)?(?:컨버터|어댑터)/i.test(name)
+    ) {
+      return deny("ssd-accessory", "SSD 변환 컨버터/주변기기 본체")
+    }
+
     if (
       /제품\s*분류\s*외장형|제품분류\s*외장형|외장\s*SSD/i.test(
         s,
@@ -669,6 +681,13 @@ function typeEligibility(
   }
 
   if (category === "mb") {
+    if (
+      /제품\s*분류\s*임베디드/i.test(s) ||
+      /CPU\s*소켓\s*(?:인텔|AMD)?\s*\(\s*CPU\s*내장\s*\)/i.test(s)
+    ) {
+      return deny("non-modular-motherboard", "일반 조립 PC용 교체형 CPU 메인보드가 아님")
+    }
+
     if (
       /CPU\s*소켓\s*|폼팩터\s*|메모리\s*종류/i.test(
         s,
@@ -745,8 +764,8 @@ export function normalizeComponent(
     o.socket = phrase(
       s,
       category === "cpu"
-        ? /소켓\s*구분\s*(?:인텔|AMD)?\s*\(?소켓\s*([\w\d]+)\)?/i
-        : /CPU\s*소켓\s*(?:인텔|AMD)?\s*\(?소켓\s*([\w\d]+)\)?/i,
+        ? /소켓\s*구분\s*(?:인텔|AMD)?\s*\(?소켓\s*([A-Za-z0-9+.-]+)\)?/i
+        : /CPU\s*소켓\s*(?:인텔|AMD)?\s*\(?소켓\s*([A-Za-z0-9+.-]+)\)?/i,
     )?.toUpperCase()
 
     if (
@@ -787,10 +806,33 @@ export function normalizeComponent(
       /코어\s*수\s*(\d+)\s*코어/i,
     )
 
+    // 원문에 명시된 P/E, 2C+4c, 헥사(6), 듀얼·쿼드 표기만 읽는다.
+    // 모델명으로 코어 수를 추정하지 않는다.
+    if (o.coreCount === undefined) {
+      const expression = phrase(
+        s,
+        /코어\s*수\s*([^\n]{1,35}?)(?=\s+스레드\s*수|\s+메모리\s*규격|\n|$)/i,
+      )
+      const pe = expression?.match(/\bP\s*(\d+)\s*\+\s*E\s*(\d+)\s*코어/i)
+      const cc = expression?.match(/(\d+)\s*[Cc]\s*\+\s*(\d+)\s*[Cc]\s*코어/i)
+      const core = expression?.match(/(?:헥사|옥타|듀얼|쿼드)\s*\(\s*(\d+)\s*\)\s*코어/i)
+      const singleP = expression?.match(/\bP\s*(\d+)\s*코어/i)
+      const words = expression?.match(/^(듀얼|쿼드|헥사|옥타)\s*코어/i)
+      if (pe) o.coreCount = Number(pe[1]) + Number(pe[2])
+      else if (cc) o.coreCount = Number(cc[1]) + Number(cc[2])
+      else if (core) o.coreCount = Number(core[1])
+      else if (singleP) o.coreCount = Number(singleP[1])
+      else if (words) o.coreCount = ({듀얼:2,쿼드:4,헥사:6,옥타:8} as Record<string,number>)[words[1]]
+    }
+
     o.threadCount = near(
       s,
       /스레드\s*수\s*(\d+)\s*스레드/i,
     )
+    if (o.threadCount === undefined) {
+      const split = s.match(/스레드\s*수\s*(\d+)\s*\+\s*(\d+)\s*스레드/i)
+      if (split) o.threadCount = Number(split[1]) + Number(split[2])
+    }
 
     o.hasIntegratedGpu =
       integratedGpuStatus(
@@ -815,7 +857,7 @@ export function normalizeComponent(
   if (category === "mb") {
     const f = phrase(
       s,
-      /폼팩터\s*(E-?ATX|M-?ATX|M-?ITX|mini-?ITX|micro-?ATX|ATX|ITX)/i,
+      /폼팩터\s*(?:일반\s*[-–]?\s*|표준\s*[-–]?\s*)?(E-?ATX|M-?ATX|M-?ITX|mini-?ITX|micro-?ATX|ATX|ITX)/i,
     )
 
     if (f) {
@@ -980,6 +1022,12 @@ export function normalizeComponent(
       s,
       /폼팩터\s*(M\.2\s*\(?\d+\)?|2\.5인치|SATA)/i,
     )
+    if (o.interfaceType === undefined) {
+      // 2.5형은 물리적 외형만 나타내므로 전기 인터페이스를 추정하지 않는다.
+      // 실제 원문에 "인터페이스 SATA3"가 있는 경우에만 SATA로 명시한다.
+      const sata = /(?:^|\s)인터페이스\s*SATA\s*(?:[123]|III|6Gb\/s)?\b/i.test(s)
+      if (sata) o.interfaceType = "SATA"
+    }
 
     o.advertisedReadMBps = near(
       s,
@@ -1005,12 +1053,16 @@ export function normalizeComponent(
 
     const p = phrase(
       s,
-      /제품\s*분류\s*(ATX|SFX-L|SFX|FLEX|TFX)\s*파워/i,
+      /제품\s*분류\s*(M-?ATX\s*\(\s*SFX\s*\)|Flex-?ATX|ATX|SFX-L|SFX|FLEX|TFX)\s*파워/i,
     )
 
     if (p) {
-      o.psuFormFactor =
-        p.toUpperCase()
+      const form = p.toUpperCase().replace(/\s/g, "")
+      o.psuFormFactor = /M-?ATX\(SFX\)/.test(form)
+        ? "SFX"
+        : /FLEX-?ATX/.test(form)
+          ? "FLEX"
+          : form
     }
   }
 
@@ -1022,12 +1074,12 @@ export function normalizeComponent(
 
     o.maxGpuLengthMm = near(
       s,
-      /VGA\s*길이\s*(\d+(?:\.\d+)?)\s*mm/i,
+      /VGA\s*길이\s*(?:최대\s*)?(\d+(?:\.\d+)?)\s*mm/i,
     )
 
     o.maxCoolerHeightMm = near(
       s,
-      /CPU\s*쿨러\s*높이\s*(\d+(?:\.\d+)?)\s*mm/i,
+      /CPU\s*쿨러\s*높이\s*(?:최대\s*)?(\d+(?:\.\d+)?)\s*mm/i,
     )
 
     o.maxPsuLengthMm = near(
@@ -1037,22 +1089,20 @@ export function normalizeComponent(
 
     o.caseSize = phrase(
       s,
-      /케이스\s*크기\s*(미들타워|미니타워|빅타워|슬림|랙마운트[^\s]*)/i,
+      /케이스\s*크기\s*(미들타워|미니타워|빅타워|슬림|미니\s*-?\s*ITX(?:\([^)]*\))?|랙마운트[^\s]*)/i,
     )
 
     const psu = phrase(
       s,
-      /지원\s*파워\s*규격\s*(표준-?ATX|ATX|SFX-L|SFX|FLEX|TFX)/i,
+      /지원\s*파워\s*규격\s*(표준-?ATX|M-?ATX\s*\(\s*SFX\s*\)|SFX-L|SFX|Flex-?ATX|FLEX|TFX|ATX)/i,
     )
 
     if (psu) {
+      const form = psu.toUpperCase().replace(/\s/g, "")
       o.supportedPsuFormFactors = [
-        psu
-          .toUpperCase()
-          .replace(
-            "표준-",
-            "",
-          ),
+        /M-?ATX\(SFX\)/i.test(form) ? "SFX" :
+          /FLEX-?ATX/i.test(form) ? "FLEX" :
+          form.replace(/^표준-/i, ""),
       ]
     }
 
