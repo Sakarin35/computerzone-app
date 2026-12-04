@@ -1,0 +1,225 @@
+/**
+ * STEP 4-A — 보수적·결정론적 PC 조합 검증.
+ * - Firestore 읽기/쓰기 없음. specsData + specsOverrides + catalogScreening만 사용.
+ * - 원문 문자열을 모델명/폼팩터/전력의 근거로 추론하지 않음.
+ * - fail > unverified > pass. pass 외에는 자동 견적 승인 금지.
+ * - 'pass'는 *여기 구현한* 검사 규칙의 통과이며, 조립/실기기 동작 보증 아님.
+ */
+import type { ExtractedSpecs } from './component-normalization'
+
+export type EngineeringStatus = 'pass' | 'fail' | 'unverified'
+export type EngineeringSlot = 'cpu' | 'mb' | 'memory' | 'vga' | 'ssd' | 'power' | 'case' | 'cooler'
+export interface EngineeringPart {
+  id?: string
+  name?: string
+  price?: number
+  specsData?: Partial<ExtractedSpecs>
+  specsOverrides?: Partial<ExtractedSpecs>
+  catalogScreening?: {
+    status?: string
+    autoRecommendationCandidate?: boolean
+    reasons?: string[]
+  }
+}
+export interface EngineeringCheck {
+  id: string
+  slots: EngineeringSlot[]
+  status: EngineeringStatus
+  detail: string
+}
+export interface EngineeringVerification {
+  status: EngineeringStatus
+  autoRecommendable: boolean
+  checks: EngineeringCheck[]
+  errors: string[]
+  unverified: string[]
+  confirmed: string[]
+}
+export interface EngineeringOptions {
+  allowIntegratedGpu?: boolean
+  requestedSize?: string
+}
+
+const REQUIRED: EngineeringSlot[] = ['cpu', 'mb', 'memory', 'ssd', 'power', 'case', 'cooler']
+const allSlots: EngineeringSlot[] = [...REQUIRED, 'vga']
+const positive = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0
+const normalized = (v: string) => v.toUpperCase().replace(/[\s_-]/g, '')
+const normFactor = (v: string) => {
+  const n = normalized(v)
+  return ['MINIITX', 'MITX', 'ITX'].includes(n) ? 'ITX' :
+    ['MICROATX', 'MATX'].includes(n) ? 'MATX' :
+    n === 'EATX' ? 'EATX' : n === 'ATX' ? 'ATX' : ''
+}
+const ddrValues = (v?: string): string[] => typeof v === 'string'
+  ? [...new Set([...v.toUpperCase().matchAll(/DDR\s*[- ]?([2345])/g)].map(x => `DDR${x[1]}`))]
+  : []
+const socket = (v?: string) => typeof v === 'string' ? normalized(v) : ''
+const hasList = (v: unknown): v is string[] => Array.isArray(v) && v.length > 0 && v.every(x => typeof x === 'string' && x.trim().length > 0)
+const asFields = (p?: EngineeringPart): Partial<ExtractedSpecs> => ({
+  ...(p?.specsData ?? {}),
+  ...(p?.specsOverrides ?? {}),
+})
+const compatibleSocket = (supported: string[], target: string) =>
+  supported.some(s => s === target || (s === 'LGA115X' && /^LGA115[0156]$/.test(target)))
+
+export function checkEngineeringCompatibility(
+  parts: Partial<Record<EngineeringSlot, EngineeringPart>>,
+  options: EngineeringOptions = {},
+): EngineeringVerification {
+  const checks: EngineeringCheck[] = []
+  const record = (id: string, slots: EngineeringSlot[], status: EngineeringStatus, detail: string) =>
+    checks.push({id, slots, status, detail})
+  const get = (slot: EngineeringSlot) => asFields(parts[slot])
+  const cpu = get('cpu'), mb = get('mb'), memory = get('memory'), ssd = get('ssd')
+  const gpu = get('vga'), psu = get('power'), box = get('case'), cooler = get('cooler')
+
+  for (const slot of allSlots) {
+    const part = parts[slot]
+    if (!part) {
+      if (slot === 'vga' && options.allowIntegratedGpu === true) {
+        record('gpu-or-igpu', ['cpu', 'vga'],
+          cpu.hasIntegratedGpu === true ? 'pass' : cpu.hasIntegratedGpu === false ? 'fail' : 'unverified',
+          cpu.hasIntegratedGpu === true ? 'CPU 내장 그래픽 탑재 확인' : cpu.hasIntegratedGpu === false
+            ? '내장 그래픽 미탑재 CPU에 외장 GPU가 없음' : 'CPU 내장 그래픽 여부 미확인')
+      } else if (slot === 'vga' || REQUIRED.includes(slot)) {
+        record(`required-${slot}`, [slot], 'fail', `필수 부품 누락: ${slot}`)
+      }
+      continue
+    }
+    const screen = part.catalogScreening
+    if (screen?.status === 'excluded') {
+      record(`screening-${slot}`, [slot], 'fail', `추천 제외 제품: ${slot} (${(screen.reasons || []).join(', ') || '제품 유형/신뢰성'})`)
+    } else if (screen?.status !== 'candidate' || screen.autoRecommendationCandidate !== true) {
+      record(`screening-${slot}`, [slot], 'unverified', `추천 1차 자격 미확인: ${slot} (${(screen?.reasons || []).join(', ') || '선별 상태 누락'})`)
+    } else {
+      record(`screening-${slot}`, [slot], 'pass', `${slot} 1차 추천 자격 확인(조합 호환성은 별도)`) 
+    }
+  }
+
+  const cpuSocket = socket(cpu.socket), mbSocket = socket(mb.socket)
+  if (parts.cpu && parts.mb) {
+    if (!cpuSocket || !mbSocket) record('cpu-mb-socket', ['cpu','mb'], 'unverified', 'CPU/메인보드 소켓 규격 부족')
+    else record('cpu-mb-socket', ['cpu','mb'], cpuSocket === mbSocket ? 'pass' : 'fail',
+      `CPU ${cpuSocket} / 메인보드 ${mbSocket}`)
+
+    const cpuDdr = ddrValues(cpu.ddr), mbDdr = ddrValues(mb.ddr)
+    if (!cpuDdr.length || !mbDdr.length) record('cpu-mb-ddr', ['cpu','mb'], 'unverified', 'CPU/메인보드 DDR 지원 세대 미확인')
+    else record('cpu-mb-ddr', ['cpu','mb'], cpuDdr.some(v=>mbDdr.includes(v)) ? 'pass' : 'fail',
+      `CPU ${cpuDdr.join('/')} / 메인보드 ${mbDdr.join('/')}`)
+  }
+  if (parts.mb && parts.memory) {
+    const a = ddrValues(mb.ddr), b = ddrValues(memory.ddr)
+    if (!a.length || !b.length) record('mb-ram-ddr', ['mb','memory'], 'unverified', '메인보드/RAM DDR 규격 부족')
+    else record('mb-ram-ddr', ['mb','memory'], b.every(v => a.includes(v)) ? 'pass' : 'fail',
+      `메인보드 ${a.join('/')} / RAM ${b.join('/')}`)
+    if (positive(memory.moduleCount) && positive(mb.memorySlots)) {
+      record('ram-slots', ['memory','mb'], memory.moduleCount <= mb.memorySlots ? 'pass' : 'fail',
+        `RAM 모듈 ${memory.moduleCount}개 / 슬롯 ${mb.memorySlots}개`)
+    } else record('ram-slots', ['memory','mb'], 'unverified', 'RAM 모듈 개수/보드 메모리 슬롯 수 미확인')
+    if (positive(memory.capacityGb) && positive(mb.maxMemoryGb)) {
+      record('ram-capacity', ['memory','mb'], memory.capacityGb <= mb.maxMemoryGb ? 'pass' : 'fail',
+        `RAM ${memory.capacityGb}GB / 보드 최대 ${mb.maxMemoryGb}GB`)
+    } else record('ram-capacity', ['memory','mb'], 'unverified', 'RAM 용량/보드 최대 용량 미확인')
+  }
+
+  if (parts.mb && parts.case) {
+    const form = normFactor(mb.formFactor || '')
+    const supported = hasList(box.supportedMotherboards) ? box.supportedMotherboards.map(normFactor).filter(Boolean) : []
+    if (!form || !supported.length) record('board-case-form', ['mb','case'], 'unverified', '보드 폼팩터/케이스 명시 지원 목록 미확인')
+    else record('board-case-form', ['mb','case'], supported.includes(form) ? 'pass' : 'fail',
+      `보드 ${form} / 케이스 지원 ${supported.join('/')}`)
+  }
+  if (options.requestedSize && parts.case) {
+    const sizes: Record<string, RegExp> = {
+      'mini-itx': /(?:미니\s*-?\s*ITX|mini\s*-?\s*itx)/i,
+      'mid-tower': /(?:미들타워|미드타워|mid\s*-?\s*tower)/i,
+      'full-tower': /(?:빅타워|풀타워|full\s*-?\s*tower)/i,
+      'mini-tower': /(?:미니타워|mini\s*-?\s*tower)/i,
+    }
+    const desired = options.requestedSize.toLowerCase().trim()
+    const pattern = sizes[desired]
+    if (!pattern) record('requested-size', ['case'], 'unverified', `지원되지 않는 크기 요청: ${desired}`)
+    else if (!box.caseSize) record('requested-size', ['case'], 'unverified', '케이스 크기 명시 정보 부족')
+    else record('requested-size', ['case'], pattern.test(box.caseSize) ? 'pass' : 'fail',
+      `요청 ${desired} / 실제 케이스 ${box.caseSize}`)
+    if (desired === 'mini-itx' && parts.mb && mb.formFactor) {
+      record('requested-mini-itx-board', ['mb'], normFactor(mb.formFactor) === 'ITX' ? 'pass' : 'fail',
+        `Mini-ITX 요청 / 보드 ${mb.formFactor}`)
+    } else if (desired === 'mini-itx' && parts.mb) {
+      record('requested-mini-itx-board', ['mb'], 'unverified', 'Mini-ITX 요청에 대한 보드 폼팩터 미확인')
+    }
+  }
+
+  if (parts.vga && parts.case) {
+    if (positive(gpu.gpuLengthMm) && positive(box.maxGpuLengthMm)) {
+      record('gpu-case-length', ['vga','case'], gpu.gpuLengthMm <= box.maxGpuLengthMm ? 'pass' : 'fail',
+        `GPU ${gpu.gpuLengthMm}mm / 케이스 최대 ${box.maxGpuLengthMm}mm`)
+    } else record('gpu-case-length', ['vga','case'], 'unverified', 'GPU 실제 길이/케이스 장착 한계 미확인')
+    // 케이스의 슬롯/두께 허용치는 기존 DB 스키마에 없으므로 절대 pass로 추정하지 않음.
+    record('gpu-case-thickness', ['vga','case'], 'unverified', 'GPU 점유 슬롯/케이스 실제 허용 두께·슬롯 여유 정보 미확인')
+  }
+
+  if (parts.power && parts.case) {
+    const psuFactor = typeof psu.psuFormFactor === 'string' ? normalized(psu.psuFormFactor).replace(/^표준/, '') : ''
+    const supported = hasList(box.supportedPsuFormFactors) ? box.supportedPsuFormFactors.map(v=>normalized(v).replace(/^표준/, '')) : []
+    if (!psuFactor || !supported.length) record('psu-case-form', ['power','case'], 'unverified', '파워/케이스 장착 규격 미확인')
+    else record('psu-case-form', ['power','case'], supported.includes(psuFactor) ? 'pass' : 'fail',
+      `PSU ${psuFactor} / 케이스 지원 ${supported.join('/')}`)
+    if (positive(psu.psuLengthMm) && positive(box.maxPsuLengthMm)) {
+      record('psu-case-depth', ['power','case'], psu.psuLengthMm <= box.maxPsuLengthMm ? 'pass' : 'fail',
+        `PSU 길이 ${psu.psuLengthMm}mm / 케이스 한계 ${box.maxPsuLengthMm}mm`)
+    } else record('psu-case-depth', ['power','case'], 'unverified', 'PSU 실제 길이/케이스 장착 깊이 미확인')
+  }
+  if (parts.vga && parts.power) {
+    if (positive(psu.psuWatt) && positive(gpu.gpuRecommendedPsuW)) {
+      record('gpu-psu-watt', ['vga','power'], psu.psuWatt >= gpu.gpuRecommendedPsuW ? 'pass' : 'fail',
+        `파워 ${psu.psuWatt}W / GPU 제조사 권장 파워 ${gpu.gpuRecommendedPsuW}W`)
+    } else record('gpu-psu-watt', ['vga','power'], 'unverified', '정격 파워/해당 GPU 권장 파워 기준 미확인(임의 전력 추정 금지)')
+    // 현행 3단계 정규화에는 PSU 측 보조전원 커넥터 가용 개수/종류가 없음.
+    record('gpu-psu-connectors', ['vga','power'], 'unverified',
+      hasList(gpu.powerConnectors) ? `GPU 요구 커넥터 ${gpu.powerConnectors.join(', ')} / 파워 제공 커넥터 정보 미확인` : 'GPU 보조전원 요구·파워 공급 커넥터 매칭 미확인')
+  } else if (!parts.vga && parts.power) {
+    record('igpu-psu-headroom', ['cpu','power'], 'unverified', '내장 그래픽 구성의 시스템 전체 최대 소비전력/PSU 안전 여유량 미확인')
+  }
+
+  if (parts.cpu && parts.cooler) {
+    const target = socket(cpu.socket)
+    const accepted = hasList(cooler.sockets) ? cooler.sockets.map(socket) : []
+    if (!target || !accepted.length) record('cpu-cooler-socket', ['cpu','cooler'], 'unverified', 'CPU 소켓/쿨러 지원 소켓 목록 미확인')
+    else record('cpu-cooler-socket', ['cpu','cooler'], compatibleSocket(accepted, target) ? 'pass' : 'fail',
+      `CPU ${target} / 쿨러 지원 ${accepted.join('/')}`)
+  }
+  if (parts.cooler && parts.case) {
+    if (cooler.coolerType === 'air') {
+      if (positive(cooler.coolerHeightMm) && positive(box.maxCoolerHeightMm)) {
+        record('cooler-case-height', ['cooler','case'], cooler.coolerHeightMm <= box.maxCoolerHeightMm ? 'pass' : 'fail',
+          `쿨러 ${cooler.coolerHeightMm}mm / 케이스 최대 ${box.maxCoolerHeightMm}mm`)
+      } else record('cooler-case-height', ['cooler','case'], 'unverified', '공랭 쿨러 높이/케이스 최대 높이 미확인')
+    } else if (cooler.coolerType === 'liquid') {
+      const allowed = Array.isArray(box.supportedRadiatorClassesMm) ? box.supportedRadiatorClassesMm : []
+      if (!positive(cooler.radiatorClassMm) || !allowed.length) {
+        record('liquid-radiator-size', ['cooler','case'], 'unverified', '수랭 라디에이터 규격/케이스 장착 지원 미확인')
+      } else record('liquid-radiator-size', ['cooler','case'], allowed.includes(cooler.radiatorClassMm) ? 'pass' : 'fail',
+        `라디에이터 ${cooler.radiatorClassMm}mm / 지원 ${allowed.join('/')}mm`)
+      record('liquid-radiator-clearance', ['cooler','case'], 'unverified', '수랭 라디에이터·팬 두께/메모리·메인보드 간섭 및 장착 위치 미확인')
+    } else record('cooler-type', ['cooler'], 'unverified', 'CPU 쿨러 종류 미확인')
+  }
+
+  if (parts.ssd && parts.mb) {
+    const interfaceName = typeof ssd.interfaceType === 'string' ? ssd.interfaceType.toUpperCase() : ''
+    if (!interfaceName) record('ssd-mb-interface', ['ssd','mb'], 'unverified', 'SSD 연결 인터페이스 미확인')
+    else if (/M\.?2/i.test(interfaceName)) {
+      if (typeof mb.m2Slots === 'number' && mb.m2Slots === 0)
+        record('ssd-mb-interface', ['ssd','mb'], 'fail', '메인보드 M.2 슬롯 0개')
+      else record('ssd-mb-interface', ['ssd','mb'], 'unverified', 'M.2 외형만으로 NVMe/SATA 전기 인터페이스와 보드 지원 여부 확정 불가')
+    } else if (/SATA/.test(interfaceName)) {
+      record('ssd-mb-interface', ['ssd','mb'], 'unverified', 'SATA 포트 가용 수/배선 규격은 현재 DB에 없어 확인 필요')
+    } else record('ssd-mb-interface', ['ssd','mb'], 'unverified', `지원되지 않은 SSD 인터페이스 표기: ${ssd.interfaceType}`)
+  }
+
+  const errors = [...new Set(checks.filter(c => c.status === 'fail').map(c => c.detail))]
+  const unverified = [...new Set(checks.filter(c => c.status === 'unverified').map(c => c.detail))]
+  const confirmed = [...new Set(checks.filter(c => c.status === 'pass').map(c => c.detail))]
+  const status: EngineeringStatus = errors.length ? 'fail' : unverified.length ? 'unverified' : 'pass'
+  return { status, autoRecommendable: status === 'pass', checks, errors, unverified, confirmed }
+}
