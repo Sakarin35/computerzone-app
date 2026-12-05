@@ -1,0 +1,5 @@
+[
+  {"category":"Vga","data":{"name":"Sample GPU","price":500000,"specs":"전원 포트 8핀 x1 / GPU 두께 2.5슬롯 / 권장 파워용량 정격파워650W 이상","description":"","catalogScreening":{"status":"candidate","autoRecommendationCandidate":true},"specsData":{}}},
+  {"category":"SSD","data":{"name":"Sample NVMe 1TB","price":90000,"specs":"제품분류 내장형SSD 폼팩터 M.2 (2280) / 인터페이스 PCIe4.0x4 NVMe / 용량 1TB","description":"","catalogScreening":{"status":"candidate","autoRecommendationCandidate":true},"specsData":{}}},
+  {"category":"Power","data":{"name":"Sample PSU","price":65000,"specs":"제품 분류 ATX 파워 정격출력 750W / PCIe 8핀(6+2) 2개","description":"","catalogScreening":{"status":"candidate","autoRecommendationCandidate":true},"specsData":{}}}
+]

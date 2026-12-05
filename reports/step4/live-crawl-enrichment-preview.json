@@ -1,0 +1,214 @@
+{
+  "format": "computerzone-step4e-crawl-extraction-preview-v1",
+  "projectId": "computerzone-176e4",
+  "mode": "sample",
+  "samplePerCategory": 25,
+  "generatedAt": "2026-12-05T09:05:16.233Z",
+  "inspected": 200,
+  "summary": {
+    "wouldUpdate": 200,
+    "unchanged": 0,
+    "review": 0,
+    "invalid": 0
+  },
+  "categories": {
+    "Cpu": {
+      "inspected": 25,
+      "eligible": 24,
+      "readyBefore": {
+        "socket": 24,
+        "ddr": 24
+      },
+      "readyAfter": {
+        "socket": 24,
+        "ddr": 24
+      },
+      "newlyReady": {
+        "socket": 0,
+        "ddr": 0
+      },
+      "review": 0,
+      "unresolved": 0
+    },
+    "M.B": {
+      "inspected": 25,
+      "eligible": 24,
+      "readyBefore": {
+        "socket": 24,
+        "ddr": 24,
+        "formFactor": 24,
+        "memorySlots": 24,
+        "maxMemoryGb": 24,
+        "m2SlotCapabilities": 0,
+        "m2SlotInventoryComplete": 0
+      },
+      "readyAfter": {
+        "socket": 24,
+        "ddr": 24,
+        "formFactor": 24,
+        "memorySlots": 24,
+        "maxMemoryGb": 24,
+        "m2SlotCapabilities": 0,
+        "m2SlotInventoryComplete": 0
+      },
+      "newlyReady": {
+        "socket": 0,
+        "ddr": 0,
+        "formFactor": 0,
+        "memorySlots": 0,
+        "maxMemoryGb": 0,
+        "m2SlotCapabilities": 0,
+        "m2SlotInventoryComplete": 0
+      },
+      "review": 0,
+      "unresolved": 0
+    },
+    "Memory": {
+      "inspected": 25,
+      "eligible": 24,
+      "readyBefore": {
+        "ddr": 24,
+        "moduleCount": 24,
+        "capacityGb": 24
+      },
+      "readyAfter": {
+        "ddr": 24,
+        "moduleCount": 24,
+        "capacityGb": 24
+      },
+      "newlyReady": {
+        "ddr": 0,
+        "moduleCount": 0,
+        "capacityGb": 0
+      },
+      "review": 0,
+      "unresolved": 0
+    },
+    "Vga": {
+      "inspected": 25,
+      "eligible": 14,
+      "readyBefore": {
+        "gpuLengthMm": 14,
+        "gpuThicknessSlots": 0,
+        "gpuRecommendedPsuW": 13,
+        "gpuAuxRequirements": 0
+      },
+      "readyAfter": {
+        "gpuLengthMm": 14,
+        "gpuThicknessSlots": 0,
+        "gpuRecommendedPsuW": 13,
+        "gpuAuxRequirements": 14
+      },
+      "newlyReady": {
+        "gpuLengthMm": 0,
+        "gpuThicknessSlots": 0,
+        "gpuRecommendedPsuW": 0,
+        "gpuAuxRequirements": 14
+      },
+      "review": 0,
+      "unresolved": 0
+    },
+    "SSD": {
+      "inspected": 25,
+      "eligible": 24,
+      "readyBefore": {
+        "interfaceType": 24,
+        "m2ProtocolAndLength": 0
+      },
+      "readyAfter": {
+        "interfaceType": 24,
+        "m2ProtocolAndLength": 2
+      },
+      "newlyReady": {
+        "interfaceType": 0,
+        "m2ProtocolAndLength": 2
+      },
+      "review": 0,
+      "unresolved": 14
+    },
+    "Power": {
+      "inspected": 25,
+      "eligible": 22,
+      "readyBefore": {
+        "psuWatt": 22,
+        "psuFormFactor": 22,
+        "psuLengthMm": 22,
+        "psuIndependentGpuCables": 0,
+        "psuGpuConnectorInventoryComplete": 0
+      },
+      "readyAfter": {
+        "psuWatt": 22,
+        "psuFormFactor": 22,
+        "psuLengthMm": 22,
+        "psuIndependentGpuCables": 0,
+        "psuGpuConnectorInventoryComplete": 0
+      },
+      "newlyReady": {
+        "psuWatt": 0,
+        "psuFormFactor": 0,
+        "psuLengthMm": 0,
+        "psuIndependentGpuCables": 0,
+        "psuGpuConnectorInventoryComplete": 0
+      },
+      "review": 0,
+      "unresolved": 0
+    },
+    "Case": {
+      "inspected": 25,
+      "eligible": 3,
+      "readyBefore": {
+        "supportedMotherboards": 3,
+        "maxGpuLengthMm": 3,
+        "maxGpuThicknessSlots": 0,
+        "supportedPsuFormFactors": 3,
+        "maxPsuLengthMm": 3,
+        "maxCoolerHeightMm": 3
+      },
+      "readyAfter": {
+        "supportedMotherboards": 3,
+        "maxGpuLengthMm": 3,
+        "maxGpuThicknessSlots": 0,
+        "supportedPsuFormFactors": 3,
+        "maxPsuLengthMm": 3,
+        "maxCoolerHeightMm": 3
+      },
+      "newlyReady": {
+        "supportedMotherboards": 0,
+        "maxGpuLengthMm": 0,
+        "maxGpuThicknessSlots": 0,
+        "supportedPsuFormFactors": 0,
+        "maxPsuLengthMm": 0,
+        "maxCoolerHeightMm": 0
+      },
+      "review": 0,
+      "unresolved": 0
+    },
+    "Cooler": {
+      "inspected": 25,
+      "eligible": 6,
+      "readyBefore": {
+        "sockets": 6,
+        "coolerType": 6,
+        "coolerHeightIfAir": 4
+      },
+      "readyAfter": {
+        "sockets": 6,
+        "coolerType": 6,
+        "coolerHeightIfAir": 4
+      },
+      "newlyReady": {
+        "sockets": 0,
+        "coolerType": 0,
+        "coolerHeightIfAir": 0
+      },
+      "review": 0,
+      "unresolved": 0
+    }
+  },
+  "notes": [
+    "Firestore 원문에 규격 단서가 얼마나 있는지 추정하는 읽기 전용 보고서입니다.",
+    "새 필드 존재 여부는 실제 부품 조합의 PASS와 다릅니다.",
+    "크롤링 원문으로 검증 불가능한 독립 케이블 수·완전한 M.2 슬롯 목록은 추론하지 않습니다.",
+    "기존 수동 정정값은 우선 적용하며, 제품명·ID·원본 텍스트·키는 보고서에 저장하지 않습니다."
+  ]
+}

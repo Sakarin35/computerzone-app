@@ -1,0 +1,517 @@
+{
+  "format": "computerzone-step4-live-pass-audit-v1",
+  "projectId": "computerzone-176e4",
+  "source": "firestore-live",
+  "mode": "full",
+  "samplePerCategory": null,
+  "generatedAt": "2026-12-05T08:49:32.917Z",
+  "inspectedDocuments": 5536,
+  "categories": {
+    "Cpu": {
+      "inspected": 366,
+      "statuses": {
+        "candidate": 359,
+        "unverified": 7,
+        "excluded": 0,
+        "missing": 0,
+        "invalid": 0
+      },
+      "recommendationEligible": 359,
+      "candidateWithoutAutoFlag": 0,
+      "fields": {
+        "socket": {
+          "ready": 359,
+          "missing": 0
+        },
+        "ddr": {
+          "ready": 359,
+          "missing": 0
+        }
+      }
+    },
+    "M.B": {
+      "inspected": 635,
+      "statuses": {
+        "candidate": 598,
+        "unverified": 25,
+        "excluded": 12,
+        "missing": 0,
+        "invalid": 0
+      },
+      "recommendationEligible": 598,
+      "candidateWithoutAutoFlag": 0,
+      "fields": {
+        "socket": {
+          "ready": 598,
+          "missing": 0
+        },
+        "ddr": {
+          "ready": 598,
+          "missing": 0
+        },
+        "formFactor": {
+          "ready": 598,
+          "missing": 0
+        },
+        "memorySlots": {
+          "ready": 598,
+          "missing": 0
+        },
+        "maxMemoryGb": {
+          "ready": 580,
+          "missing": 18
+        },
+        "m2SlotCapabilities": {
+          "ready": 0,
+          "missing": 598
+        },
+        "m2SlotInventoryComplete": {
+          "ready": 0,
+          "missing": 598
+        }
+      }
+    },
+    "Memory": {
+      "inspected": 574,
+      "statuses": {
+        "candidate": 502,
+        "unverified": 3,
+        "excluded": 69,
+        "missing": 0,
+        "invalid": 0
+      },
+      "recommendationEligible": 502,
+      "candidateWithoutAutoFlag": 0,
+      "fields": {
+        "ddr": {
+          "ready": 502,
+          "missing": 0
+        },
+        "moduleCount": {
+          "ready": 502,
+          "missing": 0
+        },
+        "capacityGb": {
+          "ready": 502,
+          "missing": 0
+        }
+      }
+    },
+    "Vga": {
+      "inspected": 723,
+      "statuses": {
+        "candidate": 590,
+        "unverified": 129,
+        "excluded": 4,
+        "missing": 0,
+        "invalid": 0
+      },
+      "recommendationEligible": 590,
+      "candidateWithoutAutoFlag": 0,
+      "fields": {
+        "gpuLengthMm": {
+          "ready": 590,
+          "missing": 0
+        },
+        "gpuThicknessSlots": {
+          "ready": 0,
+          "missing": 590
+        },
+        "gpuRecommendedPsuW": {
+          "ready": 536,
+          "missing": 54
+        },
+        "gpuAuxRequirements": {
+          "ready": 0,
+          "missing": 590
+        }
+      }
+    },
+    "SSD": {
+      "inspected": 743,
+      "statuses": {
+        "candidate": 622,
+        "unverified": 5,
+        "excluded": 116,
+        "missing": 0,
+        "invalid": 0
+      },
+      "recommendationEligible": 622,
+      "candidateWithoutAutoFlag": 0,
+      "fields": {
+        "interfaceType": {
+          "ready": 622,
+          "missing": 0
+        },
+        "m2ProtocolAndLength": {
+          "ready": 0,
+          "missing": 622
+        }
+      }
+    },
+    "Power": {
+      "inspected": 649,
+      "statuses": {
+        "candidate": 585,
+        "unverified": 25,
+        "excluded": 39,
+        "missing": 0,
+        "invalid": 0
+      },
+      "recommendationEligible": 585,
+      "candidateWithoutAutoFlag": 0,
+      "fields": {
+        "psuWatt": {
+          "ready": 585,
+          "missing": 0
+        },
+        "psuFormFactor": {
+          "ready": 585,
+          "missing": 0
+        },
+        "psuLengthMm": {
+          "ready": 585,
+          "missing": 0
+        },
+        "psuIndependentGpuCables": {
+          "ready": 0,
+          "missing": 585
+        },
+        "psuGpuConnectorInventoryComplete": {
+          "ready": 0,
+          "missing": 585
+        }
+      }
+    },
+    "Case": {
+      "inspected": 773,
+      "statuses": {
+        "candidate": 272,
+        "unverified": 385,
+        "excluded": 116,
+        "missing": 0,
+        "invalid": 0
+      },
+      "recommendationEligible": 272,
+      "candidateWithoutAutoFlag": 0,
+      "fields": {
+        "supportedMotherboards": {
+          "ready": 272,
+          "missing": 0
+        },
+        "maxGpuLengthMm": {
+          "ready": 272,
+          "missing": 0
+        },
+        "maxGpuThicknessSlots": {
+          "ready": 0,
+          "missing": 272
+        },
+        "supportedPsuFormFactors": {
+          "ready": 272,
+          "missing": 0
+        },
+        "maxPsuLengthMm": {
+          "ready": 272,
+          "missing": 0
+        },
+        "maxCoolerHeightMm": {
+          "ready": 272,
+          "missing": 0
+        }
+      }
+    },
+    "Cooler": {
+      "inspected": 1073,
+      "statuses": {
+        "candidate": 434,
+        "unverified": 105,
+        "excluded": 534,
+        "missing": 0,
+        "invalid": 0
+      },
+      "recommendationEligible": 434,
+      "candidateWithoutAutoFlag": 0,
+      "fields": {
+        "sockets": {
+          "ready": 434,
+          "missing": 0
+        },
+        "coolerType": {
+          "ready": 434,
+          "missing": 0
+        },
+        "coolerHeightIfAir": {
+          "ready": 326,
+          "missing": 108
+        }
+      }
+    }
+  },
+  "bottlenecks": [
+    {
+      "category": "SSD",
+      "field": "m2ProtocolAndLength",
+      "eligible": 622,
+      "ready": 0,
+      "missing": 622,
+      "coveragePercent": 0
+    },
+    {
+      "category": "M.B",
+      "field": "m2SlotCapabilities",
+      "eligible": 598,
+      "ready": 0,
+      "missing": 598,
+      "coveragePercent": 0
+    },
+    {
+      "category": "M.B",
+      "field": "m2SlotInventoryComplete",
+      "eligible": 598,
+      "ready": 0,
+      "missing": 598,
+      "coveragePercent": 0
+    },
+    {
+      "category": "Vga",
+      "field": "gpuAuxRequirements",
+      "eligible": 590,
+      "ready": 0,
+      "missing": 590,
+      "coveragePercent": 0
+    },
+    {
+      "category": "Vga",
+      "field": "gpuThicknessSlots",
+      "eligible": 590,
+      "ready": 0,
+      "missing": 590,
+      "coveragePercent": 0
+    },
+    {
+      "category": "Power",
+      "field": "psuGpuConnectorInventoryComplete",
+      "eligible": 585,
+      "ready": 0,
+      "missing": 585,
+      "coveragePercent": 0
+    },
+    {
+      "category": "Power",
+      "field": "psuIndependentGpuCables",
+      "eligible": 585,
+      "ready": 0,
+      "missing": 585,
+      "coveragePercent": 0
+    },
+    {
+      "category": "Case",
+      "field": "maxGpuThicknessSlots",
+      "eligible": 272,
+      "ready": 0,
+      "missing": 272,
+      "coveragePercent": 0
+    },
+    {
+      "category": "Cooler",
+      "field": "coolerHeightIfAir",
+      "eligible": 434,
+      "ready": 326,
+      "missing": 108,
+      "coveragePercent": 75.1
+    },
+    {
+      "category": "Vga",
+      "field": "gpuRecommendedPsuW",
+      "eligible": 590,
+      "ready": 536,
+      "missing": 54,
+      "coveragePercent": 90.8
+    },
+    {
+      "category": "M.B",
+      "field": "maxMemoryGb",
+      "eligible": 598,
+      "ready": 580,
+      "missing": 18,
+      "coveragePercent": 97
+    },
+    {
+      "category": "Case",
+      "field": "maxCoolerHeightMm",
+      "eligible": 272,
+      "ready": 272,
+      "missing": 0,
+      "coveragePercent": 100
+    },
+    {
+      "category": "Case",
+      "field": "maxGpuLengthMm",
+      "eligible": 272,
+      "ready": 272,
+      "missing": 0,
+      "coveragePercent": 100
+    },
+    {
+      "category": "Case",
+      "field": "maxPsuLengthMm",
+      "eligible": 272,
+      "ready": 272,
+      "missing": 0,
+      "coveragePercent": 100
+    },
+    {
+      "category": "Case",
+      "field": "supportedMotherboards",
+      "eligible": 272,
+      "ready": 272,
+      "missing": 0,
+      "coveragePercent": 100
+    },
+    {
+      "category": "Case",
+      "field": "supportedPsuFormFactors",
+      "eligible": 272,
+      "ready": 272,
+      "missing": 0,
+      "coveragePercent": 100
+    },
+    {
+      "category": "Cooler",
+      "field": "coolerType",
+      "eligible": 434,
+      "ready": 434,
+      "missing": 0,
+      "coveragePercent": 100
+    },
+    {
+      "category": "Cooler",
+      "field": "sockets",
+      "eligible": 434,
+      "ready": 434,
+      "missing": 0,
+      "coveragePercent": 100
+    },
+    {
+      "category": "Cpu",
+      "field": "ddr",
+      "eligible": 359,
+      "ready": 359,
+      "missing": 0,
+      "coveragePercent": 100
+    },
+    {
+      "category": "Cpu",
+      "field": "socket",
+      "eligible": 359,
+      "ready": 359,
+      "missing": 0,
+      "coveragePercent": 100
+    },
+    {
+      "category": "M.B",
+      "field": "ddr",
+      "eligible": 598,
+      "ready": 598,
+      "missing": 0,
+      "coveragePercent": 100
+    },
+    {
+      "category": "M.B",
+      "field": "formFactor",
+      "eligible": 598,
+      "ready": 598,
+      "missing": 0,
+      "coveragePercent": 100
+    },
+    {
+      "category": "M.B",
+      "field": "memorySlots",
+      "eligible": 598,
+      "ready": 598,
+      "missing": 0,
+      "coveragePercent": 100
+    },
+    {
+      "category": "M.B",
+      "field": "socket",
+      "eligible": 598,
+      "ready": 598,
+      "missing": 0,
+      "coveragePercent": 100
+    },
+    {
+      "category": "Memory",
+      "field": "capacityGb",
+      "eligible": 502,
+      "ready": 502,
+      "missing": 0,
+      "coveragePercent": 100
+    },
+    {
+      "category": "Memory",
+      "field": "ddr",
+      "eligible": 502,
+      "ready": 502,
+      "missing": 0,
+      "coveragePercent": 100
+    },
+    {
+      "category": "Memory",
+      "field": "moduleCount",
+      "eligible": 502,
+      "ready": 502,
+      "missing": 0,
+      "coveragePercent": 100
+    },
+    {
+      "category": "Power",
+      "field": "psuFormFactor",
+      "eligible": 585,
+      "ready": 585,
+      "missing": 0,
+      "coveragePercent": 100
+    },
+    {
+      "category": "Power",
+      "field": "psuLengthMm",
+      "eligible": 585,
+      "ready": 585,
+      "missing": 0,
+      "coveragePercent": 100
+    },
+    {
+      "category": "Power",
+      "field": "psuWatt",
+      "eligible": 585,
+      "ready": 585,
+      "missing": 0,
+      "coveragePercent": 100
+    },
+    {
+      "category": "SSD",
+      "field": "interfaceType",
+      "eligible": 622,
+      "ready": 622,
+      "missing": 0,
+      "coveragePercent": 100
+    },
+    {
+      "category": "Vga",
+      "field": "gpuLengthMm",
+      "eligible": 590,
+      "ready": 590,
+      "missing": 0,
+      "coveragePercent": 100
+    }
+  ],
+  "notes": [
+    "Firestore 데이터에 대한 필드 준비도 점검입니다. 8부품의 실제 호환성 PASS를 입증하지 않습니다.",
+    "candidate 자체가 PASS를 뜻하지 않습니다. autoRecommendationCandidate=true도 필요합니다.",
+    "표본 모드는 문서 ID 순으로 앞부분만 검사하며 통계적 대표 표본이 아닙니다.",
+    "값의 존재/형식을 검사하며 제조사 정보의 진실성이나 부품 간 조합은 확인하지 않습니다.",
+    "출력에는 제품명, 제품 ID, 사용자 정보 또는 API 키가 포함되지 않습니다.",
+    "프로그램은 Firestore 조회만 수행하고 DB 쓰기/삭제 코드를 포함하지 않습니다."
+  ]
+}

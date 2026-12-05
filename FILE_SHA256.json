@@ -1,8 +1,11 @@
 {
-  "README_4단계_C_PASS_가능조건_보완.md": "afe13ecf32457b9a8274e39e9244acaa35bd3eb7c5da5538c8e57f4b1db4d070",
-  "lib/component-specs-schema.ts": "1bcd3f773d725efa0f0cab198808c5b84d4df3850e9e9eeb9d8d2cb5fb8844f7",
-  "lib/engineering-compatibility.ts": "f09ccd72498924ebf0938b595579e1de7488382bc3afc4892ef8f42b7cd148fe",
-  "tests/step4-pass-readiness.test.cjs": "4ca9c320df1c46e38eb30ea72947714e7bad9b3921225597e56419ba3b6aaf88",
-  "tests/step4-pass-audit.test.cjs": "95dbe434f19a74a4d1a5cd2157af2ad2415e681ba3f00e0ac3234a3bdbec5e0a",
-  "scripts/step4/audit-pass-readiness.mjs": "1b352dd2069d9afa2f83b3fbb329f2b0aa8c10d744a79b2737b0f6a9cf3b0e80"
+  "README_4단계_E_크롤링자동정규화_공통파이프라인.md": "1a589c3179f9fe367f3646d6a401537ab93979a0af8a2ca842eb922479662e07",
+  "lib/crawler-spec-enrichment.ts": "c8d1f8be2de9406d0662d1a20f52e5b0733bf43875bfb6d6fc5029cd51d6bc15",
+  "lib/crawler-normalization-pipeline.ts": "23584538d34da909a32d97e8d4fa0773a27ba4fbc63ae37322a4726639758757",
+  "scripts/step4/load-crawler-normalizer.mjs": "5f15572a262346aedd48ba2f760f52ff9847a15630fa86456440d521f68647a9",
+  "scripts/step4/preview-crawler-enrichment.mjs": "e261e318e923a6dee8338b4e2b8952c45cd7db285bce4cfaa7a3d76894dd4c92",
+  "examples/crawler-upsert-adapter.mjs": "341f8c444b486f15007f04ce2c25ff91c9cf3bad66d7e5bf9d3caf646c206419",
+  "tests/step4-crawler-enrichment.test.mjs": "f01de8072100579604421c0a946aa07ca62b840b26cbdf2a261bfbff72cfcb55",
+  "tests/step4-crawl-upsert-adapter.test.mjs": "3ab7b1db06106adfd69f0fb5e73da230800711d9eca58da798926ebbe99760e4",
+  "tests/crawl-enrichment-fixture.json": "95bcbbf021e2a4d75aa4286ed336d1664ebe7b88d8ab483e2f71ecfe4fe46e55"
 }

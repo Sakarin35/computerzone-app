@@ -13,8 +13,6 @@ interface SurveyData {
   design: string
   performance: string
   size: string
-  ramMin: string
-  ssdMin: string
 }
 
 const questions = [
@@ -228,28 +226,6 @@ const questions = [
     ],
   },
   {
-    id: "ramMin",
-    title: "필요한 메모리 용량",
-    description: "최소 RAM 용량을 선택하세요. 추천 결과에서 조건을 다시 확인합니다.",
-    icon: Cpu,
-    options: [
-      { value: "16", label: "16GB 이상", description: "일반 작업 및 게이밍", color: "from-blue-500 to-blue-600", emoji: "🧠" },
-      { value: "32", label: "32GB 이상", description: "멀티태스킹·그래픽 작업", color: "from-purple-500 to-purple-600", emoji: "🧠" },
-      { value: "64", label: "64GB 이상", description: "대규모 작업·복잡한 장면", color: "from-orange-500 to-orange-600", emoji: "🧠" },
-    ],
-  },
-  {
-    id: "ssdMin",
-    title: "필요한 SSD 저장 공간",
-    description: "최소 SSD 용량을 선택하세요. 가격과 함께 확인합니다.",
-    icon: HardDrive,
-    options: [
-      { value: "512", label: "512GB 이상", description: "일반적인 용량", color: "from-green-500 to-green-600", emoji: "💾" },
-      { value: "1024", label: "1TB 이상", description: "게임 및 작업 파일", color: "from-blue-500 to-blue-600", emoji: "💾" },
-      { value: "2048", label: "2TB 이상", description: "대규모 프로젝트", color: "from-purple-500 to-purple-600", emoji: "💾" },
-    ],
-  },
-  {
     id: "size",
     title: "크기 선호도",
     description: "PC의 크기와 휴대성을 어떻게 생각하시나요?",
@@ -297,8 +273,6 @@ export default function RecommendSurvey() {
     design: "",
     performance: "",
     size: "",
-    ramMin: "",
-    ssdMin: "",
   })
 
   const currentQuestion = questions[currentStep]
@@ -319,7 +293,7 @@ export default function RecommendSurvey() {
       // 설문 완료 - 결과 페이지로 이동
       const params = new URLSearchParams()
       Object.entries(answers).forEach(([key, value]) => {
-        if (value) params.append(key, String(value))
+        if (value) params.append(key, value)
       })
       router.push(`/recommend-result?${params.toString()}`)
     }
