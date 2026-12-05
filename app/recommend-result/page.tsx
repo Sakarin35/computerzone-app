@@ -231,7 +231,7 @@ function RecommendResultContent() {
     if (!response.ok) throw new Error("Firestore DB 대조를 완료하지 못했습니다.")
     const data = await response.json()
     setVerification(data)
-    if (data.status === "fail") {
+    if (data.status !== "pass") {
       throw new Error(`최종 검증 실패: ${[...data.errors, ...data.dbChecks.filter((c: any)=>!c.match).map((c: any)=>`${c.category} DB 불일치`)].join("; ")}`)
     }
     return data
@@ -424,7 +424,7 @@ function RecommendResultContent() {
             console.error("호환성 조회 실패",error)
             const issue = (message:string) => ({level:"info" as const,category:"검증",title:message,description:message,affected:[]})
             setCompatibilityResult({
-              isCompatible: verified.status !== "fail",
+              isCompatible: verified.status === "pass",
               issues:verified.errors.map((message:string)=>({...issue(message),level:"critical" as const})),
               warnings:[],info:verified.unverified.map(issue),
             })
@@ -804,7 +804,7 @@ function RecommendResultContent() {
                           {compatibilityResult.isCompatible ? (
                             <><CheckCircle className="w-6 h-6 mr-2" /> {verification?.status === "pass" ? "규격 검증 통과" : "확인 가능한 규격에서 충돌 미발견"}</>
                           ) : (
-                            <><AlertCircle className="w-6 h-6 mr-2" /> 호환성 문제 발견</>
+                            <><AlertCircle className="w-6 h-6 mr-2" /> {verification?.status === "unverified" ? "호환성 검증 불가" : "호환성 문제 발견"}</>
                           )}
                         </h4>
 

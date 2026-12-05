@@ -39,6 +39,7 @@ export interface FirebaseComponentData
   category?: string
   url?: string
   createdAt?: any
+  catalogScreening?: { status?: 'candidate' | 'unverified' | 'excluded'; autoRecommendationCandidate?: boolean; reasons?: string[] }
 
   ai_trend_score?: number
   last_ai_analysis?: string
@@ -118,6 +119,8 @@ function mapComponent(
     specsMeta: asPlainRecord(
       data.specsMeta,
     ) as FirebaseComponentData["specsMeta"],
+
+    catalogScreening: asPlainRecord(data.catalogScreening) as FirebaseComponentData['catalogScreening'],
 
     ai_trend_score: data.ai_trend_score || 0,
     last_ai_analysis: data.last_ai_analysis,

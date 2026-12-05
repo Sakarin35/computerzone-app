@@ -50,8 +50,29 @@ interface SavedQuote {
   name: string
 }
 
+interface QuoteVerification {
+  status: "pass" | "fail" | "unverified"
+  dbStatus?: "pass" | "fail"
+  dbChecks: { category: string; id: string; match: boolean; reason: string }[]
+  price: { total: number; budgetLimit: number | null; withinBudget: boolean | null }
+  errors: string[]
+  unverified: string[]
+  confirmed: string[]
+  compatibility?: {
+    status: "pass" | "fail" | "unverified"
+    checks: { id: string; slots: string[]; status: "pass" | "fail" | "unverified"; detail: string }[]
+  }
+  requirements?: {
+    status: "pass" | "fail" | "unverified"
+    errors: string[]
+    unverified: string[]
+    confirmed: string[]
+  }
+  verifiedAt?: string
+}
+
 interface QuoteAnalysis {
-  verification?: {status:string;errors:string[];unverified:string[];dbChecks:{category:string;match:boolean}[];price:{total:number;budgetLimit:number|null;withinBudget:boolean|null}}
+  verification?: QuoteVerification
   summary: string
   strengths: string[]
   weaknesses: string[]
@@ -416,6 +437,7 @@ function QuotePageContent() {
   const [analysis, setAnalysis] = useState<QuoteAnalysis | null>(null)
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [analysisError, setAnalysisError] = useState<string | null>(null)
+  const [verificationResult, setVerificationResult] = useState<QuoteVerification | null>(null)
 
   // 견적서 요소에 대한 ref 추가
   const quoteRef = useRef<HTMLDivElement>(null)
@@ -459,6 +481,7 @@ function QuotePageContent() {
   useEffect(() => {
     setAnalysis(null)
     setAnalysisError(null)
+    setVerificationResult(null)
   }, [items])
 
   const handleQuantityChange = (index: number, change: number) => {
@@ -483,13 +506,21 @@ function QuotePageContent() {
 
   // GPT 견적 분석 함수
   const analyzeQuote = async () => {
-    if (items.length === 0) {
+    if (items.length === 0 || !items.some(item => item.quantity > 0)) {
       setAnalysisError("분석할 견적 항목이 없습니다.")
       return
     }
-
+    // Firestore 문서 ID 없이는 모델명만으로 특정 상품을 동일 제품이라 확정할 수 없다.
+    const missingIds = items.filter(item => item.quantity > 0 &&
+      (typeof item.id !== "string" || !item.id.trim() || /[/\\]/.test(item.id)))
+    if (missingIds.length > 0) {
+      setVerificationResult(null)
+      setAnalysisError(`Firestore 문서 ID가 없는 부품 ${missingIds.length}개: ${missingIds.map(item => categoryNames[item.category] || item.category).join(", ")}. 부품 DB에서 다시 선택해 주세요.`)
+      return
+    }
     setIsAnalyzing(true)
     setAnalysisError(null)
+    setVerificationResult(null)
 
     try {
       const response = await fetch("/api/analyze-quote", {
@@ -509,13 +540,17 @@ function QuotePageContent() {
           purpose: searchParams.get("purpose") || "",
           budget: searchParams.get("budget") || "",
           size: searchParams.get("size") || "",
+          ramMin: Number(searchParams.get("ramMin") || 0),
+          ssdMin: Number(searchParams.get("ssdMin") || 0),
         }),
       })
 
       const result = await response.json()
+      // pass 여부와 관계없이 서버 검증 보고서를 보존한다.
+      if (result.verification) setVerificationResult(result.verification as QuoteVerification)
       if (!response.ok) {
-        const notes = result.verification?.errors?.join(" / ") || ""
-        throw new Error(`${result.error || "분석 검증 실패"} ${notes}`)
+        setAnalysisError(result.error || "견적 검증을 완료하지 못했습니다.")
+        return
       }
 
       if (result.success) {
@@ -1015,10 +1050,73 @@ function QuotePageContent() {
                   </div>
                 )}
 
+                {/* 서버 원본 검증 결과는 AI 분석이 차단되어도 항상 표시한다. */}
+                {verificationResult && (
+                  <div className="rounded-lg border border-slate-600 bg-slate-800 p-4 space-y-4 mb-5">
+                    <h3 className="text-lg font-semibold">부품 DB · 공학적 호환성 검사 결과</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm">
+                      <p className={verificationResult.dbStatus === "pass" ? "text-green-300" : "text-red-300"}>
+                        DB 일치: {verificationResult.dbChecks.filter(c => c.match).length}/{verificationResult.dbChecks.length}
+                      </p>
+                      <p className={verificationResult.compatibility?.status === "fail" ? "text-red-300" : verificationResult.compatibility?.status === "pass" ? "text-green-300" : "text-yellow-300"}>
+                        공학적 호환성: {verificationResult.compatibility?.status === "fail" ? "충돌 발견" : verificationResult.compatibility?.status === "pass" ? "검사 통과" : "일부 확인 필요"}
+                      </p>
+                      <p className={verificationResult.requirements?.status === "fail" ? "text-red-300" : verificationResult.requirements?.status === "unverified" ? "text-yellow-300" : "text-green-300"}>
+                        요청 조건: {verificationResult.requirements?.status === "fail" ? "미충족" : verificationResult.requirements?.status === "unverified" ? "확인 필요" : "충족 또는 제한 없음"}
+                      </p>
+                    </div>
+                    <p className="text-sm text-slate-300">Firestore 원본 기준 조회 총액: {verificationResult.price.total.toLocaleString()}원</p>
+                    {verificationResult.price.budgetLimit !== null && (
+                      <p className="text-sm text-slate-300">예산 상한: {verificationResult.price.budgetLimit.toLocaleString()}원 · {verificationResult.price.withinBudget ? "범위 내" : "초과"}</p>
+                    )}
+                    {verificationResult.dbChecks.some(c => !c.match) && (
+                      <div className="space-y-1">
+                        <h4 className="font-medium text-red-300">DB 원본과 불일치</h4>
+                        {verificationResult.dbChecks.filter(c => !c.match).map(c => (
+                          <p key={c.category} className="text-sm text-red-200">{categoryNames[c.category] || c.category}: {c.reason}</p>
+                        ))}
+                      </div>
+                    )}
+                    {verificationResult.compatibility?.checks?.some(c => c.status === "fail") && (
+                      <div className="space-y-1">
+                        <h4 className="font-medium text-red-300">확인된 비호환 조건</h4>
+                        {verificationResult.compatibility.checks.filter(c => c.status === "fail").map(c => (
+                          <p key={c.id} className="text-sm text-red-200">{c.detail}</p>
+                        ))}
+                      </div>
+                    )}
+                    {verificationResult.requirements?.errors && verificationResult.requirements.errors.length > 0 && (
+                      <div className="space-y-1">
+                        <h4 className="font-medium text-red-300">요청 조건 미충족</h4>
+                        {verificationResult.requirements.errors.map((reason,i) => <p key={i} className="text-sm text-red-200">{reason}</p>)}
+                      </div>
+                    )}
+                    {verificationResult.unverified.length > 0 && (
+                      <details className="text-sm text-amber-200" open={verificationResult.status === "unverified"}>
+                        <summary className="cursor-pointer font-medium">추가 확인이 필요한 규격 {verificationResult.unverified.length}건</summary>
+                        <div className="mt-2 pl-3 space-y-1 border-l border-amber-600/40">
+                          {verificationResult.unverified.map((reason,i) => <p key={i}>{reason}</p>)}
+                        </div>
+                      </details>
+                    )}
+                    {verificationResult.confirmed.length > 0 && (
+                      <details className="text-sm text-green-200">
+                        <summary className="cursor-pointer font-medium">확인된 조건 {verificationResult.confirmed.length}건</summary>
+                        <div className="mt-2 pl-3 space-y-1 border-l border-green-600/40">
+                          {verificationResult.confirmed.map((reason,i) => <p key={i}>{reason}</p>)}
+                        </div>
+                      </details>
+                    )}
+                    {verificationResult.status !== "pass" && (
+                      <p className="text-xs text-slate-300">최종 승인되지 않은 견적입니다. 미확인 항목은 호환 가능하다는 뜻이 아니며, AI 분석은 검증 통과 후에만 실행됩니다.</p>
+                    )}
+                  </div>
+                )}
+
                 {analysis && (
                   <div className="space-y-6">
                     {/* 실제 DB 및 물리 규격 검증 상태: AI가 부여한 임의 100점 제거 */}
-                    {analysis.verification && (
+                    {analysis.verification && !verificationResult && (
                       <div className="rounded-lg border border-slate-600 bg-slate-800 p-4 space-y-2">
                         <h3 className="text-lg font-semibold">변경 견적 재검증</h3>
                         <p className={analysis.verification.status === "pass" ? "text-green-300" : "text-yellow-300"}>

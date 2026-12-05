@@ -15,9 +15,12 @@ export async function POST(request: Request) {
       level, category:level === "critical" ? "규격·데이터 검증" : "추가 규격 확인",
       title:message, description:message, affected:[],
     })
+    const dbIssues = result.dbChecks
+      .filter(check => !check.match)
+      .map(check => `${check.category}: ${check.reason}`)
     return NextResponse.json({
-      isCompatible:result.status !== "fail", verificationStatus:result.status,
-      issues:result.errors.map(m=>toIssue(m,"critical")), warnings:[],
+      isCompatible:result.status === "pass", verificationStatus:result.status,
+      issues:[...new Set([...result.errors, ...dbIssues])].map(m=>toIssue(m,"critical")), warnings:[],
       info:result.unverified.map(m=>toIssue(m,"info")),
       summary: result.status === "pass" ? "명시된 규격을 통과했습니다." :
         result.status === "unverified" ? "확인 가능한 조건에서 충돌은 없지만 일부 제조사 규격 확인이 필요합니다." :

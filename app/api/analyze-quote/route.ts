@@ -3,7 +3,6 @@ import OpenAI from "openai"
 import { verifyBuildAgainstDb, BUILD_CATEGORIES } from "@/lib/server-build-verifier"
 import type { FirebaseComponentData } from "@/lib/fetch-components"
 
-const openai = new OpenAI({apiKey:process.env.OPENAI_API_KEY})
 interface QuoteItem {category:string; id?:string; name:string; price:number; quantity:number; specs?:string}
 const alias: Record<string,string> = {
   cpu:"cpu", CPU:"cpu", vga:"vga", gpu:"vga", 그래픽카드:"vga",
@@ -12,14 +11,15 @@ const alias: Record<string,string> = {
 }
 export async function POST(request: Request) {
   try {
-    if (!process.env.OPENAI_API_KEY) return NextResponse.json({success:false,error:"OpenAI API 키가 설정되지 않았습니다."},{status:500})
     const body = await request.json()
     const items = body.items as QuoteItem[] | undefined
     if (!Array.isArray(items) || !items.length) return NextResponse.json({success:false,error:"견적 부품 목록이 필요합니다."},{status:400})
     const parts: Record<string,FirebaseComponentData> = {}
     for (const item of items) {
-      if (item.quantity <= 0) continue
-      const category = alias[item.category]
+      if (!item || typeof item.category !== "string" || typeof item.name !== "string" || !Number.isFinite(Number(item.price)) || !Number.isInteger(item.quantity) || item.quantity < 0)
+        return NextResponse.json({success:false,error:"견적 항목의 분류·제품명·가격·수량이 올바르지 않습니다."},{status:400})
+      if (item.quantity === 0) continue
+      const category = Object.prototype.hasOwnProperty.call(alias, item.category) ? alias[item.category] : undefined
       if (!category || !(category in BUILD_CATEGORIES)) return NextResponse.json({success:false,error:`알 수 없는 부품 분류: ${item.category}`},{status:400})
       if (parts[category]) return NextResponse.json({success:false,error:`동일 카테고리 중복: ${category}`},{status:400})
       if (item.quantity !== 1) return NextResponse.json({success:false,error:`${category} 부품 수량을 고려한 다중 장착 분석은 지원하지 않습니다.`},{status:400})
@@ -28,11 +28,20 @@ export async function POST(request: Request) {
     const verification = await verifyBuildAgainstDb({
       components:parts, budget:String(body.budget || ""), size:String(body.size || ""),
       allowIntegratedGpu:body.purpose === "office",
+      ramMin:Number(body.ramMin || 0), ssdMin:Number(body.ssdMin || 0),
     })
-    if (verification.status === "fail") return NextResponse.json({
-      success:false,error:"변경된 견적의 모델 ID·가격·호환성 확인에 실패했습니다. 부품을 수정한 후 다시 분석해 주세요.",
+    // 직접 견적이라도 명백한 충돌/미검증 견적을 AI가 '승인'하지 못하도록 차단한다.
+    // 차단되더라도 검증 보고서 전체를 반환하므로 사용자는 실패 원인을 확인할 수 있다.
+    if (verification.status !== "pass") return NextResponse.json({
+      success:false,
+      error:verification.status === "fail"
+        ? "견적의 DB 정보·부품 호환성·요구사항 중 확인된 문제가 있습니다. 아래 상세 결과를 확인하세요."
+        : "호환성을 확정하기 위한 규격 정보가 부족합니다. 아래 미확인 항목을 확인하세요.",
       verification,
     },{status:422})
+    if (!process.env.OPENAI_API_KEY)
+      return NextResponse.json({success:false,error:"OpenAI API 키가 설정되지 않았습니다.",verification},{status:500})
+    const openai = new OpenAI({apiKey:process.env.OPENAI_API_KEY})
     const partsText = Object.entries(verification.canonicalComponents)
       .map(([cat,part]) => `${cat}: ${part.name} [ID:${part.id}] / ${part.price.toLocaleString()}원 / ${part.specs || "공식 규격 정보 부족"}`).join("\n")
     const warningText = verification.unverified.join("; ") || "없음"

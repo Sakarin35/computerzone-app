@@ -1,40 +1,19 @@
-
 /**
- * lib/server-build-verifier.ts
+ * STEP 4-B — Firestore 원본 대조 + 결정론적 공학 검증.
  *
- * Firestore 원본 문서 재조회 및 최종 검증.
- * 구조화 규격 필드는 읽어서 반환하되,
- * 실제 검증 적용은 4단계에서 진행한다.
+ * 직접 견적과 AI 추천 검증 API가 동일한 결과를 사용하도록 단일 진입점을 제공한다.
+ * 레거시 validateRecommendedBuild / checkPhysicalCompatibility의 추정 기반
+ * 판단은 여기서 병합하지 않는다. 새 검증기는 specsData/Overrides만으로 판정한다.
+ * Firestore 읽기만 수행하며 쓰기/삭제하지 않는다.
  */
-
 import { doc, getDoc } from "firebase/firestore"
 import { db } from "./firebase"
+import { checkEngineeringCompatibility, type EngineeringVerification } from "./engineering-compatibility"
+import { assessBuildRequirements, combineVerificationStatus, type RequirementAssessment, type VerificationStatus } from "./build-verification-policy"
+import { DB_CATEGORY_BY_SLOT } from "./component-categories"
+import type { FirebaseComponentData } from "./fetch-components"
 
-import {
-  validateRecommendedBuild,
-  budgetLimit,
-} from "./recommendation-build-validator"
-
-import {
-  checkPhysicalCompatibility,
-} from "./physical-compatibility"
-
-import type {
-  FirebaseComponentData,
-} from "./fetch-components"
-
-import {
-  getRamCapacityGb,
-  getSsdCapacityGb,
-} from "./requirement-capacity"
-
-import {
-  DB_CATEGORY_BY_SLOT,
-} from "./component-categories"
-
-export const BUILD_CATEGORIES: Record<string, string> = {
-  ...DB_CATEGORY_BY_SLOT,
-}
+export const BUILD_CATEGORIES: Record<string, string> = { ...DB_CATEGORY_BY_SLOT }
 
 export interface DbPartCheck {
   category: string
@@ -47,14 +26,13 @@ export interface DbPartCheck {
 }
 
 export interface BuildDbVerification {
-  status: "pass" | "fail" | "unverified"
+  status: VerificationStatus
+  dbStatus: "pass" | "fail"
+  compatibility: EngineeringVerification
+  requirements: RequirementAssessment
   canonicalComponents: Record<string, FirebaseComponentData>
   dbChecks: DbPartCheck[]
-  price: {
-    total: number
-    budgetLimit: number | null
-    withinBudget: boolean | null
-  }
+  price: { total: number; budgetLimit: number | null; withinBudget: boolean | null }
   errors: string[]
   unverified: string[]
   confirmed: string[]
@@ -62,27 +40,13 @@ export interface BuildDbVerification {
 }
 
 const equal = (a: string, b: string): boolean =>
-  a.trim().replace(/\s+/g, " ").toLowerCase() ===
-  b.trim().replace(/\s+/g, " ").toLowerCase()
+  a.trim().replace(/\s+/g, " ").toLowerCase() === b.trim().replace(/\s+/g, " ").toLowerCase()
 
-function asPlainRecord(
-  value: unknown,
-): Record<string, any> | undefined {
-  if (
-    value === null ||
-    typeof value !== "object" ||
-    Array.isArray(value)
-  ) {
-    return undefined
-  }
-
-  return value as Record<string, any>
+function asPlainRecord(value: unknown): Record<string, any> | undefined {
+  return value !== null && typeof value === "object" && !Array.isArray(value)
+    ? value as Record<string, any> : undefined
 }
 
-/**
- * 신뢰할 수 없는 사용자 제출값을
- * Firestore 원본 데이터와 다시 비교한다.
- */
 export async function verifyBuildAgainstDb(args: {
   components: Record<string, FirebaseComponentData>
   budget?: string
@@ -91,272 +55,85 @@ export async function verifyBuildAgainstDb(args: {
   ssdMin?: number
   allowIntegratedGpu?: boolean
 }): Promise<BuildDbVerification> {
-  const {
-    components,
-    budget = "",
-    size = "",
-    ramMin = 0,
-    ssdMin = 0,
-    allowIntegratedGpu = false,
-  } = args
+  const { components, budget = "", size = "", ramMin = 0, ssdMin = 0, allowIntegratedGpu = false } = args
+  if (!components || typeof components !== "object" || Array.isArray(components)) {
+    throw new Error("견적 부품 정보가 올바르지 않습니다.")
+  }
+  const invalidCategories = Object.keys(components).filter(
+    key => !Object.prototype.hasOwnProperty.call(BUILD_CATEGORIES, key),
+  )
+  if (invalidCategories.length) {
+    throw new Error(`지원하지 않는 부품 카테고리: ${invalidCategories.join(", ")}`)
+  }
 
-  const canonical:
-    Record<string, FirebaseComponentData> = {}
-
+  const canonical: Record<string, FirebaseComponentData> = {}
   const dbChecks: DbPartCheck[] = []
 
-  const suppliedKeys =
-    Object.keys(components || {})
+  await Promise.all(Object.entries(BUILD_CATEGORIES).map(async ([key, dbCategory]) => {
+    const part = components[key]
+    if (key === "vga" && !part && allowIntegratedGpu) return
 
-  const invalidCategories =
-    suppliedKeys.filter(
-      (key) => !(key in BUILD_CATEGORIES),
-    )
-
-  if (invalidCategories.length) {
-    throw new Error(
-      `지원하지 않는 부품 카테고리: ` +
-      invalidCategories.join(", "),
-    )
-  }
-
-  await Promise.all(
-    Object.entries(BUILD_CATEGORIES).map(
-      async ([key, dbCategory]) => {
-        const part = components[key]
-
-        // 내장 GPU를 사용하는 사무용 견적은
-        // 별도 VGA 없이 구성될 수 있다.
-        if (
-          key === "vga" &&
-          !part &&
-          allowIntegratedGpu
-        ) {
-          return
-        }
-
-        if (
-          !part?.id ||
-          /[/\\]/.test(part.id)
-        ) {
-          dbChecks.push({
-            category: key,
-            id: "",
-            match: false,
-            nameMatch: false,
-            priceMatch: false,
-            specsMatch: null,
-            reason: "부품 누락 또는 ID 형식 오류",
-          })
-
-          return
-        }
-
-        const snap = await getDoc(
-          doc(
-            db,
-            "crawled_components",
-            dbCategory,
-            "items",
-            part.id,
-          ),
-        )
-
-        if (!snap.exists()) {
-          dbChecks.push({
-            category: key,
-            id: part.id,
-            match: false,
-            nameMatch: false,
-            priceMatch: false,
-            specsMatch: null,
-            reason: "DB에 해당 문서 ID 없음",
-          })
-
-          return
-        }
-
-        const data = snap.data()
-
-        const actual: FirebaseComponentData = {
-          id: snap.id,
-          category: dbCategory,
-          name: String(data.name || ""),
-          price: Number(data.price),
-          specs: String(data.specs || ""),
-          description: String(data.description || ""),
-          image: data.image || "/placeholder.svg",
-          url: data.url || "",
-
-          specsData: asPlainRecord(
-            data.specsData,
-          ),
-
-          specsOverrides: asPlainRecord(
-            data.specsOverrides,
-          ),
-
-          specsMeta: asPlainRecord(
-            data.specsMeta,
-          ) as FirebaseComponentData["specsMeta"],
-        }
-
-        canonical[key] = actual
-
-        const nameMatch = equal(
-          String(part.name || ""),
-          actual.name,
-        )
-
-        const priceMatch =
-          Number(part.price) === actual.price
-
-        const submittedSpecs =
-          String(part.specs || "").trim()
-
-        const specsMatch = !submittedSpecs
-          ? null
-          : equal(
-              submittedSpecs,
-              actual.specs || "",
-            )
-
-        const match =
-          nameMatch &&
-          priceMatch &&
-          specsMatch !== false &&
-          Number.isFinite(actual.price) &&
-          actual.price > 0
-
-        dbChecks.push({
-          category: key,
-          id: part.id,
-          match,
-          nameMatch,
-          priceMatch,
-          specsMatch,
-          reason: !match
-            ? "모델명·가격·사양 불일치 또는 잘못된 DB 가격"
-            : specsMatch === null
-              ? "모델명·가격 일치, 입력 사양 미제공"
-              : "모델명·가격·사양 일치",
-        })
-      },
-    ),
-  )
-
-  const strict = validateRecommendedBuild(
-    canonical,
-    budget || "high",
-    allowIntegratedGpu,
-    size,
-  )
-
-  const physical = checkPhysicalCompatibility(
-    canonical,
-    size,
-  )
-
-  const issues: string[] = [
-    ...strict.reasons,
-  ]
-
-  const unverified: string[] = [
-    ...strict.unverified,
-  ]
-
-  const ramCapacity = getRamCapacityGb(
-    canonical.memory,
-  )
-
-  if (ramMin > 0) {
-    if (ramCapacity === null) {
-      unverified.push(
-        `RAM 용량 ${ramMin}GB 충족 여부 확인 필요`,
-      )
-    } else if (ramCapacity < ramMin) {
-      issues.push(
-        `최소 RAM ${ramMin}GB 미충족: ${ramCapacity}GB`,
-      )
+    if (!part || typeof part.id !== "string" || !part.id.trim() || /[/\\]/.test(part.id)) {
+      dbChecks.push({
+        category: key, id: "", match: false, nameMatch: false, priceMatch: false,
+        specsMatch: null, reason: part ? "Firestore 문서 ID 누락 또는 형식 오류" : "선택되지 않은 필수 부품",
+      })
+      return
     }
-  }
 
-  const ssdCapacity = getSsdCapacityGb(
-    canonical.ssd,
-  )
-
-  if (ssdMin > 0) {
-    if (ssdCapacity === null) {
-      unverified.push(
-        `SSD 용량 ${ssdMin}GB 충족 여부 확인 필요`,
-      )
-    } else if (ssdCapacity < ssdMin) {
-      issues.push(
-        `최소 SSD ${ssdMin}GB 미충족: ${ssdCapacity}GB`,
-      )
+    const snap = await getDoc(doc(db, "crawled_components", dbCategory, "items", part.id))
+    if (!snap.exists()) {
+      dbChecks.push({
+        category: key, id: part.id, match: false, nameMatch: false, priceMatch: false,
+        specsMatch: null, reason: "해당 문서 ID가 Firestore에 존재하지 않음",
+      })
+      return
     }
-  }
+    const data = snap.data()
+    const actual: FirebaseComponentData = {
+      id: snap.id, category: dbCategory,
+      name: String(data.name || ""), price: Number(data.price),
+      specs: String(data.specs || ""), description: String(data.description || ""),
+      image: data.image || "/placeholder.svg", url: data.url || "",
+      specsData: asPlainRecord(data.specsData),
+      specsOverrides: asPlainRecord(data.specsOverrides),
+      specsMeta: asPlainRecord(data.specsMeta) as FirebaseComponentData["specsMeta"],
+      catalogScreening: asPlainRecord(data.catalogScreening) as FirebaseComponentData["catalogScreening"],
+    }
+    canonical[key] = actual
+    const nameMatch = equal(String(part.name || ""), actual.name)
+    const priceMatch = Number.isFinite(Number(part.price)) && Number(part.price) === actual.price
+    const submittedSpecs = String(part.specs || "").trim()
+    const specsMatch = submittedSpecs ? equal(submittedSpecs, actual.specs || "") : null
+    const match = nameMatch && priceMatch && specsMatch !== false && Number.isFinite(actual.price) && actual.price > 0
+    dbChecks.push({
+      category: key, id: part.id, match, nameMatch, priceMatch, specsMatch,
+      reason: !Number.isFinite(actual.price) || actual.price <= 0
+        ? "DB에 유효한 제품 가격 없음"
+        : !nameMatch ? "DB 원본과 제품명이 다름"
+        : !priceMatch ? "DB 원본과 가격이 다름 (새 가격 확인 후 다시 선택 필요)"
+        : specsMatch === false ? "DB 원본과 제출한 사양 문자열이 다름"
+        : specsMatch === null ? "제품명·가격 일치 (입력 사양 생략, DB 원본 사용)"
+        : "제품명·가격·사양 일치",
+    })
+  }))
 
-  if (
-    dbChecks.some(
-      (check) =>
-        check.specsMatch === null &&
-        check.match,
-    )
-  ) {
-    unverified.push(
-      "일부 부품의 사양 문자열은 입력값과 대조하지 못함(원본 DB 사양 사용)",
-    )
-  }
-
-  const limit = budget
-    ? budgetLimit(budget)
-    : Infinity
-
-  const budgetKnown = budget
-    ? Number.isFinite(limit)
-    : false
-
-  if (budget && !budgetKnown) {
-    unverified.push(
-      "예산 상한 미정: 초과 여부 평가 불가",
-    )
-  }
-
-  const status: BuildDbVerification["status"] =
-    issues.length ||
-    dbChecks.some((check) => !check.match)
-      ? "fail"
-      : unverified.length
-        ? "unverified"
-        : "pass"
+  const compatibility = checkEngineeringCompatibility(canonical, {
+    allowIntegratedGpu, requestedSize: size,
+  })
+  const priceTotal = Object.values(canonical).reduce((sum, part) =>
+    sum + (Number.isFinite(part.price) && part.price > 0 ? part.price : 0), 0)
+  const requirements = assessBuildRequirements({ components: canonical, total: priceTotal, budget, ramMin, ssdMin })
+  const dbStatus: "pass" | "fail" = dbChecks.some(check => !check.match) ? "fail" : "pass"
+  const status = combineVerificationStatus(dbStatus, compatibility.status, requirements.status)
 
   return {
-    status,
-    canonicalComponents: canonical,
-
-    dbChecks: dbChecks.sort(
-      (a, b) =>
-        a.category.localeCompare(b.category),
-    ),
-
-    price: {
-      total: strict.total,
-      budgetLimit: budgetKnown ? limit : null,
-      withinBudget: budgetKnown
-        ? strict.total <= limit
-        : null,
-    },
-
-    errors: [
-      ...new Set(issues),
-    ],
-
-    unverified: [
-      ...new Set(unverified),
-    ],
-
-    confirmed: physical.confirmed,
+    status, dbStatus, compatibility, requirements, canonicalComponents: canonical,
+    dbChecks: dbChecks.sort((a,b) => a.category.localeCompare(b.category)),
+    price: { total: priceTotal, budgetLimit: requirements.budgetLimit, withinBudget: requirements.withinBudget },
+    errors: [...new Set([...compatibility.errors, ...requirements.errors])],
+    unverified: [...new Set([...compatibility.unverified, ...requirements.unverified])],
+    confirmed: [...new Set([...compatibility.confirmed, ...requirements.confirmed])],
     verifiedAt: new Date().toISOString(),
   }
 }

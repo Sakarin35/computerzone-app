@@ -5,7 +5,7 @@
  * - fail > unverified > pass. pass 외에는 자동 견적 승인 금지.
  * - 'pass'는 *여기 구현한* 검사 규칙의 통과이며, 조립/실기기 동작 보증 아님.
  */
-import type { ExtractedSpecs } from './component-normalization'
+import type { StructuredSpecs, GpuPowerConnectorCount, GpuPowerConnectorKind } from './component-specs-schema'
 
 export type EngineeringStatus = 'pass' | 'fail' | 'unverified'
 export type EngineeringSlot = 'cpu' | 'mb' | 'memory' | 'vga' | 'ssd' | 'power' | 'case' | 'cooler'
@@ -13,8 +13,8 @@ export interface EngineeringPart {
   id?: string
   name?: string
   price?: number
-  specsData?: Partial<ExtractedSpecs>
-  specsOverrides?: Partial<ExtractedSpecs>
+  specsData?: Partial<StructuredSpecs>
+  specsOverrides?: Partial<StructuredSpecs>
   catalogScreening?: {
     status?: string
     autoRecommendationCandidate?: boolean
@@ -55,12 +55,29 @@ const ddrValues = (v?: string): string[] => typeof v === 'string'
   : []
 const socket = (v?: string) => typeof v === 'string' ? normalized(v) : ''
 const hasList = (v: unknown): v is string[] => Array.isArray(v) && v.length > 0 && v.every(x => typeof x === 'string' && x.trim().length > 0)
-const asFields = (p?: EngineeringPart): Partial<ExtractedSpecs> => ({
+const asFields = (p?: EngineeringPart): Partial<StructuredSpecs> => ({
   ...(p?.specsData ?? {}),
   ...(p?.specsOverrides ?? {}),
 })
 const compatibleSocket = (supported: string[], target: string) =>
   supported.some(s => s === target || (s === 'LGA115X' && /^LGA115[0156]$/.test(target)))
+
+const GPU_CONNECTOR_TYPES: GpuPowerConnectorKind[] = ['PCIE_6','PCIE_8','12VHPWR','12V_2X6']
+/** 정확히 기록된 개별 공급 케이블 수만 사용. 어댑터, Y 분기, 규격 교차 호환 불인정. */
+function connectorMap(value: unknown): Map<GpuPowerConnectorKind, number> | null {
+  if (!Array.isArray(value) || value.length === 0) return null
+  const result = new Map<GpuPowerConnectorKind, number>()
+  for (const item of value) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return null
+    const connector = item as GpuPowerConnectorCount
+    if (!GPU_CONNECTOR_TYPES.includes(connector.type) ||
+        !Number.isSafeInteger(connector.count) || connector.count <= 0 ||
+        result.has(connector.type)) return null
+    result.set(connector.type, connector.count)
+  }
+  return result
+}
+
 
 export function checkEngineeringCompatibility(
   parts: Partial<Record<EngineeringSlot, EngineeringPart>>,
@@ -155,8 +172,13 @@ export function checkEngineeringCompatibility(
       record('gpu-case-length', ['vga','case'], gpu.gpuLengthMm <= box.maxGpuLengthMm ? 'pass' : 'fail',
         `GPU ${gpu.gpuLengthMm}mm / 케이스 최대 ${box.maxGpuLengthMm}mm`)
     } else record('gpu-case-length', ['vga','case'], 'unverified', 'GPU 실제 길이/케이스 장착 한계 미확인')
-    // 케이스의 슬롯/두께 허용치는 기존 DB 스키마에 없으므로 절대 pass로 추정하지 않음.
-    record('gpu-case-thickness', ['vga','case'], 'unverified', 'GPU 점유 슬롯/케이스 실제 허용 두께·슬롯 여유 정보 미확인')
+    // 케이스에 실제 장착 위치의 GPU 두께 허용치가 명시됐을 때만 판단.
+    if (positive(gpu.gpuThicknessSlots) && positive(box.maxGpuThicknessSlots)) {
+      record('gpu-case-thickness', ['vga','case'],
+        gpu.gpuThicknessSlots <= box.maxGpuThicknessSlots ? 'pass' : 'fail',
+        `GPU 두께 ${gpu.gpuThicknessSlots}슬롯 / 케이스 실제 허용 ${box.maxGpuThicknessSlots}슬롯`)
+    } else record('gpu-case-thickness', ['vga','case'], 'unverified',
+      'GPU 점유 슬롯/케이스 실제 허용 두께·슬롯 여유 정보 미확인')
   }
 
   if (parts.power && parts.case) {
@@ -175,9 +197,33 @@ export function checkEngineeringCompatibility(
       record('gpu-psu-watt', ['vga','power'], psu.psuWatt >= gpu.gpuRecommendedPsuW ? 'pass' : 'fail',
         `파워 ${psu.psuWatt}W / GPU 제조사 권장 파워 ${gpu.gpuRecommendedPsuW}W`)
     } else record('gpu-psu-watt', ['vga','power'], 'unverified', '정격 파워/해당 GPU 권장 파워 기준 미확인(임의 전력 추정 금지)')
-    // 현행 3단계 정규화에는 PSU 측 보조전원 커넥터 가용 개수/종류가 없음.
-    record('gpu-psu-connectors', ['vga','power'], 'unverified',
-      hasList(gpu.powerConnectors) ? `GPU 요구 커넥터 ${gpu.powerConnectors.join(', ')} / 파워 제공 커넥터 정보 미확인` : 'GPU 보조전원 요구·파워 공급 커넥터 매칭 미확인')
+    // GPU 보조전원은 명시적 요구 여부 및 독립 PSU 공급 케이블 수가 있어야 판정.
+    // 명칭이 비슷한 12VHPWR/12V-2x6이나 변환 어댑터는 임의로 동등하다고 보지 않는다.
+    const requiresAux = gpu.gpuRequiresAuxPower
+    const needed = connectorMap(gpu.gpuAuxConnectors)
+    const available = connectorMap(psu.psuGpuConnectors)
+    if (requiresAux === false && (gpu.gpuAuxConnectors == null ||
+        (Array.isArray(gpu.gpuAuxConnectors) && gpu.gpuAuxConnectors.length === 0)) && !hasList(gpu.powerConnectors)) {
+      record('gpu-psu-connectors', ['vga','power'], 'pass', 'GPU 추가 보조전원 불필요 명시 확인')
+    } else if (requiresAux === true && needed && available) {
+      const missing = [...needed.entries()].filter(([type, count]) => (available.get(type) ?? 0) < count)
+      if (!missing.length) {
+        record('gpu-psu-connectors', ['vga','power'], 'pass',
+          `GPU 보조전원 충족: ${[...needed.entries()].map(([type,count]) => `${type} ${count}개`).join(', ')} (PSU 독립 케이블 확인)`)
+      } else {
+        // 12VHPWR/12V-2x6은 제조사별 실제 연결 호환성 검토가 필요하다.
+        // 불완전한 케이블 재고/모호한 호환성 자료를 '확정 충돌'로 표시하지 않는다.
+        const ambiguous12V = missing.some(([type]) =>
+          (type === '12VHPWR' && available.has('12V_2X6')) ||
+          (type === '12V_2X6' && available.has('12VHPWR')))
+        const provenInsufficient = psu.psuGpuConnectorInventoryComplete === true && !ambiguous12V
+        record('gpu-psu-connectors', ['vga','power'], provenInsufficient ? 'fail' : 'unverified',
+          provenInsufficient
+            ? `GPU 요구 보조전원 부족: ${missing.map(([type,count]) => `${type} ${count}개(제공 ${available.get(type) ?? 0}개)`).join(', ')}`
+            : 'GPU 보조전원 케이블 목록 불완전 또는 12VHPWR·12V-2x6 연결 호환성 확인 필요')
+      }
+    } else record('gpu-psu-connectors', ['vga','power'], 'unverified',
+      'GPU 보조전원 필요 여부·정확한 요구 규격·파워 독립 공급 케이블 수 미확인 또는 자료 충돌')
   } else if (!parts.vga && parts.power) {
     record('igpu-psu-headroom', ['cpu','power'], 'unverified', '내장 그래픽 구성의 시스템 전체 최대 소비전력/PSU 안전 여유량 미확인')
   }
@@ -209,9 +255,31 @@ export function checkEngineeringCompatibility(
     const interfaceName = typeof ssd.interfaceType === 'string' ? ssd.interfaceType.toUpperCase() : ''
     if (!interfaceName) record('ssd-mb-interface', ['ssd','mb'], 'unverified', 'SSD 연결 인터페이스 미확인')
     else if (/M\.?2/i.test(interfaceName)) {
-      if (typeof mb.m2Slots === 'number' && mb.m2Slots === 0)
+      if (typeof mb.m2Slots === 'number' && mb.m2Slots === 0) {
         record('ssd-mb-interface', ['ssd','mb'], 'fail', '메인보드 M.2 슬롯 0개')
-      else record('ssd-mb-interface', ['ssd','mb'], 'unverified', 'M.2 외형만으로 NVMe/SATA 전기 인터페이스와 보드 지원 여부 확정 불가')
+      } else {
+        const protocol = ssd.ssdM2Protocol
+        const length = ssd.ssdM2LengthMm
+        const capabilities = mb.m2SlotCapabilities
+        const validCapabilities = Array.isArray(capabilities) && capabilities.length > 0 &&
+          capabilities.every(x => x && Array.isArray(x.supportedProtocols) && x.supportedProtocols.length > 0 &&
+            x.supportedProtocols.every(p => p === 'NVMe' || p === 'SATA') &&
+            Array.isArray(x.supportedLengthsMm) && x.supportedLengthsMm.length > 0 &&
+            x.supportedLengthsMm.every(positive))
+        const inventoryConsistent = typeof mb.m2Slots !== 'number' || !validCapabilities || capabilities!.length <= mb.m2Slots
+        if ((protocol !== 'NVMe' && protocol !== 'SATA') || !positive(length) || !validCapabilities || !inventoryConsistent) {
+          record('ssd-mb-interface', ['ssd','mb'], 'unverified',
+            'M.2 SSD NVMe/SATA 프로토콜·물리 길이·메인보드 슬롯별 지원 규격 미확인 또는 자료 충돌')
+        } else {
+          const compatible = capabilities!.some(slot => slot.supportedProtocols.includes(protocol) && slot.supportedLengthsMm.includes(length))
+          const complete = mb.m2SlotInventoryComplete === true &&
+            (typeof mb.m2Slots !== 'number' || capabilities!.length === mb.m2Slots)
+          record('ssd-mb-interface', ['ssd','mb'], compatible ? 'pass' : complete ? 'fail' : 'unverified',
+            compatible ? `SSD M.2 ${protocol} ${length}mm / 보드 지원 슬롯 확인`
+              : complete ? `SSD M.2 ${protocol} ${length}mm 지원 슬롯 없음 (전체 슬롯 규격 확인)`
+                : `SSD M.2 ${protocol} ${length}mm 지원 슬롯 미확인 (슬롯 목록 불완전)`)
+        }
+      }
     } else if (/SATA/.test(interfaceName)) {
       record('ssd-mb-interface', ['ssd','mb'], 'unverified', 'SATA 포트 가용 수/배선 규격은 현재 DB에 없어 확인 필요')
     } else record('ssd-mb-interface', ['ssd','mb'], 'unverified', `지원되지 않은 SSD 인터페이스 표기: ${ssd.interfaceType}`)

@@ -1,0 +1,8 @@
+{
+  "README_4단계_C_PASS_가능조건_보완.md": "afe13ecf32457b9a8274e39e9244acaa35bd3eb7c5da5538c8e57f4b1db4d070",
+  "lib/component-specs-schema.ts": "1bcd3f773d725efa0f0cab198808c5b84d4df3850e9e9eeb9d8d2cb5fb8844f7",
+  "lib/engineering-compatibility.ts": "f09ccd72498924ebf0938b595579e1de7488382bc3afc4892ef8f42b7cd148fe",
+  "tests/step4-pass-readiness.test.cjs": "4ca9c320df1c46e38eb30ea72947714e7bad9b3921225597e56419ba3b6aaf88",
+  "tests/step4-pass-audit.test.cjs": "95dbe434f19a74a4d1a5cd2157af2ad2415e681ba3f00e0ac3234a3bdbec5e0a",
+  "scripts/step4/audit-pass-readiness.mjs": "1b352dd2069d9afa2f83b3fbb329f2b0aa8c10d744a79b2737b0f6a9cf3b0e80"
+}

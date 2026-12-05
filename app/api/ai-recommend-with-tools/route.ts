@@ -29,7 +29,7 @@ async function handleAnalysisRequest(requestData: any) {
     ramMin:Number(requestData.ramMin || 0), ssdMin:Number(requestData.ssdMin || 0),
     allowIntegratedGpu:purpose === "office",
   })
-  if (checked.status === "fail") return NextResponse.json({
+  if (checked.status !== "pass") return NextResponse.json({
     success:false,error:"AI 분석 입력 견적의 DB·호환성 검증에 실패했습니다.",verification:checked,
   },{status:422})
   const components = Object.entries(checked.canonicalComponents).map(([category,part])=>({category,...part}))
@@ -413,7 +413,7 @@ CPU를 먼저 선택한 후, 해당 CPU 소켓에 맞는 메인보드를 검색�
     components:selectedParts as any, budget:String(budget||""),
     size:String(size||""), allowIntegratedGpu:purpose === "office",
   })
-  if (checked.status === "fail") {
+  if (checked.status !== "pass") {
     return NextResponse.json({
       success:false,error:"AI가 선택한 부품의 DB 정보 또는 물리 조합이 검증에 실패했습니다.",verification:checked,
     },{status:422})
