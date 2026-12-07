@@ -147,7 +147,7 @@ const cache = EnhancedComponentCache.getInstance()
 
 // 🚀 향상된 fetchComponents (성능 측정 + 강화된 캐시)
 export async function fetchComponentsWithEnhancedCache(): Promise<Record<string, FirebaseComponentData[]>> {
-  const cacheKey = "all_components"
+  const cacheKey = "step4_full_catalog_v1_all_components"
   console.log(`[v0] fetchComponentsWithEnhancedCache 호출: ${cacheKey}`)
 
   const startTime = cacheMonitor.startRequest()
@@ -170,7 +170,7 @@ export async function fetchComponentsWithEnhancedCache(): Promise<Record<string,
   const data = await originalFetchComponents()
 
   // 성공적으로 데이터를 가져왔으면 캐시에 저장
-  if (data && Object.keys(data).length > 0) {
+  if (data && ["Cpu", "M.B", "Memory", "Vga", "SSD", "Power", "Case", "Cooler"].every(category => Array.isArray(data[category]))) {
     console.log(`[v0] Firebase 데이터 수신: ${Object.keys(data).length}개 카테고리`)
     cache.set(cacheKey, data)
   }
@@ -185,7 +185,7 @@ export async function fetchComponentsWithEnhancedCache(): Promise<Record<string,
 
 // 🚀 향상된 fetchComponentsByCategory
 export async function fetchComponentsByCategoryWithEnhancedCache(category: string): Promise<FirebaseComponentData[]> {
-  const cacheKey = `category_${category}`
+  const cacheKey = `step4_full_catalog_v1_category_${category}`
   console.log(`[v0] fetchComponentsByCategoryWithEnhancedCache 호출: ${cacheKey}`)
 
   const startTime = cacheMonitor.startRequest()

@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import OpenAI from "openai"
 import { pcBuildingTools } from "@/lib/ai-tools"
 import { verifyBuildAgainstDb } from "@/lib/server-build-verifier"
+import { nonCandidateSlots } from "@/lib/step4-auto-recommendation-policy"
 import { budgetLimit } from "@/lib/recommendation-build-validator"
 import { executeToolCall, getSelectedComponents, clearSelectedComponents } from "@/lib/ai-tool-functions"
 import {
@@ -29,8 +30,8 @@ async function handleAnalysisRequest(requestData: any) {
     ramMin:Number(requestData.ramMin || 0), ssdMin:Number(requestData.ssdMin || 0),
     allowIntegratedGpu:purpose === "office",
   })
-  if (checked.status !== "pass") return NextResponse.json({
-    success:false,error:"AI 분석 입력 견적의 DB·호환성 검증에 실패했습니다.",verification:checked,
+  if (checked.status === "fail" || checked.dbStatus !== "pass") return NextResponse.json({
+    success:false,error:"AI 분석 입력 견적에 확인된 DB·호환성 문제가 있습니다.",verification:checked,
   },{status:422})
   const components = Object.entries(checked.canonicalComponents).map(([category,part])=>({category,...part}))
 
@@ -266,6 +267,7 @@ ${JSON.stringify(coolerRec, null, 2)}
     return NextResponse.json({
       success: true,
       analysis,
+      verification: checked,
       benchmarkData: benchmarkResults,
       functionCalls: 0,
     })
@@ -413,9 +415,14 @@ CPU를 먼저 선택한 후, 해당 CPU 소켓에 맞는 메인보드를 검색�
     components:selectedParts as any, budget:String(budget||""),
     size:String(size||""), allowIntegratedGpu:purpose === "office",
   })
-  if (checked.status !== "pass") {
+  const disallowedSlots = nonCandidateSlots(checked.canonicalComponents)
+  if (checked.status === "fail" || checked.dbStatus !== "pass" || disallowedSlots.length > 0) {
     return NextResponse.json({
-      success:false,error:"AI가 선택한 부품의 DB 정보 또는 물리 조합이 검증에 실패했습니다.",verification:checked,
+      success:false,
+      error:disallowedSlots.length > 0
+        ? `자동 추천 적격성 미확인 또는 제외 부품: ${disallowedSlots.join(", ")}`
+        : "AI가 선택한 부품에서 확정된 DB·규격 문제가 발견됐습니다.",
+      verification:checked,
     },{status:422})
   }
   const totalPrice = checked.price.total

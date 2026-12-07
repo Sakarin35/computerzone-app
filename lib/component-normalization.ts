@@ -1066,6 +1066,35 @@ export function normalizeComponent(
     }
   }
 
+/**
+ * Step 4-J: conservatively extract a case PSU mount clearance ONLY when
+ * the raw source has an unambiguous number immediately after the field label.
+ * Ranges, multiple clearances and install-condition-dependent limits remain
+ * unverified; motherboard/PSU form-factor labels are not dimensions.
+ */
+function casePsuMountLengthMm(s: string): number | undefined {
+  // A field name and an explicit unit are mandatory.  Do not use nearby case
+  // width/depth or the PSU product's own depth to infer this clearance.
+  const re = /파워\s*(?:서플라이\s*)?장착\s*길이\s*(?:[:：]\s*)?(?:최대\s*)?(\d{2,3}(?:\.\d+)?)\s*(?:mm|㎜)(?![a-z])/gi
+  const values: number[] = []
+  for (const match of s.matchAll(re)) {
+    const v = Number(match[1])
+    if (!Number.isFinite(v) || v < 50 || v > 500) return undefined
+    const following = s.slice(match.index! + match[0].length, match.index! + match[0].length + 85)
+    // Conditional clearance, a range or a second alternative is NOT a fixed
+    // PSU maximum.  Neighboring labels, e.g. '파워 위치', are harmless.
+    if (/^\s*(?:[~～−–-]\s*\d|\/\s*\d|\(\s*\d)/.test(following) ||
+        /^\s*(?:[,，;；]\s*)?(?:\([^)]{0,55}?(?:장착|탈거|제거|설치|조건|브라켓|베이)[^)]{0,35}?\)|단\s*[,，:]|조건에?\s*따라|(?:장착|설치|탈거|제거)\s*시)/i.test(following)) return undefined
+    values.push(v)
+  }
+  if (!values.length || new Set(values).size !== 1) return undefined
+  // A PSU clearance written as an interval without `mm` after its first value
+  // is not captured by the regex. Do not mix that interval with a separate
+  // exact-looking value in a different field.
+  if (/파워\s*(?:서플라이\s*)?장착\s*길이\s*\d+(?:\.\d+)?\s*[~～−–-]\s*\d+(?:\.\d+)?/i.test(s)) return undefined
+  return values[0]
+}
+
   if (category === "case") {
     o.supportedMotherboards =
       supportedBoards(
@@ -1082,10 +1111,7 @@ export function normalizeComponent(
       /CPU\s*쿨러\s*높이\s*(?:최대\s*)?(\d+(?:\.\d+)?)\s*mm/i,
     )
 
-    o.maxPsuLengthMm = near(
-      s,
-      /파워\s*장착\s*길이\s*(\d+(?:\.\d+)?)\s*mm/i,
-    )
+    o.maxPsuLengthMm = casePsuMountLengthMm(s)
 
     o.caseSize = phrase(
       s,

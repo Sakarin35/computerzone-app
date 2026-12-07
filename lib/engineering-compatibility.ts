@@ -146,14 +146,17 @@ export function checkEngineeringCompatibility(
     else record('board-case-form', ['mb','case'], supported.includes(form) ? 'pass' : 'fail',
       `보드 ${form} / 케이스 지원 ${supported.join('/')}`)
   }
-  if (options.requestedSize && parts.case) {
+  // '상관없음'은 크기 제약이 아님. 미확인 경고를 생성해서는 안 된다.
+  const requestedSize = typeof options.requestedSize === 'string' ? options.requestedSize.trim().toLowerCase() : ''
+  const hasSizePreference = Boolean(requestedSize) && requestedSize !== 'no-preference' && requestedSize !== 'dont-care'
+  if (hasSizePreference && parts.case) {
     const sizes: Record<string, RegExp> = {
       'mini-itx': /(?:미니\s*-?\s*ITX|mini\s*-?\s*itx)/i,
       'mid-tower': /(?:미들타워|미드타워|mid\s*-?\s*tower)/i,
       'full-tower': /(?:빅타워|풀타워|full\s*-?\s*tower)/i,
       'mini-tower': /(?:미니타워|mini\s*-?\s*tower)/i,
     }
-    const desired = options.requestedSize.toLowerCase().trim()
+    const desired = requestedSize
     const pattern = sizes[desired]
     if (!pattern) record('requested-size', ['case'], 'unverified', `지원되지 않는 크기 요청: ${desired}`)
     else if (!box.caseSize) record('requested-size', ['case'], 'unverified', '케이스 크기 명시 정보 부족')

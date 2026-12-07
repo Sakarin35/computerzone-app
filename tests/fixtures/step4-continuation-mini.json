@@ -1,0 +1,266 @@
+[
+  {
+    "category": "Cpu",
+    "id": "Cpu-0",
+    "data": {
+      "name": "fixture",
+      "price": 1000,
+      "catalogScreening": {
+        "status": "candidate"
+      }
+    }
+  },
+  {
+    "category": "Cpu",
+    "id": "Cpu-1",
+    "data": {
+      "name": "fixture",
+      "price": 1000,
+      "catalogScreening": {
+        "status": "unverified"
+      }
+    }
+  },
+  {
+    "category": "Cpu",
+    "id": "Cpu-2",
+    "data": {
+      "name": "fixture",
+      "price": 1000,
+      "catalogScreening": {
+        "status": "excluded"
+      }
+    }
+  },
+  {
+    "category": "M.B",
+    "id": "M.B-0",
+    "data": {
+      "name": "fixture",
+      "price": 1000,
+      "catalogScreening": {
+        "status": "candidate"
+      }
+    }
+  },
+  {
+    "category": "M.B",
+    "id": "M.B-1",
+    "data": {
+      "name": "fixture",
+      "price": 1000,
+      "catalogScreening": {
+        "status": "unverified"
+      }
+    }
+  },
+  {
+    "category": "M.B",
+    "id": "M.B-2",
+    "data": {
+      "name": "fixture",
+      "price": 1000,
+      "catalogScreening": {
+        "status": "excluded"
+      }
+    }
+  },
+  {
+    "category": "Memory",
+    "id": "Memory-0",
+    "data": {
+      "name": "fixture",
+      "price": 1000,
+      "catalogScreening": {
+        "status": "candidate"
+      }
+    }
+  },
+  {
+    "category": "Memory",
+    "id": "Memory-1",
+    "data": {
+      "name": "fixture",
+      "price": 1000,
+      "catalogScreening": {
+        "status": "unverified"
+      }
+    }
+  },
+  {
+    "category": "Memory",
+    "id": "Memory-2",
+    "data": {
+      "name": "fixture",
+      "price": 1000,
+      "catalogScreening": {
+        "status": "excluded"
+      }
+    }
+  },
+  {
+    "category": "Vga",
+    "id": "Vga-0",
+    "data": {
+      "name": "fixture",
+      "price": 1000,
+      "catalogScreening": {
+        "status": "candidate"
+      }
+    }
+  },
+  {
+    "category": "Vga",
+    "id": "Vga-1",
+    "data": {
+      "name": "fixture",
+      "price": 1000,
+      "catalogScreening": {
+        "status": "unverified"
+      }
+    }
+  },
+  {
+    "category": "Vga",
+    "id": "Vga-2",
+    "data": {
+      "name": "fixture",
+      "price": 1000,
+      "catalogScreening": {
+        "status": "excluded"
+      }
+    }
+  },
+  {
+    "category": "SSD",
+    "id": "SSD-0",
+    "data": {
+      "name": "fixture",
+      "price": 1000,
+      "catalogScreening": {
+        "status": "candidate"
+      }
+    }
+  },
+  {
+    "category": "SSD",
+    "id": "SSD-1",
+    "data": {
+      "name": "fixture",
+      "price": 1000,
+      "catalogScreening": {
+        "status": "unverified"
+      }
+    }
+  },
+  {
+    "category": "SSD",
+    "id": "SSD-2",
+    "data": {
+      "name": "fixture",
+      "price": 1000,
+      "catalogScreening": {
+        "status": "excluded"
+      }
+    }
+  },
+  {
+    "category": "Power",
+    "id": "Power-0",
+    "data": {
+      "name": "fixture",
+      "price": 1000,
+      "catalogScreening": {
+        "status": "candidate"
+      }
+    }
+  },
+  {
+    "category": "Power",
+    "id": "Power-1",
+    "data": {
+      "name": "fixture",
+      "price": 1000,
+      "catalogScreening": {
+        "status": "unverified"
+      }
+    }
+  },
+  {
+    "category": "Power",
+    "id": "Power-2",
+    "data": {
+      "name": "fixture",
+      "price": 1000,
+      "catalogScreening": {
+        "status": "excluded"
+      }
+    }
+  },
+  {
+    "category": "Case",
+    "id": "Case-0",
+    "data": {
+      "name": "fixture",
+      "price": 1000,
+      "catalogScreening": {
+        "status": "candidate"
+      }
+    }
+  },
+  {
+    "category": "Case",
+    "id": "Case-1",
+    "data": {
+      "name": "fixture",
+      "price": 1000,
+      "catalogScreening": {
+        "status": "unverified"
+      }
+    }
+  },
+  {
+    "category": "Case",
+    "id": "Case-2",
+    "data": {
+      "name": "fixture",
+      "price": 1000,
+      "catalogScreening": {
+        "status": "excluded"
+      }
+    }
+  },
+  {
+    "category": "Cooler",
+    "id": "Cooler-0",
+    "data": {
+      "name": "fixture",
+      "price": 1000,
+      "catalogScreening": {
+        "status": "candidate"
+      }
+    }
+  },
+  {
+    "category": "Cooler",
+    "id": "Cooler-1",
+    "data": {
+      "name": "fixture",
+      "price": 1000,
+      "catalogScreening": {
+        "status": "unverified"
+      }
+    }
+  },
+  {
+    "category": "Cooler",
+    "id": "Cooler-2",
+    "data": {
+      "name": "fixture",
+      "price": 1000,
+      "catalogScreening": {
+        "status": "excluded"
+      }
+    }
+  }
+]

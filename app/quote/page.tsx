@@ -35,6 +35,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import Image from "next/image"
+import { summarizeBuildVerification, BUILD_ASSEMBLY_NOTICE } from "@/lib/build-verification-presentation"
+import { VerificationNextSteps } from "@/components/verification-next-steps"
+import { makeBuildExperimentRecord, downloadBuildExperimentRecord } from "@/lib/build-experiment-export"
 
 interface QuoteItem {
   id?: string
@@ -1065,6 +1068,7 @@ function QuotePageContent() {
                         요청 조건: {verificationResult.requirements?.status === "fail" ? "미충족" : verificationResult.requirements?.status === "unverified" ? "확인 필요" : "충족 또는 제한 없음"}
                       </p>
                     </div>
+                    <VerificationNextSteps verification={verificationResult} view="quote" />
                     <p className="text-sm text-slate-300">Firestore 원본 기준 조회 총액: {verificationResult.price.total.toLocaleString()}원</p>
                     {verificationResult.price.budgetLimit !== null && (
                       <p className="text-sm text-slate-300">예산 상한: {verificationResult.price.budgetLimit.toLocaleString()}원 · {verificationResult.price.withinBudget ? "범위 내" : "초과"}</p>
@@ -1107,8 +1111,28 @@ function QuotePageContent() {
                         </div>
                       </details>
                     )}
-                    {verificationResult.status !== "pass" && (
-                      <p className="text-xs text-slate-300">최종 승인되지 않은 견적입니다. 미확인 항목은 호환 가능하다는 뜻이 아니며, AI 분석은 검증 통과 후에만 실행됩니다.</p>
+                    {verificationResult.compatibility?.checks && (
+                      <p className="text-xs text-slate-300">공학적 검사 항목: 확인 {summarizeBuildVerification(verificationResult).counts.passed}건 · 미확인 {summarizeBuildVerification(verificationResult).counts.unverified}건 · 충돌 {summarizeBuildVerification(verificationResult).counts.failed}건</p>
+                    )}
+                    <p className="text-xs text-slate-300">{BUILD_ASSEMBLY_NOTICE}</p>
+                    <button type="button" className="px-3 py-1.5 text-xs rounded border border-blue-300/50 text-blue-200 hover:bg-blue-300/10"
+                      onClick={() => {
+                        const chosenParts = Object.fromEntries(items.filter(item => item.quantity > 0).map(item => [
+                          ({Cpu:'cpu',Vga:'vga',Memory:'memory',SSD:'ssd','M.B':'mb',Power:'power',Case:'case',Cooler:'cooler'} as Record<string,string>)[item.category] || item.category.toLowerCase(),
+                          {name:item.name,price:item.price},
+                        ]))
+                        downloadBuildExperimentRecord(makeBuildExperimentRecord({
+                          verification: verificationResult, parts:chosenParts, origin:'quote',
+                          scenario:{purpose:searchParams.get('purpose') || '',budget:searchParams.get('budget') || '',size:searchParams.get('size') || ''},
+                        }))
+                      }}>
+                      논문 실험용 검증 기록 JSON 저장
+                    </button>
+                    {verificationResult.status === "unverified" && (
+                      <p className="text-xs text-amber-200">위 확인 사항은 실제 부품 구매·조립 전 확인하세요. 이 견적이 호환 불가라는 뜻은 아닙니다.</p>
+                    )}
+                    {verificationResult.status === "fail" && (
+                      <p className="text-xs text-red-200">확인된 규격 충돌 또는 DB 불일치가 있어 AI 분석을 차단했습니다.</p>
                     )}
                   </div>
                 )}

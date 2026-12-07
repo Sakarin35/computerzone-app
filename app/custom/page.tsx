@@ -14,11 +14,18 @@ import { auth } from "@/lib/firebase"
 import {
   componentOrder,
   componentNames,
-  componentOptions as localComponentOptions,
   type ComponentType,
   type ComponentOption,
 } from "@/app/data/components"
-import { fetchComponents, type FirebaseComponentData } from "@/lib/fetch-components"
+import {
+  fetchComponentsWithEnhancedCache as fetchComponents,
+  type FirebaseComponentData,
+} from "@/lib/firebase-cache-enhanced"
+import {
+  selectCatalogItems,
+  selectCatalogByCategory,
+  reconcileSelectedCatalog,
+} from "@/lib/step4-catalog-visibility"
 
 type SelectedComponents = Partial<Record<ComponentType, ComponentOption & { description: string }>>
 
@@ -160,7 +167,7 @@ function convertFirebaseToCustomFormat(
     if (customCategory && components) {
       console.log(`🔄 [${customCategory}] 전체 제품 목록 구성 시작 (${components.length}개 제품)`)
       // 추천순 정렬 - 전체 데이터 사용
-      const sortedComponents = components
+      const sortedComponents = selectCatalogItems(components)
         .filter((comp) => comp.name && comp.price)
         .sort((a, b) => {
           const priceScoreA = Math.abs(a.price - 500000)
@@ -182,6 +189,7 @@ function convertFirebaseToCustomFormat(
         image: comp.image || "/placeholder.svg",
         description: comp.description || comp.specs || "상세 정보가 없습니다.",
         rank: index + 1,
+        reviewRequired: comp.catalogScreening?.status === "unverified",
       }))
       console.log(`✅ [${customCategory}] 최종 ${customData[customCategory].length}개 제품 구성 완료`)
     }
@@ -301,7 +309,7 @@ const itemVariants = {
 export default function CustomBuild() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const [user] = useAuthState(auth)
+  const [user, authLoading, authError] = useAuthState(auth)
   const [loading, setLoading] = useState(true)
   const [loadingProgress, setLoadingProgress] = useState(0)
   const [currentComponent, setCurrentComponent] = useState<ComponentType>("vga")
@@ -319,6 +327,7 @@ export default function CustomBuild() {
 
   // 상태 추가
   const [dataLoaded, setDataLoaded] = useState(false)
+  const [catalogLoadError, setCatalogLoadError] = useState<string | null>(null)
   const [urlProcessed, setUrlProcessed] = useState(false)
   const startTimeRef = useRef<number>(Date.now())
   const intervalRef = useRef<NodeJS.Timeout | null>(null)
@@ -357,57 +366,56 @@ export default function CustomBuild() {
     }
   }, [dataLoaded])
 
-  // Firebase 데이터 로딩
+  // Firestore 보안 규칙이 인증 사용자를 요구하므로 Auth 초기화가 끝난 뒤 읽는다.
+  // 부품 DB 화면과 같은 완전조회 캐시를 사용하여 5천여 개 문서 중복 요청을 줄인다.
   useEffect(() => {
+    if (authLoading) return
+    let cancelled = false
+
     const loadFirebaseData = async () => {
       try {
-        console.log("🚀 [커스텀] 전체 제품 데이터 로딩 시작...")
-
-        const firebaseData = await fetchComponents()
-        const hasFirebaseData = Object.values(firebaseData).some((arr) => arr.length > 0)
-        if (hasFirebaseData) {
-          console.log("✅ [커스텀] Firebase 전체 데이터 사용")
-          const convertedData = convertFirebaseToCustomFormat(firebaseData, {})
-          setComponentOptions(convertedData)
-          Object.entries(convertedData).forEach(([category, items]) => {
-            console.log(`📦 [커스텀] ${category}: ${items.length}개 제품`)
+        if (authError) throw authError
+        if (!user) {
+          throw Object.assign(new Error('부품 데이터 조회에는 로그인이 필요합니다.'), {
+            code: 'auth/login-required',
           })
-        } else {
-          console.log("⚠️ [커스텀] Firebase 데이터 없음, 로컬 데이터 사용")
-          const safeLocalData: Record<ComponentType, ComponentOption[]> = {
-            cpu: [...(localComponentOptions.cpu || [])],
-            vga: [...(localComponentOptions.vga || [])],
-            memory: [...(localComponentOptions.memory || [])],
-            ssd: [...(localComponentOptions.ssd || [])],
-            mb: [...(localComponentOptions.mb || [])],
-            power: [...(localComponentOptions.power || [])],
-            case: [...(localComponentOptions.case || [])],
-            cooler: [...(localComponentOptions.cooler || [])],
-          }
-
-          setComponentOptions(safeLocalData)
         }
-        setDataLoaded(true)
+        console.log('🚀 [커스텀] 인증 확인 후 전체 제품 데이터 로딩 시작...')
+        const firebaseData = selectCatalogByCategory(await fetchComponents())
+        const convertedData = convertFirebaseToCustomFormat(firebaseData, {})
+        const missingCategories = componentOrder.filter(category => convertedData[category].length === 0)
+        if (missingCategories.length) {
+          throw new Error(`선택 가능한 부품이 없는 카테고리: ${missingCategories.join(', ')}`)
+        }
+        if (cancelled) return
+        setCatalogLoadError(null)
+        setComponentOptions(convertedData)
+        setSelectedComponents(previous => reconcileSelectedCatalog(previous, convertedData))
+        Object.entries(convertedData).forEach(([category, items]) => {
+          console.log(`📦 [커스텀] ${category}: ${items.length}개 선택 가능 제품`)
+        })
       } catch (error) {
-        console.error("❌ [커스텀] 데이터 로딩 실패:", error)
-        const safeLocalData: Record<ComponentType, ComponentOption[]> = {
-          cpu: [...(localComponentOptions.cpu || [])],
-          vga: [...(localComponentOptions.vga || [])],
-          memory: [...(localComponentOptions.memory || [])],
-          ssd: [...(localComponentOptions.ssd || [])],
-          mb: [...(localComponentOptions.mb || [])],
-          power: [...(localComponentOptions.power || [])],
-          case: [...(localComponentOptions.case || [])],
-          cooler: [...(localComponentOptions.cooler || [])],
-        }
-
-        setComponentOptions(safeLocalData)
-        setDataLoaded(true)
+        // 숨기지 않고 Firebase 오류 코드를 표시하여 Rules/네트워크/색인을 구분한다.
+        if (cancelled) return
+        const code = typeof (error as { code?: unknown })?.code === 'string'
+          ? (error as { code: string }).code
+          : null
+        console.error('❌ [커스텀] Firestore 조회 실패:', error)
+        const reason = code === 'permission-denied'
+          ? 'Firestore 읽기 권한이 거부되었습니다. 로그인 상태와 보안 규칙을 확인해 주세요.'
+          : code === 'auth/login-required'
+            ? '부품 DB 조회에는 로그인이 필요합니다. 로그인한 뒤 다시 시도해 주세요.'
+            : '부품 DB를 불러오지 못했습니다. Firebase 연결과 브라우저 콘솔 오류를 확인해 주세요.'
+        setCatalogLoadError(code ? `${reason} (오류 코드: ${code})` : reason)
+        setComponentOptions({cpu: [], vga: [], memory: [], ssd: [], mb: [], power: [], case: [], cooler: []})
+      } finally {
+        if (!cancelled) setDataLoaded(true)
       }
     }
 
-    loadFirebaseData()
-  }, [])
+    void loadFirebaseData()
+    return () => { cancelled = true }
+  }, [authLoading, authError, user?.uid])
 
   // 사용자 변경 감지 및 견적 진행상황 로드
   useEffect(() => {
@@ -429,7 +437,7 @@ export default function CustomBuild() {
       const savedProgress = loadQuoteProgress(currentUserId)
       if (savedProgress) {
         console.log(`저장된 견적 진행상황 [${currentUserId || "guest"}]:`, savedProgress)
-        setSelectedComponents(savedProgress.selectedComponents)
+        setSelectedComponents(dataLoaded ? reconcileSelectedCatalog(savedProgress.selectedComponents, componentOptions) : savedProgress.selectedComponents)
         setCurrentComponent(savedProgress.currentStep)
       }
 
@@ -447,7 +455,7 @@ export default function CustomBuild() {
         console.log(`🔄 Storage 변경 감지 [${currentUserId}]:`, event.key)
         const progress = loadQuoteProgress(currentUserId)
         if (progress) {
-          setSelectedComponents(progress.selectedComponents)
+          setSelectedComponents(dataLoaded ? reconcileSelectedCatalog(progress.selectedComponents, componentOptions) : progress.selectedComponents)
           setCurrentComponent(progress.currentStep)
         }
       }
@@ -457,7 +465,7 @@ export default function CustomBuild() {
     return () => {
       window.removeEventListener("storage", handleStorageChange)
     }
-  }, [user?.uid])
+  }, [user?.uid, dataLoaded, componentOptions])
 
   // URL 파라미터 처리 - 카테고리 매핑 수정
   useEffect(() => {
@@ -522,19 +530,14 @@ export default function CustomBuild() {
           selectedComponent = progress.selectedComponents?.[mappedCategory] || progress.selectedComponents?.[category]
         }
 
-        if (selectedComponent && selectedComponent.id === selectedId) {
+        const canonicalComponent = componentOptions[mappedCategory]?.find(item => item.id === selectedId)
+        if (selectedComponent && selectedComponent.id === selectedId && canonicalComponent) {
           console.log(`✅ 선택된 제품 정보 확인: ${mappedCategory}`, selectedComponent)
           // 견적 진행상황에 추가
           const updatedComponents = {
             ...selectedComponents,
-            [mappedCategory]: {
-              id: selectedComponent.id,
-              name: selectedComponent.name,
-              price: selectedComponent.price,
-              image: selectedComponent.image,
-              description: selectedComponent.description || selectedComponent.specs || "상세 정보가 없습니다.",
-              rank: 0,
-            },
+            [mappedCategory]: canonicalComponent,
+
           }
           console.log("🔄 선택된 컴포넌트 업데이트:", updatedComponents)
           setSelectedComponents(updatedComponents)
@@ -625,8 +628,14 @@ export default function CustomBuild() {
         const userId = user?.uid
         const customDataKey = getCustomQuoteDataKey(userId)
 
+        const liveSelected = reconcileSelectedCatalog(selectedComponents, componentOptions)
+        if (Object.keys(liveSelected).length !== Object.keys(selectedComponents).length) {
+          alert('저장된 일부 부품이 현재 DB의 선택 가능 목록과 일치하지 않습니다. 부품을 다시 선택해 주세요.')
+          setSelectedComponents(liveSelected)
+          return
+        }
         const quoteData = Object.fromEntries(
-          Object.entries(selectedComponents)
+          Object.entries(liveSelected)
             .filter(([_, component]) => component !== null && component !== undefined)
             .map(([category, component]) => [
               category,
@@ -649,7 +658,7 @@ export default function CustomBuild() {
         alert("견적서 생성 중 오류가 발생했습니다.")
       }
     }
-  }, [currentIndex, currentComponent, selectedComponents, router, user?.uid])
+  }, [currentIndex, currentComponent, selectedComponents, componentOptions, router, user?.uid])
 
   const goToPrev = useCallback(() => {
     const prevIndex = currentIndex - 1
@@ -684,6 +693,13 @@ export default function CustomBuild() {
 
   if (loading) {
     return <PremiumLoading progress={loadingProgress} />
+  }
+
+  if (catalogLoadError) {
+    return <div role="alert" className="min-h-screen bg-black text-white p-12 text-center">
+      <p className="text-xl text-red-300 mb-6">{catalogLoadError}</p>
+      <button onClick={() => window.location.reload()} className="border border-gray-400 rounded px-6 py-3">다시 시도</button>
+    </div>
   }
 
   return (
@@ -955,6 +971,7 @@ export default function CustomBuild() {
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
                         <div className="font-medium">{option.name}</div>
+                        {option.reviewRequired && <div className="text-xs text-amber-300 mt-1">일부 규격 미확인 · 최종 견적 검증에서 안내</div>}
                         <div className="text-sm text-blue-400 mb-2">+ {option.price?.toLocaleString()}원</div>
                         <p className="text-xs text-gray-500 line-clamp-2">{option.description}</p>
                       </div>

@@ -1,0 +1,8 @@
+[
+  {"category":"Case","data":{"name":"Example Case A","specs":"Example Case A 지원보드규격 ATX VGA 길이 410mm 파워 장착 길이 180mm; 서비스 https://prod.danawa.com/info/?pcode=20229659","catalogScreening":{"status":"unverified","reasons":["unverified:maxPsuLengthMm","unverified:supportedPsuFormFactors"]}}},
+  {"category":"Case","data":{"name":"Example Case B","specs":"VGA 길이 320~370mm 탈거 옵션에 따라 상이","catalogScreening":{"status":"unverified","reasons":["unverified:conditional-dimension-range"]}}},
+  {"category":"Power","data":{"name":"Test Power","specs":"제품 크기: 150 x 160 x 86 mm, 깊이 160mm","catalogScreening":{"status":"unverified","reasons":["unverified:psuLengthMm"]}}},
+  {"category":"Vga","data":{"name":"Test VGA","specs":"보조전원 PCIe 8핀 2개 (제품번호 20229659)","catalogScreening":{"status":"unverified","reasons":["unverified:powerConnectors"]}}},
+  {"category":"Cooler","data":{"name":"Test Cooler","specs":"라디에이터 규격 397 x 120 x 27mm","catalogScreening":{"status":"unverified","reasons":["unverified:radiatorLengthMm","unverified:radiatorThicknessMm"]}}},
+  {"category":"Cpu","data":{"name":"Test Cpu","specs":"DDR5 지원","catalogScreening":{"status":"candidate","reasons":[]}}}
+]

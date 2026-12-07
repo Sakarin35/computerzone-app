@@ -9,6 +9,7 @@ import { useAuthState } from "react-firebase-hooks/auth"
 import { auth, db } from "@/lib/firebase"
 import { collection, addDoc, serverTimestamp } from "firebase/firestore"
 import { fetchComponents, type FirebaseComponentData } from "@/lib/fetch-components"
+import { isAutoRecommendationCandidate } from "@/lib/step4-auto-recommendation-policy"
 import { findCpuBenchmark, findGpuBenchmark, findSsdBenchmark, findMemoryBenchmark, getCpuSocket } from "@/lib/benchmark-data-updated"
 import { getMbSocket } from "@/lib/get-mb-socket"
 import { CompatibilityFlowDiagram } from "@/components/compatibility-flow-diagram"
@@ -17,6 +18,9 @@ import { calculatePowerRequirement, generateCoolerRecommendation, type Compatibi
 import { recommendFromPresets } from "@/lib/preset-based-recommender"
 import { validateRecommendedBuild, budgetLimit } from "@/lib/recommendation-build-validator"
 import { getRamCapacityGb, getSsdCapacityGb } from "@/lib/requirement-capacity"
+import { summarizeBuildVerification, BUILD_ASSEMBLY_NOTICE } from "@/lib/build-verification-presentation"
+import { VerificationNextSteps } from "@/components/verification-next-steps"
+import { makeBuildExperimentRecord, downloadBuildExperimentRecord } from "@/lib/build-experiment-export"
 
 
 interface RecommendedPC {
@@ -154,7 +158,7 @@ async function getRecommendedComponents(
         const withoutOld = Object.values(updated).reduce((sum,c)=>sum+Number(c.price || 0),0)-Number(updated[category]?.price || 0)
         const max = budgetLimit(budget)
         const selectable = candidates.filter(item => {
-          if (!item?.id || !item.name || !Number.isFinite(item.price) || item.price<=0) return false
+          if (!isAutoRecommendationCandidate(item) || !item?.id || !item.name || !Number.isFinite(item.price) || item.price<=0) return false
           if ((readCapacity(item)??0) < minimum || withoutOld + item.price > max) return false
           if (category === "memory" && currentDdr) {
             const itemDdr = `${item.name} ${item.specs || ""}`.match(/DDR\s*([45])/i)?.[1]
@@ -167,12 +171,14 @@ async function getRecommendedComponents(
       chooseCapacity("memory",ramMin,getRamCapacityGb)
       chooseCapacity("ssd",ssdMin,getSsdCapacityGb)
       const safety = validateRecommendedBuild(updated,budget,purpose === "office",size)
-      if (safety.ok && (ramMin<=0 || (getRamCapacityGb(updated.memory)??0)>=ramMin) &&
+      // 레거시 추정 규격 검사는 진단용으로만 사용한다. 최종 DB 기반 검증이 확정 fail인 경우에만 차단.
+      if (!safety.ok) console.warn("[v0] 구형 추정 검사 참고:", safety.reasons)
+      if ((ramMin<=0 || (getRamCapacityGb(updated.memory)??0)>=ramMin) &&
           (ssdMin<=0 || (getSsdCapacityGb(updated.ssd)??0)>=ssdMin)) {
-        console.log("[v0] 검증 가능한 추천 프리셋:",Object.keys(updated))
+        console.log("[v0] 추천 프리셋 검증 대기:",Object.keys(updated))
         return updated
       }
-      console.warn("[v0] 추천 프리셋 검증 실패:", safety.reasons)
+      console.warn("[v0] RAM/SSD 최소 용량 미충족")
     }
 
     console.log("[v0] ❌ 프리셋 매칭 완전 실패 - 데이터 부족 또는 Firebase 연결 문제")
@@ -195,7 +201,10 @@ function RecommendResultContent() {
     status: "pass" | "fail" | "unverified";
     dbChecks: {category:string; id:string; match:boolean; reason:string}[];
     price: {total:number;budgetLimit:number|null;withinBudget:boolean|null};
-    errors:string[];unverified:string[];confirmed:string[];verifiedAt:string
+    errors:string[];unverified:string[];confirmed:string[];verifiedAt:string;
+    dbStatus?: "pass" | "fail";
+    compatibility?: {status:"pass" | "fail" | "unverified"; checks:{id:string;status:"pass" | "fail" | "unverified";detail:string;slots:string[]}[]};
+    requirements?: {status:"pass" | "fail" | "unverified"};
   } | null>(null)
   const [validationError, setValidationError] = useState<string | null>(null)
   const [actualComponents, setActualComponents] = useState<Record<string, FirebaseComponentData> | null>(null)
@@ -221,7 +230,7 @@ function RecommendResultContent() {
   const ramMin = searchParams.get("ramMin") || ""
   const ssdMin = searchParams.get("ssdMin") || ""
 
-  // Firestore 원본 문서와 비교한 서버 측 최종 검증. 실패하면 견적 확정 불가.
+  // Firestore 원본 문서 대조: 확정 오류는 차단, 규격 미확인은 경고와 함께 표시.
   const verifyWithDatabase = useCallback(async (components: Record<string, FirebaseComponentData>) => {
     const response = await fetch("/api/verify-recommendation", {
       method: "POST", headers: {"Content-Type":"application/json"},
@@ -231,8 +240,9 @@ function RecommendResultContent() {
     if (!response.ok) throw new Error("Firestore DB 대조를 완료하지 못했습니다.")
     const data = await response.json()
     setVerification(data)
-    if (data.status !== "pass") {
-      throw new Error(`최종 검증 실패: ${[...data.errors, ...data.dbChecks.filter((c: any)=>!c.match).map((c: any)=>`${c.category} DB 불일치`)].join("; ")}`)
+    if (data.status === "fail" || data.dbStatus !== "pass" || !Array.isArray(data.dbChecks) || data.dbChecks.some((c: any)=>!c.match)) {
+      const details = [...(data.errors || []), ...(data.dbChecks || []).filter((c: any)=>!c.match).map((c: any)=>`${c.category} DB 불일치`)]
+      throw new Error(`최종 검증 실패: ${details.join("; ") || "원본 DB 또는 필수 규격 확인 실패"}`)
     }
     return data
   }, [budget, size, ramMin, ssdMin, purpose])
@@ -390,12 +400,9 @@ function RecommendResultContent() {
           }
 
           const localSafety = validateRecommendedBuild(components, budget, purpose === "office", size)
-          if (!localSafety.ok) {
-            console.error("추천 견적 검증 실패:", localSafety.reasons)
-            setActualComponents(null)
-            setComponentsLoaded(true)
-            return
-          }
+          // 기존 추정 기반 검사는 경고 참고만 사용. 최종 차단은 Firestore 원본 대조와
+          // 명시적 구조화 규격에 의한 결정론적 fail에 한정한다.
+          if (!localSafety.ok) console.warn("구형 추정 검사 참고 (최종 차단 아님):", localSafety.reasons)
           const verified = await verifyWithDatabase(components)
           const trusted = verified.canonicalComponents as Record<string, FirebaseComponentData>
           setActualComponents(trusted)
@@ -474,11 +481,14 @@ function RecommendResultContent() {
 
       let selectedComponents: Record<string, any> = {}
 
-      if (!actualComponents || !validateRecommendedBuild(actualComponents, budget, purpose === "office", size).ok) {
+      if (!actualComponents) {
         alert("완성된 유효 견적이 없습니다. 추천 조건이나 부품 데이터를 확인해 주세요.")
         return null
       }
       const renewed = await verifyWithDatabase(actualComponents)
+      if (renewed.status === "unverified" && !window.confirm(
+        "일부 제조사 규격이 확인되지 않았습니다. 실제 조립 가능성을 보장하지 않으며 장착 조건을 별도로 확인해야 합니다. 이 견적을 저장하고 계속 진행하시겠습니까?",
+      )) return null
       selectedComponents = Object.entries(renewed.canonicalComponents as Record<string, FirebaseComponentData>).reduce((acc, [category, component]) => {
         acc[category] = {
           id: component.id,
@@ -652,10 +662,30 @@ function RecommendResultContent() {
                   </span>
                   <span className="text-blue-200">모델명·가격 DB 일치 {verification.dbChecks.filter(c=>c.match).length}/{verification.dbChecks.length}개</span>
                 </div>
+                <VerificationNextSteps verification={verification} view="recommend" />
                 {verification.unverified.length > 0 && (
-                  <div className="text-amber-200 text-sm">추가 규격 확인: {verification.unverified.join(" · ")}</div>
+                  <details className="text-amber-200 text-xs">
+                    <summary className="cursor-pointer">검증기의 세부 판정 원문 보기</summary>
+                    <ul className="mt-2 space-y-1 list-disc list-inside">
+                      {verification.unverified.map((item,i)=><li key={i}>{item}</li>)}
+                    </ul>
+                  </details>
                 )}
                 {verification.errors.map((error,i)=><p key={i} className="text-red-300 text-sm">{error}</p>)}
+                {verification.compatibility?.checks && (
+                  <p className="text-slate-300 text-sm">공학적 검사 항목: 확인 {summarizeBuildVerification(verification).counts.passed}건 · 미확인 {summarizeBuildVerification(verification).counts.unverified}건 · 충돌 {summarizeBuildVerification(verification).counts.failed}건</p>
+                )}
+                <p className="text-slate-300 text-xs">{BUILD_ASSEMBLY_NOTICE}</p>
+                <button type="button" className="px-3 py-1.5 text-sm rounded border border-blue-300/50 text-blue-200 hover:bg-blue-300/10"
+                  onClick={() => {
+                    if (!actualComponents) return
+                    downloadBuildExperimentRecord(makeBuildExperimentRecord({
+                      verification, parts:actualComponents, origin:'recommend-result',
+                      scenario:{purpose,budget,size},
+                    }))
+                  }}>
+                  논문 실험용 검증 기록 JSON 저장
+                </button>
                 <p className="text-slate-400 text-xs">가격·모델 ID·사양은 Firestore 기준이며, 규격 정보가 없는 항목은 검증 완료로 표시하지 않습니다.</p>
               </div>
             )}
@@ -794,17 +824,19 @@ function RecommendResultContent() {
                 <div className="space-y-6">
                   {/* 호환성 체크 결과 */}
                   {compatibilityResult && (
-                    <div className={`p-5 rounded-xl border-2 ${compatibilityResult.isCompatible
-                        ? "bg-gradient-to-br from-green-500/10 to-green-600/10 border-green-400/40"
-                        : "bg-gradient-to-br from-red-500/10 to-red-600/10 border-red-400/40"
+                    <div className={`p-5 rounded-xl border-2 ${verification?.status === "fail"
+                        ? "bg-gradient-to-br from-red-500/10 to-red-600/10 border-red-400/40"
+                        : verification?.status === "unverified"
+                          ? "bg-gradient-to-br from-amber-500/10 to-amber-600/10 border-amber-400/40"
+                          : "bg-gradient-to-br from-green-500/10 to-green-600/10 border-green-400/40"
                       }`}>
                       <div className="flex items-center justify-between mb-4">
-                        <h4 className={`font-bold text-lg flex items-center ${compatibilityResult.isCompatible && verification?.status === "pass" ? "text-green-300" : compatibilityResult.isCompatible ? "text-yellow-300" : "text-red-300"
+                        <h4 className={`font-bold text-lg flex items-center ${verification?.status === "fail" ? "text-red-300" : verification?.status === "unverified" ? "text-yellow-300" : "text-green-300"
                           }`}>
-                          {compatibilityResult.isCompatible ? (
-                            <><CheckCircle className="w-6 h-6 mr-2" /> {verification?.status === "pass" ? "규격 검증 통과" : "확인 가능한 규격에서 충돌 미발견"}</>
+                          {verification?.status !== "fail" ? (
+                            <><CheckCircle className="w-6 h-6 mr-2" /> {verification?.status === "pass" ? "검사한 규격에서 충돌 미발견" : "추천 조합 유지 · 구매 전 확인할 규격 있음"}</>
                           ) : (
-                            <><AlertCircle className="w-6 h-6 mr-2" /> {verification?.status === "unverified" ? "호환성 검증 불가" : "호환성 문제 발견"}</>
+                            <><AlertCircle className="w-6 h-6 mr-2" /> 호환성 문제 발견</>
                           )}
                         </h4>
 
@@ -864,7 +896,7 @@ function RecommendResultContent() {
                         </div>
                       )}
 
-                      {compatibilityResult.isCompatible && compatibilityResult.warnings.length === 0 && (
+                      {verification?.status === "pass" && compatibilityResult.warnings.length === 0 && (
                         <p className="text-green-200 text-sm">
                           확인된 조건에서 치명적인 충돌이 없습니다. 미확인 규격은 별도 확인이 필요합니다.
                         </p>

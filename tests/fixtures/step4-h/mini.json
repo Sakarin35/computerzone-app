@@ -1,0 +1,6 @@
+[
+  {"category":"Case","data":{"name":"Example Case A","specs":"지원보드규격 ATX VGA 길이 420mm CPU쿨러 높이 180mm 파워 장착 길이 180mm","catalogScreening":{"status":"unverified","reasons":["unverified:maxPsuLengthMm","unverified:supportedPsuFormFactors"]}}},
+  {"category":"Vga","data":{"name":"Example VGA B","specs":"보조전원 PCIe 8핀 2개","catalogScreening":{"status":"unverified","reasons":["unverified:powerConnectors"]}}},
+  {"category":"Cooler","data":{"name":"Example Liquid C","specs":"라디에이터 규격 397 x 120 x 27mm","catalogScreening":{"status":"unverified","reasons":["unverified:radiatorLengthMm","unverified:radiatorThicknessMm"]}}},
+  {"category":"Cpu","data":{"name":"Example CPU D","specs":"DDR5 지원","catalogScreening":{"status":"candidate","reasons":[]}}}
+]

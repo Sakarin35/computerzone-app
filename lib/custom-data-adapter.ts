@@ -1,5 +1,6 @@
 import { fetchComponents, type FirebaseComponentData } from "./fetch-components"
 import { calculatePopularityScore } from "./popularity-utils"
+import { selectCatalogItems } from "./step4-catalog-visibility"
 import type { ComponentType, ComponentOption } from "@/app/data/components"
 
 // Firebase 카테고리를 Custom 페이지 카테고리로 매핑 (더 포괄적으로)
@@ -73,7 +74,7 @@ export async function fetchCustomComponentData(): Promise<Record<ComponentType, 
 
     // 카테고리별로 데이터 그룹화 및 인기순 정렬
     Object.entries(CATEGORY_MAPPING).forEach(([firebaseCategory, customCategory]) => {
-      const categoryData = allFirebaseData.filter((item) => {
+      const categoryData = selectCatalogItems(allFirebaseData).filter((item) => {
         const itemCategory = (item as any).category || ""
         // 정확한 매칭과 소문자 매칭 모두 시도
         return itemCategory === firebaseCategory || itemCategory.toLowerCase() === firebaseCategory.toLowerCase()

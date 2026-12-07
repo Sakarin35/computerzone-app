@@ -1,0 +1,10 @@
+{
+  "package": "step4-m11-web-runtime-fixes",
+  "files": {
+    "README_4단계_M11_크기상관없음_실험집계오류_수정.md": "9bfa48fb442519cef9733582459f7c01f669094ddc77d82cabcbf9eeffa933b6",
+    "docs/4단계_M11_논문실험_현장검증_기록.md": "f3b9a2089ac93669ade3c467ae770f533911f929c43daede49dac7f86dca3546",
+    "lib/engineering-compatibility.ts": "0e22a74955671674070a494b40d6c302c2efd5d328f3faf54c7ad202f2d9a7ca",
+    "scripts/step4/summarize-build-experiments.mjs": "efe7da8f0b10d88b4848e8370139b5ee7cab54a8f96fc9be4dcd2e62d698451f",
+    "tests/step4-m11-runtime-fixes.test.cjs": "7d0528884edf25077d363ee5e63d53c95289d95e2e50608a8ac125e945d57b9d"
+  }
+}

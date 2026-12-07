@@ -1,0 +1,16 @@
+{
+  "format": "computerzone-step4l-snapshot-readiness-summary-v1",
+  "projectId": "computerzone-176e4",
+  "mode": "full",
+  "targetCount": 9,
+  "rechecked": 9,
+  "backedUp": 9,
+  "integrityVerified": true,
+  "awaitingManufacturerEvidence": true,
+  "awaitingApproval": true,
+  "dbWritesPerformed": 0,
+  "notes": [
+    "로컬 대상 문서 스냅샷으로, Firestore 전체 백업이 아닙니다.",
+    "백업은 자동 복원 기능을 제공하지 않으며 DB 갱신을 승인하지 않습니다."
+  ]
+}

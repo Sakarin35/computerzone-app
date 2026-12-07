@@ -4,6 +4,7 @@ import { findCpuBenchmark, findGpuBenchmark, getCpuSocket } from "./benchmark-da
 import { rankComponentsForRecommendation } from "./recommendation-ranking"
 import { validateRecommendedBuild, budgetLimit } from "./recommendation-build-validator"
 import { normalizeComponent, isEligibleComponent, type BuildCategory } from "./component-normalization"
+import { isAutoRecommendationCandidate } from "./step4-auto-recommendation-policy"
 
 interface ComponentMatch {
   component: FirebaseComponentData
@@ -226,7 +227,7 @@ export function matchComponentsFromPreset(
   for (const [key, items] of Object.entries(firebaseData)) {
     const evaluated = rankComponentsForRecommendation(items, key)
     filtered[key] = evaluated
-      .filter(item => item.tier !== "excluded" && Number.isFinite(item.component.price) && item.component.price >= 10000 && (!categoryKeys[key] || isEligibleComponent(categoryKeys[key],item.component)))
+      .filter(item => isAutoRecommendationCandidate(item.component) && item.tier !== "excluded" && Number.isFinite(item.component.price) && item.component.price >= 10000 && (!categoryKeys[key] || isEligibleComponent(categoryKeys[key],item.component)))
       .map(item => item.component)
   }
 
@@ -661,6 +662,15 @@ export function matchComponentsFromPreset(
   return result
 }
 
+/**
+ * 기존 추정 기반 파워 소비전력 부족 가능성은 확정 불일치가 아니다.
+ * 실제 중단 여부는 Firestore 원본과 구조화 규격을 대조하는 서버 단계가 결정한다.
+ * 모델명·가격·제품 종류·확정 물리 충돌 등 기존의 명확한 실패는 여기서 계속 거절한다.
+ */
+function legacyAdvisoryOnly(reasons: string[]): boolean {
+  return reasons.length > 0 && reasons.every(reason => /^파워 용량 부족 가능성:/.test(reason))
+}
+
 // 최적의 견적 추천
 export function recommendFromPresets(
   budget: string,
@@ -692,11 +702,12 @@ export function recommendFromPresets(
 
     if (components) {
       const validity = validateRecommendedBuild(components, budget, preset.gpu.includes("내장"), size)
-      if (!validity.ok) {
+      if (!validity.ok && !legacyAdvisoryOnly(validity.reasons)) {
         console.warn(`프리셋 ${preset.id} 거부: ${validity.reasons.join(" / ")}`)
         continue
       }
-      console.log(`프리셋 ${preset.id} 완성 견적 검증 통과: ${validity.total.toLocaleString()}원`)
+      if (!validity.ok) console.warn(`프리셋 ${preset.id} 추정 기반 경고: ${validity.reasons.join(" / ")}`)
+      console.log(`프리셋 ${preset.id} 후보 구성 완료(서버 최종 검증 필요): ${validity.total.toLocaleString()}원`)
       return components
     }
   }
@@ -719,8 +730,9 @@ export function recommendFromPresets(
       const components = matchComponentsFromPreset(preset, firebaseData, size, fallbackBudget, purpose)
       if (components) {
         const validity = validateRecommendedBuild(components, budget, preset.gpu.includes("내장"), size)
-        if (validity.ok) {
-          console.log(`폴백 프리셋 ${preset.id} 검증 통과: ${validity.total.toLocaleString()}원`)
+        if (validity.ok || legacyAdvisoryOnly(validity.reasons)) {
+          if (!validity.ok) console.warn(`폴백 프리셋 ${preset.id} 추정 기반 경고: ${validity.reasons.join(" / ")}`)
+          console.log(`폴백 프리셋 ${preset.id} 후보 구성 완료(서버 최종 검증 필요): ${validity.total.toLocaleString()}원`)
           return components
         }
         console.warn(`폴백 프리셋 ${preset.id} 거부: ${validity.reasons.join(" / ")}`)

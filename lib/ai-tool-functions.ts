@@ -18,6 +18,7 @@ import {
 import {
   isEligibleComponent,
 } from "./component-normalization"
+import { isAutoRecommendationCandidate } from "./step4-auto-recommendation-policy"
 
 import {
   DB_CATEGORY_BY_SLOT,
@@ -257,7 +258,7 @@ async function searchComponents(args: {
           isEligibleComponent(
             buildCategory as BuildCategory,
             component,
-          ),
+          ) && isAutoRecommendationCandidate(component),
       )
 
     console.log(
@@ -614,12 +615,13 @@ async function selectComponent(args: {
     !isEligibleComponent(
       buildCategory as BuildCategory,
       component,
-    )
+    ) ||
+    !isAutoRecommendationCandidate(component)
   ) {
     return {
       error: true,
       message:
-        `부품 유형이 ${buildCategory} 슬롯과 일치하지 않음: ` +
+        `부품 유형 또는 자동 추천 적격성이 ${buildCategory} 슬롯과 일치하지 않음: ` +
         component.name,
     }
   }

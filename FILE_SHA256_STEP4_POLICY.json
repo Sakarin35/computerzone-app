@@ -1,0 +1,10 @@
+{
+  "lib/step4-auto-recommendation-policy.ts": "36ed1a3cebc72191c83381676868d8b8047884e97ab0d5d46122c2b5a3289077",
+  "lib/ai-tool-functions.ts": "c280e1ffecfc10d56228cbffeba28c6667c14393fb715575d87f4c6a60ea146b",
+  "lib/preset-based-recommender.ts": "7ff511ed79b092b29eb179fdc266b33b6042b94b4543b40ebbde7048edd3bf28",
+  "app/recommend-result/page.tsx": "32003fbb52416a3abb27a1b2c6cf6aa92578be37054013f9d764a3f4e745c905",
+  "app/api/ai-recommend-with-tools/route.ts": "ace9d3509fdfbdb564b7d291d4c6f60af6cc70b681c258c297d51e38a4c6144b",
+  "app/api/verify-recommendation/route.ts": "62ecce5314a86f332396de2eb506072c4910ae710fc1a269a1c3bd41f69f9645",
+  "tests/step4-recommendation-selection-policy.test.cjs": "8aa31c12251ed1ea2099ee1fc27753331133d77941001a862bff3fa74f4cace4",
+  "README_4단계_자동추천_적격후보분리.md": "c8b9f4f65aa1604a89a9113c0d2fcc5aec41d4b4468db7adb4922421ae9b52b5"
+}

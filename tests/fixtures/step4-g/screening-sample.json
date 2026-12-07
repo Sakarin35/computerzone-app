@@ -1,0 +1,28 @@
+[
+  {
+    "category": "Case",
+    "data": {
+      "name": "CASE SAMPLE",
+      "price": 82880,
+      "specs": "제품 분류 ATX 케이스 지원보드규격 ATX ○ M-ATX ○ M-ITX ○ VGA 길이 425mm CPU쿨러 높이 180mm 케이스 크기 미들타워 파워 장착 길이 180mm",
+      "catalogScreening": {
+        "status": "unverified",
+        "autoRecommendationCandidate": false,
+        "reasons": ["unverified:supportedPsuFormFactors"]
+      }
+    }
+  },
+  {
+    "category": "Cpu",
+    "data": {
+      "name": "CPU SAMPLE",
+      "price": 140000,
+      "specs": "소켓 AM5 DDR5 5600MHz",
+      "catalogScreening": {
+        "status": "candidate",
+        "autoRecommendationCandidate": true,
+        "reasons": []
+      }
+    }
+  }
+]

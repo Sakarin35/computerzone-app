@@ -1,0 +1,21 @@
+{
+  "format": "computerzone-step4k-case-psu-pilot-preflight-v1",
+  "mode": "full",
+  "generatedAt": "2026-12-07T16:25:27.868Z",
+  "inspected": 773,
+  "focus": 178,
+  "readyForManualApproval": 9,
+  "stillMissing": 78,
+  "alreadyPresent": 0,
+  "review": 91,
+  "reviewReasons": {
+    "multiple-or-unknown-reasons": 91
+  },
+  "projectId": "computerzone-176e4",
+  "writesPerformed": 0,
+  "notes": [
+    "읽기 전용: 계획 생성은 Firestore 저장/백업/실제 반영이 아닙니다.",
+    "readyForManualApproval은 실제 제조사 검증이나 호환성 PASS가 아닙니다.",
+    "로컬 계획은 제품 문서 ID를 포함할 수 있어 GitHub에 커밋하지 않아야 합니다."
+  ]
+}

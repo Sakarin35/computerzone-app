@@ -1,0 +1,85 @@
+{
+  "format": "computerzone-stage4-crawl-jsonl-v1",
+  "mode": "preview",
+  "projectId": "computerzone-176e4",
+  "inputFile": "products.jsonl",
+  "sourceRunId": "step4-f",
+  "sourceStatus": "complete",
+  "sourceSha256": "b1151487cf8fc383157dc21ea12052981a6dd367dbe77ccc3f868522a13810a9",
+  "createdAt": "2026-12-07T15:35:44.232Z",
+  "rows": 2,
+  "counts": {
+    "ready": 2,
+    "review": 0
+  },
+  "categories": {
+    "Cpu": {
+      "rows": 0,
+      "ready": 0,
+      "review": 0
+    },
+    "M.B": {
+      "rows": 0,
+      "ready": 0,
+      "review": 0
+    },
+    "Memory": {
+      "rows": 0,
+      "ready": 0,
+      "review": 0
+    },
+    "Vga": {
+      "rows": 1,
+      "ready": 1,
+      "review": 0
+    },
+    "SSD": {
+      "rows": 1,
+      "ready": 1,
+      "review": 0
+    },
+    "Power": {
+      "rows": 0,
+      "ready": 0,
+      "review": 0
+    },
+    "Case": {
+      "rows": 0,
+      "ready": 0,
+      "review": 0
+    },
+    "Cooler": {
+      "rows": 0,
+      "ready": 0,
+      "review": 0
+    }
+  },
+  "results": [
+    {
+      "category": "Vga",
+      "sourceKey": "Vga:2d6cf0a10136f03bde62e8170561378307dad7479366dcd6973db74044be1dbe",
+      "action": "ready",
+      "screening": "excluded",
+      "extractedKeys": [
+        "gpuAuxConnectors",
+        "gpuRequiresAuxPower",
+        "gpuThicknessSlots"
+      ]
+    },
+    {
+      "category": "SSD",
+      "sourceKey": "SSD:8641fe7bfe36c07afe65e519998a5dd8ba37a4948abc60f68a039bd3d9e57d03",
+      "action": "ready",
+      "screening": "unverified",
+      "extractedKeys": [
+        "capacityGb"
+      ]
+    }
+  ],
+  "notes": [
+    "이 도구는 다나와 접속, Firestore 쓰기/삭제 기능이 없습니다.",
+    "preview의 ready는 원본을 파싱해 정규화할 수 있다는 뜻이며 호환성 PASS 또는 DB 저장 승인이 아닙니다.",
+    "compare는 Firestore 목록과 실시간 대조한 읽기 전용 보고서이며 원자적 스냅샷이 아닙니다.",
+    "수동 정정값 및 후보 선별 상태가 변경되는 제품은 별도 검토합니다."
+  ]
+}

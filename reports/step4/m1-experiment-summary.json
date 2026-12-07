@@ -1,0 +1,176 @@
+{
+  "title": "4단계 M1 공개 규격 기반 추천 견적 실험 집계",
+  "generatedAt": "2026-12-07T17:40:32.093Z",
+  "source": "브라우저에서 내보낸 API 검증 결과 JSON",
+  "disclaimer": "실제 조립 검증이 아니며, 호환성 정확도·성공률을 측정한 실험이 아님. 표본 선정 방식, 예산/용도, 데이터 시점, 반복 실행 조건을 논문에 별도 명시해야 함.",
+  "recordCount": 1,
+  "statusCounts": {
+    "pass": 0,
+    "unverified": 1,
+    "fail": 0
+  },
+  "checksTotal": {
+    "passed": 20,
+    "unverified": 3,
+    "failed": 0,
+    "dbMismatches": 0
+  },
+  "byRule": [
+    {
+      "ruleId": "board-case-form",
+      "pass": 1,
+      "unverified": 0,
+      "fail": 0
+    },
+    {
+      "ruleId": "cooler-case-height",
+      "pass": 1,
+      "unverified": 0,
+      "fail": 0
+    },
+    {
+      "ruleId": "cpu-cooler-socket",
+      "pass": 1,
+      "unverified": 0,
+      "fail": 0
+    },
+    {
+      "ruleId": "cpu-mb-ddr",
+      "pass": 1,
+      "unverified": 0,
+      "fail": 0
+    },
+    {
+      "ruleId": "cpu-mb-socket",
+      "pass": 1,
+      "unverified": 0,
+      "fail": 0
+    },
+    {
+      "ruleId": "gpu-case-length",
+      "pass": 1,
+      "unverified": 0,
+      "fail": 0
+    },
+    {
+      "ruleId": "gpu-case-thickness",
+      "pass": 0,
+      "unverified": 1,
+      "fail": 0
+    },
+    {
+      "ruleId": "gpu-psu-connectors",
+      "pass": 0,
+      "unverified": 1,
+      "fail": 0
+    },
+    {
+      "ruleId": "gpu-psu-watt",
+      "pass": 1,
+      "unverified": 0,
+      "fail": 0
+    },
+    {
+      "ruleId": "mb-ram-ddr",
+      "pass": 1,
+      "unverified": 0,
+      "fail": 0
+    },
+    {
+      "ruleId": "psu-case-depth",
+      "pass": 1,
+      "unverified": 0,
+      "fail": 0
+    },
+    {
+      "ruleId": "psu-case-form",
+      "pass": 1,
+      "unverified": 0,
+      "fail": 0
+    },
+    {
+      "ruleId": "ram-capacity",
+      "pass": 1,
+      "unverified": 0,
+      "fail": 0
+    },
+    {
+      "ruleId": "ram-slots",
+      "pass": 1,
+      "unverified": 0,
+      "fail": 0
+    },
+    {
+      "ruleId": "screening-case",
+      "pass": 1,
+      "unverified": 0,
+      "fail": 0
+    },
+    {
+      "ruleId": "screening-cooler",
+      "pass": 1,
+      "unverified": 0,
+      "fail": 0
+    },
+    {
+      "ruleId": "screening-cpu",
+      "pass": 1,
+      "unverified": 0,
+      "fail": 0
+    },
+    {
+      "ruleId": "screening-mb",
+      "pass": 1,
+      "unverified": 0,
+      "fail": 0
+    },
+    {
+      "ruleId": "screening-memory",
+      "pass": 1,
+      "unverified": 0,
+      "fail": 0
+    },
+    {
+      "ruleId": "screening-power",
+      "pass": 1,
+      "unverified": 0,
+      "fail": 0
+    },
+    {
+      "ruleId": "screening-ssd",
+      "pass": 1,
+      "unverified": 0,
+      "fail": 0
+    },
+    {
+      "ruleId": "screening-vga",
+      "pass": 1,
+      "unverified": 0,
+      "fail": 0
+    },
+    {
+      "ruleId": "ssd-mb-interface",
+      "pass": 0,
+      "unverified": 1,
+      "fail": 0
+    }
+  ],
+  "cases": [
+    {
+      "case": "step4-m1-experiment-recommend-result-2026-12-07T17-38-34-031Z.json",
+      "origin": "recommend-result",
+      "purpose": "gaming",
+      "budget": "mid-c",
+      "componentCount": 8,
+      "status": "unverified",
+      "checkCounts": {
+        "pass": 20,
+        "unverified": 3,
+        "fail": 0
+      },
+      "dbMismatches": 0,
+      "requirementsStatus": "pass",
+      "verifiedAt": "2026-12-07T17:35:36.007Z"
+    }
+  ]
+}

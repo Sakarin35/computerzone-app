@@ -1,0 +1,634 @@
+{
+  "format": "computerzone-step4h-raw-signal-inventory-v1",
+  "mode": "full",
+  "source": "firestore-live",
+  "samplePerCategory": null,
+  "generatedAt": "2026-12-07T16:05:36.090Z",
+  "inspected": 5536,
+  "unverified": 684,
+  "unsupportedStatus": 0,
+  "signalTotal": {
+    "explicitClue": 95,
+    "relatedClue": 287,
+    "descriptionOnlyClue": 0,
+    "noRecognizedClue": 681,
+    "unsupportedReason": 0,
+    "sourceEmpty": 0
+  },
+  "categoryStats": {
+    "Cpu": {
+      "inspected": 366,
+      "unverified": 7,
+      "signals": {
+        "explicitClue": 0,
+        "relatedClue": 0,
+        "descriptionOnlyClue": 0,
+        "noRecognizedClue": 7,
+        "unsupportedReason": 0,
+        "sourceEmpty": 0
+      }
+    },
+    "M.B": {
+      "inspected": 635,
+      "unverified": 25,
+      "signals": {
+        "explicitClue": 0,
+        "relatedClue": 14,
+        "descriptionOnlyClue": 0,
+        "noRecognizedClue": 19,
+        "unsupportedReason": 0,
+        "sourceEmpty": 0
+      }
+    },
+    "Memory": {
+      "inspected": 574,
+      "unverified": 3,
+      "signals": {
+        "explicitClue": 0,
+        "relatedClue": 3,
+        "descriptionOnlyClue": 0,
+        "noRecognizedClue": 0,
+        "unsupportedReason": 0,
+        "sourceEmpty": 0
+      }
+    },
+    "Vga": {
+      "inspected": 723,
+      "unverified": 129,
+      "signals": {
+        "explicitClue": 0,
+        "relatedClue": 29,
+        "descriptionOnlyClue": 0,
+        "noRecognizedClue": 163,
+        "unsupportedReason": 0,
+        "sourceEmpty": 0
+      }
+    },
+    "SSD": {
+      "inspected": 743,
+      "unverified": 5,
+      "signals": {
+        "explicitClue": 2,
+        "relatedClue": 3,
+        "descriptionOnlyClue": 0,
+        "noRecognizedClue": 0,
+        "unsupportedReason": 0,
+        "sourceEmpty": 0
+      }
+    },
+    "Power": {
+      "inspected": 649,
+      "unverified": 25,
+      "signals": {
+        "explicitClue": 0,
+        "relatedClue": 25,
+        "descriptionOnlyClue": 0,
+        "noRecognizedClue": 3,
+        "unsupportedReason": 0,
+        "sourceEmpty": 0
+      }
+    },
+    "Case": {
+      "inspected": 773,
+      "unverified": 385,
+      "signals": {
+        "explicitClue": 93,
+        "relatedClue": 212,
+        "descriptionOnlyClue": 0,
+        "noRecognizedClue": 288,
+        "unsupportedReason": 0,
+        "sourceEmpty": 0
+      }
+    },
+    "Cooler": {
+      "inspected": 1073,
+      "unverified": 105,
+      "signals": {
+        "explicitClue": 0,
+        "relatedClue": 1,
+        "descriptionOnlyClue": 0,
+        "noRecognizedClue": 201,
+        "unsupportedReason": 0,
+        "sourceEmpty": 0
+      }
+    }
+  },
+  "reasons": {
+    "unverified:ddr": {
+      "category": "Cpu",
+      "count": 20,
+      "signals": {
+        "explicitClue": 0,
+        "relatedClue": 3,
+        "descriptionOnlyClue": 0,
+        "noRecognizedClue": 17,
+        "unsupportedReason": 0,
+        "sourceEmpty": 0
+      }
+    },
+    "unverified:formFactor": {
+      "category": "M.B",
+      "count": 23,
+      "signals": {
+        "explicitClue": 0,
+        "relatedClue": 14,
+        "descriptionOnlyClue": 0,
+        "noRecognizedClue": 9,
+        "unsupportedReason": 0,
+        "sourceEmpty": 0
+      }
+    },
+    "unverified:gpuLengthMm": {
+      "category": "Vga",
+      "count": 25,
+      "signals": {
+        "explicitClue": 0,
+        "relatedClue": 0,
+        "descriptionOnlyClue": 0,
+        "noRecognizedClue": 25,
+        "unsupportedReason": 0,
+        "sourceEmpty": 0
+      }
+    },
+    "unverified:gpuPowerBasis": {
+      "category": "Vga",
+      "count": 48,
+      "signals": {
+        "explicitClue": 0,
+        "relatedClue": 18,
+        "descriptionOnlyClue": 0,
+        "noRecognizedClue": 30,
+        "unsupportedReason": 0,
+        "sourceEmpty": 0
+      }
+    },
+    "unverified:powerConnectors": {
+      "category": "Vga",
+      "count": 116,
+      "signals": {
+        "explicitClue": 0,
+        "relatedClue": 9,
+        "descriptionOnlyClue": 0,
+        "noRecognizedClue": 107,
+        "unsupportedReason": 0,
+        "sourceEmpty": 0
+      }
+    },
+    "unverified:chipsetBrand": {
+      "category": "Vga",
+      "count": 1,
+      "signals": {
+        "explicitClue": 0,
+        "relatedClue": 0,
+        "descriptionOnlyClue": 0,
+        "noRecognizedClue": 1,
+        "unsupportedReason": 0,
+        "sourceEmpty": 0
+      }
+    },
+    "unverified:vramGb": {
+      "category": "Vga",
+      "count": 2,
+      "signals": {
+        "explicitClue": 0,
+        "relatedClue": 2,
+        "descriptionOnlyClue": 0,
+        "noRecognizedClue": 0,
+        "unsupportedReason": 0,
+        "sourceEmpty": 0
+      }
+    },
+    "unverified:interfaceType": {
+      "category": "SSD",
+      "count": 5,
+      "signals": {
+        "explicitClue": 2,
+        "relatedClue": 3,
+        "descriptionOnlyClue": 0,
+        "noRecognizedClue": 0,
+        "unsupportedReason": 0,
+        "sourceEmpty": 0
+      }
+    },
+    "unverified:psuLengthMm": {
+      "category": "Power",
+      "count": 24,
+      "signals": {
+        "explicitClue": 0,
+        "relatedClue": 24,
+        "descriptionOnlyClue": 0,
+        "noRecognizedClue": 0,
+        "unsupportedReason": 0,
+        "sourceEmpty": 0
+      }
+    },
+    "unverified:psuWatt": {
+      "category": "Power",
+      "count": 3,
+      "signals": {
+        "explicitClue": 0,
+        "relatedClue": 0,
+        "descriptionOnlyClue": 0,
+        "noRecognizedClue": 3,
+        "unsupportedReason": 0,
+        "sourceEmpty": 0
+      }
+    },
+    "unverified:psuFormFactor": {
+      "category": "Power",
+      "count": 1,
+      "signals": {
+        "explicitClue": 0,
+        "relatedClue": 1,
+        "descriptionOnlyClue": 0,
+        "noRecognizedClue": 0,
+        "unsupportedReason": 0,
+        "sourceEmpty": 0
+      }
+    },
+    "unverified:supportedPsuFormFactors": {
+      "category": "Case",
+      "count": 161,
+      "signals": {
+        "explicitClue": 1,
+        "relatedClue": 3,
+        "descriptionOnlyClue": 0,
+        "noRecognizedClue": 157,
+        "unsupportedReason": 0,
+        "sourceEmpty": 0
+      }
+    },
+    "unverified:maxGpuLengthMm": {
+      "category": "Case",
+      "count": 50,
+      "signals": {
+        "explicitClue": 0,
+        "relatedClue": 41,
+        "descriptionOnlyClue": 0,
+        "noRecognizedClue": 9,
+        "unsupportedReason": 0,
+        "sourceEmpty": 0
+      }
+    },
+    "unverified:conditional-dimension-range": {
+      "category": "Case",
+      "count": 83,
+      "signals": {
+        "explicitClue": 83,
+        "relatedClue": 0,
+        "descriptionOnlyClue": 0,
+        "noRecognizedClue": 0,
+        "unsupportedReason": 0,
+        "sourceEmpty": 0
+      }
+    },
+    "unverified:maxPsuLengthMm": {
+      "category": "Case",
+      "count": 178,
+      "signals": {
+        "explicitClue": 9,
+        "relatedClue": 164,
+        "descriptionOnlyClue": 0,
+        "noRecognizedClue": 5,
+        "unsupportedReason": 0,
+        "sourceEmpty": 0
+      }
+    },
+    "unverified:maxCoolerHeightMm": {
+      "category": "Case",
+      "count": 17,
+      "signals": {
+        "explicitClue": 0,
+        "relatedClue": 4,
+        "descriptionOnlyClue": 0,
+        "noRecognizedClue": 13,
+        "unsupportedReason": 0,
+        "sourceEmpty": 0
+      }
+    },
+    "unverified:caseSize": {
+      "category": "Case",
+      "count": 55,
+      "signals": {
+        "explicitClue": 0,
+        "relatedClue": 0,
+        "descriptionOnlyClue": 0,
+        "noRecognizedClue": 55,
+        "unsupportedReason": 0,
+        "sourceEmpty": 0
+      }
+    },
+    "unverified:supportedMotherboards": {
+      "category": "Case",
+      "count": 49,
+      "signals": {
+        "explicitClue": 0,
+        "relatedClue": 0,
+        "descriptionOnlyClue": 0,
+        "noRecognizedClue": 49,
+        "unsupportedReason": 0,
+        "sourceEmpty": 0
+      }
+    },
+    "unverified:radiatorLengthMm": {
+      "category": "Cooler",
+      "count": 97,
+      "signals": {
+        "explicitClue": 0,
+        "relatedClue": 0,
+        "descriptionOnlyClue": 0,
+        "noRecognizedClue": 97,
+        "unsupportedReason": 0,
+        "sourceEmpty": 0
+      }
+    },
+    "unverified:radiatorThicknessMm": {
+      "category": "Cooler",
+      "count": 97,
+      "signals": {
+        "explicitClue": 0,
+        "relatedClue": 0,
+        "descriptionOnlyClue": 0,
+        "noRecognizedClue": 97,
+        "unsupportedReason": 0,
+        "sourceEmpty": 0
+      }
+    },
+    "unverified:coolerHeightMm": {
+      "category": "Cooler",
+      "count": 7,
+      "signals": {
+        "explicitClue": 0,
+        "relatedClue": 0,
+        "descriptionOnlyClue": 0,
+        "noRecognizedClue": 7,
+        "unsupportedReason": 0,
+        "sourceEmpty": 0
+      }
+    },
+    "unverified:radiatorClassMm": {
+      "category": "Cooler",
+      "count": 1,
+      "signals": {
+        "explicitClue": 0,
+        "relatedClue": 1,
+        "descriptionOnlyClue": 0,
+        "noRecognizedClue": 0,
+        "unsupportedReason": 0,
+        "sourceEmpty": 0
+      }
+    }
+  },
+  "reasonRanking": [
+    {
+      "reason": "unverified:maxPsuLengthMm",
+      "category": "Case",
+      "count": 178,
+      "explicitClue": 9,
+      "relatedClue": 164,
+      "descriptionOnlyClue": 0,
+      "noRecognizedClue": 5,
+      "unsupportedReason": 0,
+      "sourceEmpty": 0
+    },
+    {
+      "reason": "unverified:supportedPsuFormFactors",
+      "category": "Case",
+      "count": 161,
+      "explicitClue": 1,
+      "relatedClue": 3,
+      "descriptionOnlyClue": 0,
+      "noRecognizedClue": 157,
+      "unsupportedReason": 0,
+      "sourceEmpty": 0
+    },
+    {
+      "reason": "unverified:powerConnectors",
+      "category": "Vga",
+      "count": 116,
+      "explicitClue": 0,
+      "relatedClue": 9,
+      "descriptionOnlyClue": 0,
+      "noRecognizedClue": 107,
+      "unsupportedReason": 0,
+      "sourceEmpty": 0
+    },
+    {
+      "reason": "unverified:radiatorLengthMm",
+      "category": "Cooler",
+      "count": 97,
+      "explicitClue": 0,
+      "relatedClue": 0,
+      "descriptionOnlyClue": 0,
+      "noRecognizedClue": 97,
+      "unsupportedReason": 0,
+      "sourceEmpty": 0
+    },
+    {
+      "reason": "unverified:radiatorThicknessMm",
+      "category": "Cooler",
+      "count": 97,
+      "explicitClue": 0,
+      "relatedClue": 0,
+      "descriptionOnlyClue": 0,
+      "noRecognizedClue": 97,
+      "unsupportedReason": 0,
+      "sourceEmpty": 0
+    },
+    {
+      "reason": "unverified:conditional-dimension-range",
+      "category": "Case",
+      "count": 83,
+      "explicitClue": 83,
+      "relatedClue": 0,
+      "descriptionOnlyClue": 0,
+      "noRecognizedClue": 0,
+      "unsupportedReason": 0,
+      "sourceEmpty": 0
+    },
+    {
+      "reason": "unverified:caseSize",
+      "category": "Case",
+      "count": 55,
+      "explicitClue": 0,
+      "relatedClue": 0,
+      "descriptionOnlyClue": 0,
+      "noRecognizedClue": 55,
+      "unsupportedReason": 0,
+      "sourceEmpty": 0
+    },
+    {
+      "reason": "unverified:maxGpuLengthMm",
+      "category": "Case",
+      "count": 50,
+      "explicitClue": 0,
+      "relatedClue": 41,
+      "descriptionOnlyClue": 0,
+      "noRecognizedClue": 9,
+      "unsupportedReason": 0,
+      "sourceEmpty": 0
+    },
+    {
+      "reason": "unverified:supportedMotherboards",
+      "category": "Case",
+      "count": 49,
+      "explicitClue": 0,
+      "relatedClue": 0,
+      "descriptionOnlyClue": 0,
+      "noRecognizedClue": 49,
+      "unsupportedReason": 0,
+      "sourceEmpty": 0
+    },
+    {
+      "reason": "unverified:gpuPowerBasis",
+      "category": "Vga",
+      "count": 48,
+      "explicitClue": 0,
+      "relatedClue": 18,
+      "descriptionOnlyClue": 0,
+      "noRecognizedClue": 30,
+      "unsupportedReason": 0,
+      "sourceEmpty": 0
+    },
+    {
+      "reason": "unverified:gpuLengthMm",
+      "category": "Vga",
+      "count": 25,
+      "explicitClue": 0,
+      "relatedClue": 0,
+      "descriptionOnlyClue": 0,
+      "noRecognizedClue": 25,
+      "unsupportedReason": 0,
+      "sourceEmpty": 0
+    },
+    {
+      "reason": "unverified:psuLengthMm",
+      "category": "Power",
+      "count": 24,
+      "explicitClue": 0,
+      "relatedClue": 24,
+      "descriptionOnlyClue": 0,
+      "noRecognizedClue": 0,
+      "unsupportedReason": 0,
+      "sourceEmpty": 0
+    },
+    {
+      "reason": "unverified:formFactor",
+      "category": "M.B",
+      "count": 23,
+      "explicitClue": 0,
+      "relatedClue": 14,
+      "descriptionOnlyClue": 0,
+      "noRecognizedClue": 9,
+      "unsupportedReason": 0,
+      "sourceEmpty": 0
+    },
+    {
+      "reason": "unverified:ddr",
+      "category": "Cpu",
+      "count": 20,
+      "explicitClue": 0,
+      "relatedClue": 3,
+      "descriptionOnlyClue": 0,
+      "noRecognizedClue": 17,
+      "unsupportedReason": 0,
+      "sourceEmpty": 0
+    },
+    {
+      "reason": "unverified:maxCoolerHeightMm",
+      "category": "Case",
+      "count": 17,
+      "explicitClue": 0,
+      "relatedClue": 4,
+      "descriptionOnlyClue": 0,
+      "noRecognizedClue": 13,
+      "unsupportedReason": 0,
+      "sourceEmpty": 0
+    },
+    {
+      "reason": "unverified:coolerHeightMm",
+      "category": "Cooler",
+      "count": 7,
+      "explicitClue": 0,
+      "relatedClue": 0,
+      "descriptionOnlyClue": 0,
+      "noRecognizedClue": 7,
+      "unsupportedReason": 0,
+      "sourceEmpty": 0
+    },
+    {
+      "reason": "unverified:interfaceType",
+      "category": "SSD",
+      "count": 5,
+      "explicitClue": 2,
+      "relatedClue": 3,
+      "descriptionOnlyClue": 0,
+      "noRecognizedClue": 0,
+      "unsupportedReason": 0,
+      "sourceEmpty": 0
+    },
+    {
+      "reason": "unverified:psuWatt",
+      "category": "Power",
+      "count": 3,
+      "explicitClue": 0,
+      "relatedClue": 0,
+      "descriptionOnlyClue": 0,
+      "noRecognizedClue": 3,
+      "unsupportedReason": 0,
+      "sourceEmpty": 0
+    },
+    {
+      "reason": "unverified:vramGb",
+      "category": "Vga",
+      "count": 2,
+      "explicitClue": 0,
+      "relatedClue": 2,
+      "descriptionOnlyClue": 0,
+      "noRecognizedClue": 0,
+      "unsupportedReason": 0,
+      "sourceEmpty": 0
+    },
+    {
+      "reason": "unverified:chipsetBrand",
+      "category": "Vga",
+      "count": 1,
+      "explicitClue": 0,
+      "relatedClue": 0,
+      "descriptionOnlyClue": 0,
+      "noRecognizedClue": 1,
+      "unsupportedReason": 0,
+      "sourceEmpty": 0
+    },
+    {
+      "reason": "unverified:psuFormFactor",
+      "category": "Power",
+      "count": 1,
+      "explicitClue": 0,
+      "relatedClue": 1,
+      "descriptionOnlyClue": 0,
+      "noRecognizedClue": 0,
+      "unsupportedReason": 0,
+      "sourceEmpty": 0
+    },
+    {
+      "reason": "unverified:radiatorClassMm",
+      "category": "Cooler",
+      "count": 1,
+      "explicitClue": 0,
+      "relatedClue": 1,
+      "descriptionOnlyClue": 0,
+      "noRecognizedClue": 0,
+      "unsupportedReason": 0,
+      "sourceEmpty": 0
+    }
+  ],
+  "notes": [
+    "원문 패턴 탐지 결과는 규격의 정확성이나 제조사 확인을 뜻하지 않습니다.",
+    "명시적 단서(explicitClue)는 관련 형식의 텍스트를 발견했다는 뜻만이며 새 파서 수정 전 제품 단위 검토가 필요합니다.",
+    "단서 없음(noRecognizedClue)은 파서가 찾는 패턴이 없다는 뜻이며 실제 제조사 사양이 없다는 뜻이 아닙니다.",
+    "원문 specs 우선, description은 specs에서 단서를 못 찾았을 때만 보조 확인합니다.",
+    "동일 제품에 여러 미확인 사유가 존재할 수 있으므로 신호 개수 합은 제품 수를 초과할 수 있습니다.",
+    "제품 ID/이름/URL/규격 원문은 보고서에 저장하지 않습니다. Firestore 읽기 전용입니다."
+  ]
+}

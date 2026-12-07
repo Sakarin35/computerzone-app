@@ -24,6 +24,7 @@ import {
   type FirebaseComponentData,
 } from "@/lib/firebase-cache-enhanced"
 import PartsSearch from "@/components/parts-search"
+import { selectCatalogByCategory, selectCatalogItems } from "@/lib/step4-catalog-visibility"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import PartsFilter, { type FilterState } from "@/components/parts-filter"
 import { generateFiltersFromComponents, applyFilters } from "@/lib/filter-utils"
@@ -293,7 +294,7 @@ export default function PartsDB() {
       setPerformanceInfo("")
       const startTime = performance.now()
       console.log("🚀 강화된 캐시 시스템으로 fetchComponents 호출...")
-      const data = await fetchComponents()
+      const data = selectCatalogByCategory(await fetchComponents())
       const loadTime = performance.now() - startTime
       setPerformanceInfo(`로딩 시간: ${loadTime.toFixed(2)}ms`)
       console.log("📦 로드된 카테고리들:", Object.keys(data))
@@ -346,7 +347,7 @@ export default function PartsDB() {
 
         // 항상 fetchComponentsByCategory를 호출하여 캐시 시스템이 작동하도록 함
         console.log(`🚀 강화된 캐시로 ${selectedType} 로딩...`)
-        const categoryComponents = await fetchComponentsByCategory(selectedType)
+        const categoryComponents = selectCatalogItems(await fetchComponentsByCategory(selectedType))
         const loadTime = performance.now() - startTime
         setPerformanceInfo(`${selectedType} 로딩: ${loadTime.toFixed(2)}ms`)
         console.log(`📊 ${selectedType}: ${categoryComponents.length}개 부품 로드됨`)
@@ -742,7 +743,7 @@ export default function PartsDB() {
         }))
 
         // 데이터 새로고침
-        const categoryComponents = await fetchComponentsByCategory(selectedType)
+        const categoryComponents = selectCatalogItems(await fetchComponentsByCategory(selectedType))
         setCurrentComponents(categoryComponents)
 
         // 자동으로 AI 트렌드 정렬로 변경
@@ -803,7 +804,7 @@ export default function PartsDB() {
         }
 
         // 데이터 새로고침
-        const categoryComponents = await fetchComponentsByCategory(selectedType)
+        const categoryComponents = selectCatalogItems(await fetchComponentsByCategory(selectedType))
         setCurrentComponents(categoryComponents)
 
         // 자동으로 우선순위 정렬로 변경

@@ -1,0 +1,5 @@
+[
+ {"category":"Case","data":{"name":"가상 1","price":50000,"specs":"케이스 크기 미들타워 지원보드규격 ATX ○ 지원파워규격 표준-ATX 파워 장착 길이 최대 200mm","catalogScreening":{"status":"unverified","reasons":["unverified:maxPsuLengthMm"]}}},
+ {"category":"Case","data":{"name":"가상 2","price":50000,"specs":"케이스 크기 미들타워 지원파워규격 표준-ATX 파워 장착 길이 160~185mm","catalogScreening":{"status":"unverified","reasons":["unverified:maxPsuLengthMm","unverified:conditional-dimension-range"]}}},
+ {"category":"Case","data":{"name":"가상 3","price":50000,"specs":"케이스 크기 미들타워 지원파워규격 표준-ATX","catalogScreening":{"status":"candidate","reasons":[]}}}
+]

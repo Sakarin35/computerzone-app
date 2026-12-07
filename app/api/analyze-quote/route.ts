@@ -30,9 +30,9 @@ export async function POST(request: Request) {
       allowIntegratedGpu:body.purpose === "office",
       ramMin:Number(body.ramMin || 0), ssdMin:Number(body.ssdMin || 0),
     })
-    // 직접 견적이라도 명백한 충돌/미검증 견적을 AI가 '승인'하지 못하도록 차단한다.
-    // 차단되더라도 검증 보고서 전체를 반환하므로 사용자는 실패 원인을 확인할 수 있다.
-    if (verification.status !== "pass") return NextResponse.json({
+    // 확인된 충돌·DB 불일치는 차단한다. 미확인은 안전 경고를 붙여 분석을 제공한다.
+    // 미확인을 실제 조립 적합성의 승인으로 해석하지 않는다.
+    if (verification.status === "fail" || verification.dbStatus !== "pass") return NextResponse.json({
       success:false,
       error:verification.status === "fail"
         ? "견적의 DB 정보·부품 호환성·요구사항 중 확인된 문제가 있습니다. 아래 상세 결과를 확인하세요."
@@ -49,6 +49,7 @@ export async function POST(request: Request) {
 알 수 없는 성능·소음·병목·게임 FPS 수치나 임의의 100점 점수를 생성하지 마세요.
 CPU/GPU의 PassMark 점수는 별도로 제공되지 않았다면 만들어내지 마세요.
 물리적 호환성은 규칙 검증이 우선입니다. 정보가 부족한 항목은 '확인 필요'로만 안내하세요.
+이번 분석은 실제 조립 보증이 아닙니다. 미확인 항목이 있어도 확인된 사실만 분석하고, 확정 PASS라고 주장하지 마세요.
 대체 부품은 검증된 견적에 자동 적용하지 않으며, 제안하더라도 '미검증 대안, 선택 시 재검증 필요'임을 명시하세요.
 아래 JSON만 출력하세요:
 {
@@ -75,6 +76,9 @@ CPU/GPU의 PassMark 점수는 별도로 제공되지 않았다면 만들어내�
       return NextResponse.json({success:false,error:"AI 분석 결과 형식이 올바르지 않습니다.",verification},{status:502})
     // 모델이 임의로 추가한 수치 필드는 출력에서 제거한다.
     delete parsed.overall_score
+    // AI가 규격 관련 미확인 사실을 축소하거나 누락하지 못하게 결정론적 항목으로 고정.
+    parsed.compatibility_issues = [...verification.unverified]
+    parsed.assemblyDisclaimer = "공개 규격에 따른 사전 검사이며, 실제 조립 간섭·장착 조건은 별도로 확인해야 합니다."
     return NextResponse.json({success:true,analysis:{...parsed,verification},verification},{headers:{"Cache-Control":"no-store"}})
   } catch(error) {
     console.error("변경 견적 재검증/분석 실패",error)

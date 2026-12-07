@@ -1,27 +1,27 @@
 {
   "format": "computerzone-step4e-crawl-extraction-preview-v1",
   "projectId": "computerzone-176e4",
-  "mode": "sample",
-  "samplePerCategory": 25,
-  "generatedAt": "2026-12-05T09:05:16.233Z",
-  "inspected": 200,
+  "mode": "full",
+  "samplePerCategory": null,
+  "generatedAt": "2026-12-07T15:37:55.403Z",
+  "inspected": 5536,
   "summary": {
-    "wouldUpdate": 200,
+    "wouldUpdate": 5536,
     "unchanged": 0,
     "review": 0,
     "invalid": 0
   },
   "categories": {
     "Cpu": {
-      "inspected": 25,
-      "eligible": 24,
+      "inspected": 366,
+      "eligible": 359,
       "readyBefore": {
-        "socket": 24,
-        "ddr": 24
+        "socket": 359,
+        "ddr": 359
       },
       "readyAfter": {
-        "socket": 24,
-        "ddr": 24
+        "socket": 359,
+        "ddr": 359
       },
       "newlyReady": {
         "socket": 0,
@@ -31,23 +31,23 @@
       "unresolved": 0
     },
     "M.B": {
-      "inspected": 25,
-      "eligible": 24,
+      "inspected": 635,
+      "eligible": 598,
       "readyBefore": {
-        "socket": 24,
-        "ddr": 24,
-        "formFactor": 24,
-        "memorySlots": 24,
-        "maxMemoryGb": 24,
+        "socket": 598,
+        "ddr": 598,
+        "formFactor": 598,
+        "memorySlots": 598,
+        "maxMemoryGb": 580,
         "m2SlotCapabilities": 0,
         "m2SlotInventoryComplete": 0
       },
       "readyAfter": {
-        "socket": 24,
-        "ddr": 24,
-        "formFactor": 24,
-        "memorySlots": 24,
-        "maxMemoryGb": 24,
+        "socket": 598,
+        "ddr": 598,
+        "formFactor": 598,
+        "memorySlots": 598,
+        "maxMemoryGb": 580,
         "m2SlotCapabilities": 0,
         "m2SlotInventoryComplete": 0
       },
@@ -64,17 +64,17 @@
       "unresolved": 0
     },
     "Memory": {
-      "inspected": 25,
-      "eligible": 24,
+      "inspected": 574,
+      "eligible": 502,
       "readyBefore": {
-        "ddr": 24,
-        "moduleCount": 24,
-        "capacityGb": 24
+        "ddr": 502,
+        "moduleCount": 502,
+        "capacityGb": 502
       },
       "readyAfter": {
-        "ddr": 24,
-        "moduleCount": 24,
-        "capacityGb": 24
+        "ddr": 502,
+        "moduleCount": 502,
+        "capacityGb": 502
       },
       "newlyReady": {
         "ddr": 0,
@@ -85,61 +85,61 @@
       "unresolved": 0
     },
     "Vga": {
-      "inspected": 25,
-      "eligible": 14,
+      "inspected": 723,
+      "eligible": 590,
       "readyBefore": {
-        "gpuLengthMm": 14,
+        "gpuLengthMm": 590,
         "gpuThicknessSlots": 0,
-        "gpuRecommendedPsuW": 13,
+        "gpuRecommendedPsuW": 536,
         "gpuAuxRequirements": 0
       },
       "readyAfter": {
-        "gpuLengthMm": 14,
+        "gpuLengthMm": 590,
         "gpuThicknessSlots": 0,
-        "gpuRecommendedPsuW": 13,
-        "gpuAuxRequirements": 14
+        "gpuRecommendedPsuW": 536,
+        "gpuAuxRequirements": 590
       },
       "newlyReady": {
         "gpuLengthMm": 0,
         "gpuThicknessSlots": 0,
         "gpuRecommendedPsuW": 0,
-        "gpuAuxRequirements": 14
+        "gpuAuxRequirements": 590
       },
       "review": 0,
       "unresolved": 0
     },
     "SSD": {
-      "inspected": 25,
-      "eligible": 24,
+      "inspected": 743,
+      "eligible": 622,
       "readyBefore": {
-        "interfaceType": 24,
+        "interfaceType": 622,
         "m2ProtocolAndLength": 0
       },
       "readyAfter": {
-        "interfaceType": 24,
-        "m2ProtocolAndLength": 2
+        "interfaceType": 622,
+        "m2ProtocolAndLength": 41
       },
       "newlyReady": {
         "interfaceType": 0,
-        "m2ProtocolAndLength": 2
+        "m2ProtocolAndLength": 41
       },
       "review": 0,
-      "unresolved": 14
+      "unresolved": 443
     },
     "Power": {
-      "inspected": 25,
-      "eligible": 22,
+      "inspected": 649,
+      "eligible": 585,
       "readyBefore": {
-        "psuWatt": 22,
-        "psuFormFactor": 22,
-        "psuLengthMm": 22,
+        "psuWatt": 585,
+        "psuFormFactor": 585,
+        "psuLengthMm": 585,
         "psuIndependentGpuCables": 0,
         "psuGpuConnectorInventoryComplete": 0
       },
       "readyAfter": {
-        "psuWatt": 22,
-        "psuFormFactor": 22,
-        "psuLengthMm": 22,
+        "psuWatt": 585,
+        "psuFormFactor": 585,
+        "psuLengthMm": 585,
         "psuIndependentGpuCables": 0,
         "psuGpuConnectorInventoryComplete": 0
       },
@@ -154,23 +154,23 @@
       "unresolved": 0
     },
     "Case": {
-      "inspected": 25,
-      "eligible": 3,
+      "inspected": 773,
+      "eligible": 272,
       "readyBefore": {
-        "supportedMotherboards": 3,
-        "maxGpuLengthMm": 3,
+        "supportedMotherboards": 272,
+        "maxGpuLengthMm": 272,
         "maxGpuThicknessSlots": 0,
-        "supportedPsuFormFactors": 3,
-        "maxPsuLengthMm": 3,
-        "maxCoolerHeightMm": 3
+        "supportedPsuFormFactors": 272,
+        "maxPsuLengthMm": 272,
+        "maxCoolerHeightMm": 272
       },
       "readyAfter": {
-        "supportedMotherboards": 3,
-        "maxGpuLengthMm": 3,
+        "supportedMotherboards": 272,
+        "maxGpuLengthMm": 272,
         "maxGpuThicknessSlots": 0,
-        "supportedPsuFormFactors": 3,
-        "maxPsuLengthMm": 3,
-        "maxCoolerHeightMm": 3
+        "supportedPsuFormFactors": 272,
+        "maxPsuLengthMm": 272,
+        "maxCoolerHeightMm": 272
       },
       "newlyReady": {
         "supportedMotherboards": 0,
@@ -184,17 +184,17 @@
       "unresolved": 0
     },
     "Cooler": {
-      "inspected": 25,
-      "eligible": 6,
+      "inspected": 1073,
+      "eligible": 434,
       "readyBefore": {
-        "sockets": 6,
-        "coolerType": 6,
-        "coolerHeightIfAir": 4
+        "sockets": 434,
+        "coolerType": 434,
+        "coolerHeightIfAir": 326
       },
       "readyAfter": {
-        "sockets": 6,
-        "coolerType": 6,
-        "coolerHeightIfAir": 4
+        "sockets": 434,
+        "coolerType": 434,
+        "coolerHeightIfAir": 326
       },
       "newlyReady": {
         "sockets": 0,

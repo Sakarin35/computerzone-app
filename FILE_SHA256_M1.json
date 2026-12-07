@@ -1,0 +1,13 @@
+{
+  "README_4단계_M1_견적미확인경고_논문실험_연결.md": "b0ef29c5d65f241d7e48a3e82ca024a9d9d567693aaa53445a10e23e6604e3ae",
+  "app/api/ai-recommend-with-tools/route.ts": "d85eb5c5e26da11389b9d43e8432052ed08a18a8e7cab9be20d9ba8bd8578e2f",
+  "app/api/analyze-quote/route.ts": "346bc4cd99745da369e547d358738e04894c476e361cce4841b6d19dc7baf08b",
+  "app/quote/page.tsx": "faf9d38cb921e11a47010c685a74d25a45e0aeba596a82cf00c4849c3da6bc73",
+  "app/recommend-result/page.tsx": "4b459087637b16ca5447f6992e41d8500eb506cc2d4d8e486c1a0d5251a6ebed",
+  "docs/4단계_M1_논문수정_추천견적실험_설계및검증기록.md": "d6030f3dc65f4ce41ef1fc81784160d785defa5d07578ee6e1a13efbbbe6c486",
+  "lib/build-experiment-export.ts": "abde60a365c79968aa2f23a43a2bdb863b011ec27fe583355f3a9195bc67b249",
+  "lib/build-verification-presentation.ts": "ca383f2e4409aa220d7fe6962028bfec34782f1774662e8ff831edab39dc73bb",
+  "lib/preset-based-recommender.ts": "77fbf2a2141dfba39f2d6392f0b317feb785b01b39603407c6ad4200a0d9f5d1",
+  "scripts/step4/summarize-build-experiments.mjs": "5a17678f2c5d50ddbb4d7207ef181570add79105bb62e3275f5516fb0d942cfa",
+  "tests/step4-m1-user-report.test.cjs": "19416309ee2cbb4eb33d3c0b7d5305bec9b8a8df93e90938cf0c9e4fff09c70f"
+}

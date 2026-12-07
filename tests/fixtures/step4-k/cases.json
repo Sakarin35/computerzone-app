@@ -1,0 +1,4 @@
+[
+  {"category":"Case","id":"case_valid","data":{"id":"case_valid","name":"가상 케이스","price":50000,"specs":"지원보드규격 ATX ○ M-ATX ○ M-ITX ○ VGA 길이 400mm CPU쿨러 높이 170mm 케이스 크기 미들타워 지원파워규격 표준-ATX 파워 장착 길이 최대 200mm","specsData":{"supportedMotherboards":["ATX","MATX","ITX"],"maxGpuLengthMm":400,"maxCoolerHeightMm":170,"caseSize":"미들타워","supportedPsuFormFactors":["ATX"],"supportedRadiatorClassesMm":[]},"specsMeta":{"source":"original-specs"},"catalogScreening":{"status":"unverified","autoRecommendationCandidate":false,"reasons":["unverified:maxPsuLengthMm"]}}},
+  {"category":"Case","id":"case_range","data":{"id":"case_range","name":"가상 범위 케이스","price":55000,"specs":"지원보드규격 ATX ○ VGA 길이 400mm CPU쿨러 높이 170mm 케이스 크기 미들타워 지원파워규격 표준-ATX 파워 장착 길이 160~185mm","specsData":{},"specsMeta":{"source":"original-specs"},"catalogScreening":{"status":"unverified","autoRecommendationCandidate":false,"reasons":["unverified:maxPsuLengthMm","unverified:conditional-dimension-range"]}}}
+]

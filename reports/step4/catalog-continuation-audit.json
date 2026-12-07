@@ -1,0 +1,90 @@
+{
+  "reportVersion": "step4-continuation-1",
+  "source": "firestore-live",
+  "notes": "상품의 1차 추천 적격성만 검사하며 공학적 8부품 조합 PASS를 의미하지 않습니다.",
+  "total": 5536,
+  "byCategory": {
+    "Cpu": {
+      "total": 366,
+      "candidate": 359,
+      "unverified": 7,
+      "excluded": 0,
+      "invalidScreening": 0,
+      "namesMissing": 0,
+      "invalidPrice": 0,
+      "idDigest": "ad730b155d41921692c09c58977647dffcc8bd4ccd0aed21e3b5fcb368935454"
+    },
+    "M.B": {
+      "total": 635,
+      "candidate": 598,
+      "unverified": 25,
+      "excluded": 12,
+      "invalidScreening": 0,
+      "namesMissing": 0,
+      "invalidPrice": 0,
+      "idDigest": "b75e78fb3139ec9616888fc04d6903531babff5b1dc60dc4def868cc3795515e"
+    },
+    "Memory": {
+      "total": 574,
+      "candidate": 502,
+      "unverified": 3,
+      "excluded": 69,
+      "invalidScreening": 0,
+      "namesMissing": 0,
+      "invalidPrice": 0,
+      "idDigest": "00506ee309e664553a6fb1403ef764212866cd0c0aa8d7fb17641679087d94dd"
+    },
+    "Vga": {
+      "total": 723,
+      "candidate": 590,
+      "unverified": 129,
+      "excluded": 4,
+      "invalidScreening": 0,
+      "namesMissing": 0,
+      "invalidPrice": 0,
+      "idDigest": "9c22eaadfebbb32f14c5a38840537d891293266874da82196ef4a2c000bed684"
+    },
+    "SSD": {
+      "total": 743,
+      "candidate": 622,
+      "unverified": 5,
+      "excluded": 116,
+      "invalidScreening": 0,
+      "namesMissing": 0,
+      "invalidPrice": 0,
+      "idDigest": "8153f09e23cf8a1b531f5d31e25977e2fcc6f37d9423b473fed393e0cf4a74a2"
+    },
+    "Power": {
+      "total": 649,
+      "candidate": 585,
+      "unverified": 25,
+      "excluded": 39,
+      "invalidScreening": 0,
+      "namesMissing": 0,
+      "invalidPrice": 0,
+      "idDigest": "22c90e19ef92881a6abb286223e0938ea7792e41646eb4d9c5f721af45bd2c6b"
+    },
+    "Case": {
+      "total": 773,
+      "candidate": 272,
+      "unverified": 385,
+      "excluded": 116,
+      "invalidScreening": 0,
+      "namesMissing": 0,
+      "invalidPrice": 0,
+      "idDigest": "65f92782de73a6cdb598eb1dede50bb313f7d9e49edca24be73fde383e005a83"
+    },
+    "Cooler": {
+      "total": 1073,
+      "candidate": 434,
+      "unverified": 105,
+      "excluded": 534,
+      "invalidScreening": 0,
+      "namesMissing": 0,
+      "invalidPrice": 0,
+      "idDigest": "b5f27fe9b583f6345e4764c60f23b7e3d3126129cfbdd48d1bb8c1df08aca2a5"
+    }
+  },
+  "generatedAt": "2026-12-07T18:10:55.069Z",
+  "warning": "Firebase Admin SDK 결과입니다. 실제 브라우저 SDK 조회·캐시·보안 규칙은 별도 검증이 필요합니다."
+}

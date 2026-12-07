@@ -1,0 +1,19 @@
+{
+  "format": "computerzone-step4j-case-psu-preview-v1",
+  "mode": "full",
+  "generatedAt": "2026-12-07T16:18:22.327Z",
+  "caseInspected": 773,
+  "focus": 178,
+  "alreadyPresent": 0,
+  "newlyExtractable": 9,
+  "stillMissing": 169,
+  "missingSource": 0,
+  "normalizationError": 0,
+  "screenRemainsUnverified": 0,
+  "screenWouldBeCandidate": 9,
+  "notes": [
+    "읽기 전용 정규화 시뮬레이션. 신규 필드 건수는 제조사 확인 결과가 아닙니다.",
+    "기존 unverified 상태는 저장소에서 그대로 유지됩니다. would-be candidate 판정도 DB에 쓰지 않습니다.",
+    "케이스 파워 장착 길이(PSU clearance)와 파워 폼팩터(ATX/SFX)는 서로 다른 규격입니다."
+  ]
+}

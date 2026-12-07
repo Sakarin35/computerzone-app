@@ -1,0 +1,17 @@
+{
+  "lib/step4-complete-pagination.ts": "9af897191c9e215da292d33c075312ce38f6f93fbfe10dcebc63fb2c7d7c833a",
+  "lib/step4-catalog-visibility.ts": "41af3febf29fc048f3f5fc8ac63dd39186e551cbb5f8c4fbc3a28537cd1d7335",
+  "lib/fetch-components.ts": "da29fd33ff11242c7a11f88c0623a7dc5e6b9bd7ffa6c95e44b3362326386214",
+  "lib/firebase-cache-enhanced.ts": "330d6be35a06027cb76bcbb831e301af514a8d7c3dbcf43c1492125055088bc7",
+  "lib/custom-data-adapter.ts": "317405b86984d8484117c16d257b33f39db0e887f31949d081712099da859ebd",
+  "app/data/components.ts": "6a8e27c3a7df8470772d296d2bafa763a474647cb3952df368ed41589bd4d9f6",
+  "app/parts-db/page.tsx": "996148cf7c4877009a349dd77219ab6df21b9103cf631b32e2e821bf5baafb2b",
+  "app/custom/page.tsx": "ea33d14ed7c1b8278aa537f3d8aa81703717824a2d0070bede10581649da6856",
+  "scripts/step4/catalog-continuation-audit-core.mjs": "1240a1bb39fcef568a6712eaacde9b4a692d77ed9c687b79058e075ec3cfeaee",
+  "scripts/step4/audit-catalog-continuation.mjs": "616d1158d39eddd87191e0797e36c4553d365fac1367d6a8b9e09d3c6972dd41",
+  "tests/step4-continuation-catalog.test.cjs": "e1095216ddb4a2384b8787e93a30e0796d0b1ebe55a026eb282760159cb3a0b3",
+  "tests/step4-continuation-audit.test.mjs": "4b35102bfba069fec818c206253af46c3152857a02030f13e7062b32efaff52c",
+  "tests/fixtures/step4-continuation-mini.json": "d00dfe70387e0c513f90e8725a947775d9f4dd8853dfbccfb845c73eceafc485",
+  "docs/4단계_이어가기_실제검증_실험기록.md": "dd80ac035097aae661b8cf6c94fe53adf2ee30149dc9958d37b8c4168b152232",
+  "README_4단계_이전버전_이어가기_전체조회_선택검증.md": "8179627a6802136d2f72cde80b615ed8e7b8f12e752865bb04bbf916ede94eba"
+}

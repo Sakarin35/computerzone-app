@@ -17,6 +17,10 @@ import {
   query,
   limit,
   orderBy,
+  documentId,
+  startAfter,
+  type QueryDocumentSnapshot,
+  type DocumentData,
 } from "firebase/firestore"
 
 import {
@@ -27,6 +31,7 @@ import {
 import type {
   FirestoreSpecsFields,
 } from "./component-specs-schema"
+import { collectOrderedPages } from "./step4-complete-pagination"
 
 export interface FirebaseComponentData
   extends FirestoreSpecsFields {
@@ -51,13 +56,10 @@ export interface FirebaseComponentData
   priority_version?: string
 }
 
-// 기존 1,000개 제한은 유지한다.
-// 전체 데이터 누락 여부는 읽기 전용 점검 스크립트로 확인한다.
-const FETCH_LIMIT = 1000
-
-const FALLBACK_CATEGORY_IDS = [
-  ...DB_CATEGORY_IDS,
-]
+// 전체 수집은 ID 순서의 안정적인 Firestore 페이지 조회로 수행.
+// 200개씩 요청하며 실제 DB 증가를 고려해 카테고리당 안전 상한을 둔다.
+const PAGE_SIZE = 200
+const FALLBACK_CATEGORY_IDS = [...DB_CATEGORY_IDS]
 
 function resolveCategory(
   category: string,
@@ -134,251 +136,62 @@ function mapComponent(
 }
 
 /**
- * 8개 주요 카테고리를 포함하여 전체 부품을 조회한다.
- *
- * Firestore의 하위 items 컬렉션은
- * 상위 카테고리 문서가 없어도 존재할 수 있다.
- * 따라서 주요 8개 경로는 항상 조회한다.
+ * Category items are retrieved in ascending document-ID order.
+ * An interrupted page fails the whole fetch (never silently returns partial data).
+ * Firestore itself is read-only from this module.
  */
-export async function fetchComponents():
-  Promise<Record<string, FirebaseComponentData[]>> {
-  console.log(
-    "Fetching all components from Firebase...",
-  )
-
-  let categoryIds = [
-    ...FALLBACK_CATEGORY_IDS,
-  ]
-
-  try {
-    const categoriesSnapshot = await getDocs(
-      collection(db, "crawled_components"),
-    )
-
-    console.log(
-      `카테고리 루트 문서 ${categoriesSnapshot.size}개 확인`,
-    )
-
-    categoryIds = [
-      ...new Set([
-        ...FALLBACK_CATEGORY_IDS,
-        ...categoriesSnapshot.docs.map(
-          (document) => document.id,
-        ),
-      ]),
-    ]
-  } catch (error) {
-    console.error(
-      "루트 카테고리 조회 실패. 기본 8개 경로 사용:",
-      error,
-    )
-  }
-
-  const result:
-    Record<string, FirebaseComponentData[]> = {}
-
-  for (const categoryId of categoryIds) {
-    console.log(
-      `Fetching components for category: ${categoryId}`,
-    )
-
-    try {
-      const itemsCollectionRef = collection(
-        db,
-        "crawled_components",
-        categoryId,
-        "items",
-      )
-
-      const itemsQuery = query(
-        itemsCollectionRef,
-        limit(FETCH_LIMIT),
-      )
-
-      const componentsSnapshot = await getDocs(
-        itemsQuery,
-      )
-
-      console.log(
-        `${categoryId}: ${componentsSnapshot.size}개 조회`,
-      )
-
-      result[categoryId] =
-        componentsSnapshot.docs.map(
-          (document) =>
-            mapComponent(
-              document.id,
-              document.data(),
-              categoryId,
-            ),
-        )
-    } catch (error) {
-      console.error(
-        `Error fetching ${categoryId}:`,
-        error,
-      )
-
-      result[categoryId] = []
-    }
-  }
-
-  return result
+async function fetchCategoryComplete(dbCategory: string): Promise<FirebaseComponentData[]> {
+  const ref = collection(db, 'crawled_components', dbCategory, 'items')
+  const docs = await collectOrderedPages<QueryDocumentSnapshot<DocumentData>>(async (previous, pageSize) => {
+    const constraints = previous
+      ? [orderBy(documentId()), startAfter(previous), limit(pageSize)]
+      : [orderBy(documentId()), limit(pageSize)]
+    const snapshot = await getDocs(query(ref, ...constraints))
+    return snapshot.docs
+  }, { pageSize: PAGE_SIZE, maxDocuments: 12000 })
+  console.log(`[4단계 전체 조회] ${dbCategory}: ${docs.length}개`)
+  return docs.map(document => mapComponent(document.id, document.data(), dbCategory))
 }
 
 /**
- * 특정 카테고리 부품 조회.
- *
- * 기존 정렬 옵션과 함수 시그니처를 유지한다.
- * cpu, CPU, Cpu 모두 실제 "Cpu" 경로로 조회한다.
+ * Root category documents can be absent although 8 item subcollections exist.
+ * Query only the canonical 8 categories; do not treat missing roots as missing items.
  */
+export async function fetchComponents(): Promise<Record<string, FirebaseComponentData[]>> {
+  const result: Record<string, FirebaseComponentData[]> = {}
+  for (const categoryId of FALLBACK_CATEGORY_IDS) {
+    result[categoryId] = await fetchCategoryComplete(categoryId)
+  }
+  return result
+}
+
+/** Caller-facing sorting is local, applied AFTER retrieving the entire category.
+ * This also keeps documents without a priority field in the result. */
 export async function fetchComponentsByCategory(
   category: string,
-  sortBy:
-    | "priority"
-    | "price"
-    | "name"
-    | "ai_trend"
-    | "default" = "default",
+  sortBy: 'priority' | 'price' | 'name' | 'ai_trend' | 'default' = 'default',
 ): Promise<FirebaseComponentData[]> {
   const dbCategory = resolveCategory(category)
-
-  console.log(
-    `Fetching ${dbCategory}, sort: ${sortBy}`,
-  )
-
-  try {
-    const itemsCollectionRef = collection(
-      db,
-      "crawled_components",
-      dbCategory,
-      "items",
-    )
-
-    let componentsQuery = query(
-      itemsCollectionRef,
-      limit(FETCH_LIMIT),
-    )
-
-    if (sortBy === "priority") {
-      componentsQuery = query(
-        itemsCollectionRef,
-        orderBy("priority", "asc"),
-        limit(FETCH_LIMIT),
-      )
-    } else if (sortBy === "price") {
-      componentsQuery = query(
-        itemsCollectionRef,
-        orderBy("price", "asc"),
-        limit(FETCH_LIMIT),
-      )
-    }
-
-    let componentsSnapshot
-
-    try {
-      componentsSnapshot = await getDocs(
-        componentsQuery,
-      )
-    } catch (error) {
-      if (
-        sortBy !== "priority" &&
-        sortBy !== "price"
-      ) {
-        throw error
-      }
-
-      console.warn(
-        "Firestore 정렬 조회 실패. 기본 조회로 재시도:",
-        error,
-      )
-
-      componentsSnapshot = await getDocs(
-        query(
-          itemsCollectionRef,
-          limit(FETCH_LIMIT),
-        ),
-      )
-    }
-
-    console.log(
-      `${dbCategory}: ${componentsSnapshot.size}개 조회`,
-    )
-
-    if (componentsSnapshot.empty) {
-      return []
-    }
-
-    const components =
-      componentsSnapshot.docs.map(
-        (document) =>
-          mapComponent(
-            document.id,
-            document.data(),
-            dbCategory,
-          ),
-      )
-
-    switch (sortBy) {
-      case "priority":
-        components.sort(
-          (a, b) =>
-            (a.priority || 999999) -
-            (b.priority || 999999),
-        )
-        break
-
-      case "price":
-        components.sort(
-          (a, b) =>
-            (a.price || 0) -
-            (b.price || 0),
-        )
-        break
-
-      case "name":
-        components.sort(
-          (a, b) =>
-            (a.name || "").localeCompare(
-              b.name || "",
-              "ko",
-            ),
-        )
-        break
-
-      case "ai_trend":
-        components.sort(
-          (a, b) =>
-            (b.ai_trend_score || 0) -
-            (a.ai_trend_score || 0),
-        )
-        break
-
-      default:
-        components.sort((a, b) => {
-          const priorityDiff =
-            (a.priority || 999999) -
-            (b.priority || 999999)
-
-          if (priorityDiff !== 0) {
-            return priorityDiff
-          }
-
-          return (
-            (a.price || 0) -
-            (b.price || 0)
-          )
-        })
-    }
-
-    return components
-  } catch (error) {
-    console.error(
-      `Error fetching category ${dbCategory}:`,
-      error,
-    )
-
-    return []
+  const components = await fetchCategoryComplete(dbCategory)
+  const priority = (v: FirebaseComponentData) => v.priority || 999999
+  const price = (v: FirebaseComponentData) => v.price || 0
+  switch (sortBy) {
+    case 'priority':
+      components.sort((a, b) => priority(a) - priority(b) || a.id.localeCompare(b.id))
+      break
+    case 'price':
+      components.sort((a, b) => price(a) - price(b) || a.id.localeCompare(b.id))
+      break
+    case 'name':
+      components.sort((a, b) => a.name.localeCompare(b.name, 'ko') || a.id.localeCompare(b.id))
+      break
+    case 'ai_trend':
+      components.sort((a, b) => (b.ai_trend_score || 0) - (a.ai_trend_score || 0) || a.id.localeCompare(b.id))
+      break
+    default:
+      components.sort((a, b) => priority(a) - priority(b) || price(a) - price(b) || a.id.localeCompare(b.id))
   }
+  return components
 }
 
 /**

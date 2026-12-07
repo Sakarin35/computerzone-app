@@ -23,6 +23,7 @@ export interface ComponentOption {
   readonly image: string
   readonly description: string // description을 필수 필드로 추가
   readonly rank?: number // rank 속성 추가 (선택적)
+  readonly reviewRequired?: boolean // 규격 정보 부족: 호환 PASS와 별도
 }
 
 // 컴포넌트 타입 정의

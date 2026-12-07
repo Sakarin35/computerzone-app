@@ -1,0 +1,9 @@
+{
+  "README_4단계_추천견적_구매전확인_안내.md": "7c9e9f6d4940cd41ec57ade2aa503952b1b05f42730b86f597e93adf6d6563da",
+  "app/quote/page.tsx": "82a4cb62181716a235752c3ef9f1bd271b17829b0c6465d03c76e1a1271388d4",
+  "app/recommend-result/page.tsx": "b82f6620e51df2344b27269bb744883f0851aab049290a072232f7d6ceba4c82",
+  "components/verification-next-steps.tsx": "6a09fb35105ef30e857eb6a665d383430661a9f4bf557c92c49f93f6e4a3ede1",
+  "docs/4단계_추천및견적서_판정동일성_확인기록.md": "8eccbfd2997cffb6d12364b071d4617f14f8b1041c8821d6b9375b8dc9f04528",
+  "lib/build-verification-guidance.ts": "9f9f39830b02cbb354751271c65090a1d063c9d238bb6ce68dd9b9bda11ce59f",
+  "tests/step4-recommendation-guidance.test.cjs": "0b642723692cef20417e3740c7de9de384a60f17774883f05c133dbcefa5855c"
+}

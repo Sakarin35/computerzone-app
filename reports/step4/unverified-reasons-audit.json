@@ -1,0 +1,558 @@
+{
+  "format": "computerzone-step4g-unverified-reasons-audit-v1",
+  "source": "firestore-live",
+  "mode": "full",
+  "samplePerCategory": null,
+  "generatedAt": "2026-12-07T15:54:48.668Z",
+  "inspected": 5536,
+  "statuses": {
+    "candidate": 3962,
+    "unverified": 684,
+    "excluded": 890,
+    "missingOrUnknown": 0
+  },
+  "unverifiedCount": 684,
+  "classifications": {
+    "potentiallyResolved": 0,
+    "partiallyResolved": 0,
+    "stillUnverified": 684,
+    "recomputedExcluded": 0,
+    "sourceMissing": 0,
+    "parserError": 0,
+    "reasonMissing": 0
+  },
+  "reasons": {
+    "unverified:ddr": 20,
+    "unverified:formFactor": 23,
+    "unverified:gpuLengthMm": 25,
+    "unverified:gpuPowerBasis": 48,
+    "unverified:powerConnectors": 116,
+    "unverified:chipsetBrand": 1,
+    "unverified:vramGb": 2,
+    "unverified:interfaceType": 5,
+    "unverified:psuLengthMm": 24,
+    "unverified:psuWatt": 3,
+    "unverified:psuFormFactor": 1,
+    "unverified:supportedPsuFormFactors": 161,
+    "unverified:maxGpuLengthMm": 50,
+    "unverified:conditional-dimension-range": 83,
+    "unverified:maxPsuLengthMm": 178,
+    "unverified:maxCoolerHeightMm": 17,
+    "unverified:caseSize": 55,
+    "unverified:supportedMotherboards": 49,
+    "unverified:radiatorLengthMm": 97,
+    "unverified:radiatorThicknessMm": 97,
+    "unverified:coolerHeightMm": 7,
+    "unverified:radiatorClassMm": 1
+  },
+  "categories": {
+    "Cpu": {
+      "inspected": 366,
+      "statuses": {
+        "candidate": 359,
+        "unverified": 7,
+        "excluded": 0,
+        "missingOrUnknown": 0
+      },
+      "classifications": {
+        "potentiallyResolved": 0,
+        "partiallyResolved": 0,
+        "stillUnverified": 7,
+        "recomputedExcluded": 0,
+        "sourceMissing": 0,
+        "parserError": 0,
+        "reasonMissing": 0
+      },
+      "reasons": {
+        "unverified:ddr": 7
+      }
+    },
+    "M.B": {
+      "inspected": 635,
+      "statuses": {
+        "candidate": 598,
+        "unverified": 25,
+        "excluded": 12,
+        "missingOrUnknown": 0
+      },
+      "classifications": {
+        "potentiallyResolved": 0,
+        "partiallyResolved": 0,
+        "stillUnverified": 25,
+        "recomputedExcluded": 0,
+        "sourceMissing": 0,
+        "parserError": 0,
+        "reasonMissing": 0
+      },
+      "reasons": {
+        "unverified:ddr": 10,
+        "unverified:formFactor": 23
+      }
+    },
+    "Memory": {
+      "inspected": 574,
+      "statuses": {
+        "candidate": 502,
+        "unverified": 3,
+        "excluded": 69,
+        "missingOrUnknown": 0
+      },
+      "classifications": {
+        "potentiallyResolved": 0,
+        "partiallyResolved": 0,
+        "stillUnverified": 3,
+        "recomputedExcluded": 0,
+        "sourceMissing": 0,
+        "parserError": 0,
+        "reasonMissing": 0
+      },
+      "reasons": {
+        "unverified:ddr": 3
+      }
+    },
+    "Vga": {
+      "inspected": 723,
+      "statuses": {
+        "candidate": 590,
+        "unverified": 129,
+        "excluded": 4,
+        "missingOrUnknown": 0
+      },
+      "classifications": {
+        "potentiallyResolved": 0,
+        "partiallyResolved": 0,
+        "stillUnverified": 129,
+        "recomputedExcluded": 0,
+        "sourceMissing": 0,
+        "parserError": 0,
+        "reasonMissing": 0
+      },
+      "reasons": {
+        "unverified:gpuLengthMm": 25,
+        "unverified:gpuPowerBasis": 48,
+        "unverified:powerConnectors": 116,
+        "unverified:chipsetBrand": 1,
+        "unverified:vramGb": 2
+      }
+    },
+    "SSD": {
+      "inspected": 743,
+      "statuses": {
+        "candidate": 622,
+        "unverified": 5,
+        "excluded": 116,
+        "missingOrUnknown": 0
+      },
+      "classifications": {
+        "potentiallyResolved": 0,
+        "partiallyResolved": 0,
+        "stillUnverified": 5,
+        "recomputedExcluded": 0,
+        "sourceMissing": 0,
+        "parserError": 0,
+        "reasonMissing": 0
+      },
+      "reasons": {
+        "unverified:interfaceType": 5
+      }
+    },
+    "Power": {
+      "inspected": 649,
+      "statuses": {
+        "candidate": 585,
+        "unverified": 25,
+        "excluded": 39,
+        "missingOrUnknown": 0
+      },
+      "classifications": {
+        "potentiallyResolved": 0,
+        "partiallyResolved": 0,
+        "stillUnverified": 25,
+        "recomputedExcluded": 0,
+        "sourceMissing": 0,
+        "parserError": 0,
+        "reasonMissing": 0
+      },
+      "reasons": {
+        "unverified:psuLengthMm": 24,
+        "unverified:psuWatt": 3,
+        "unverified:psuFormFactor": 1
+      }
+    },
+    "Case": {
+      "inspected": 773,
+      "statuses": {
+        "candidate": 272,
+        "unverified": 385,
+        "excluded": 116,
+        "missingOrUnknown": 0
+      },
+      "classifications": {
+        "potentiallyResolved": 0,
+        "partiallyResolved": 0,
+        "stillUnverified": 385,
+        "recomputedExcluded": 0,
+        "sourceMissing": 0,
+        "parserError": 0,
+        "reasonMissing": 0
+      },
+      "reasons": {
+        "unverified:supportedPsuFormFactors": 161,
+        "unverified:maxGpuLengthMm": 50,
+        "unverified:conditional-dimension-range": 83,
+        "unverified:maxPsuLengthMm": 178,
+        "unverified:maxCoolerHeightMm": 17,
+        "unverified:caseSize": 55,
+        "unverified:supportedMotherboards": 49
+      }
+    },
+    "Cooler": {
+      "inspected": 1073,
+      "statuses": {
+        "candidate": 434,
+        "unverified": 105,
+        "excluded": 534,
+        "missingOrUnknown": 0
+      },
+      "classifications": {
+        "potentiallyResolved": 0,
+        "partiallyResolved": 0,
+        "stillUnverified": 105,
+        "recomputedExcluded": 0,
+        "sourceMissing": 0,
+        "parserError": 0,
+        "reasonMissing": 0
+      },
+      "reasons": {
+        "unverified:radiatorLengthMm": 97,
+        "unverified:radiatorThicknessMm": 97,
+        "unverified:coolerHeightMm": 7,
+        "unverified:radiatorClassMm": 1
+      }
+    }
+  },
+  "reasonRanking": [
+    {
+      "reason": "unverified:maxPsuLengthMm",
+      "count": 178
+    },
+    {
+      "reason": "unverified:supportedPsuFormFactors",
+      "count": 161
+    },
+    {
+      "reason": "unverified:powerConnectors",
+      "count": 116
+    },
+    {
+      "reason": "unverified:radiatorLengthMm",
+      "count": 97
+    },
+    {
+      "reason": "unverified:radiatorThicknessMm",
+      "count": 97
+    },
+    {
+      "reason": "unverified:conditional-dimension-range",
+      "count": 83
+    },
+    {
+      "reason": "unverified:caseSize",
+      "count": 55
+    },
+    {
+      "reason": "unverified:maxGpuLengthMm",
+      "count": 50
+    },
+    {
+      "reason": "unverified:supportedMotherboards",
+      "count": 49
+    },
+    {
+      "reason": "unverified:gpuPowerBasis",
+      "count": 48
+    },
+    {
+      "reason": "unverified:gpuLengthMm",
+      "count": 25
+    },
+    {
+      "reason": "unverified:psuLengthMm",
+      "count": 24
+    },
+    {
+      "reason": "unverified:formFactor",
+      "count": 23
+    },
+    {
+      "reason": "unverified:ddr",
+      "count": 20
+    },
+    {
+      "reason": "unverified:maxCoolerHeightMm",
+      "count": 17
+    },
+    {
+      "reason": "unverified:coolerHeightMm",
+      "count": 7
+    },
+    {
+      "reason": "unverified:interfaceType",
+      "count": 5
+    },
+    {
+      "reason": "unverified:psuWatt",
+      "count": 3
+    },
+    {
+      "reason": "unverified:vramGb",
+      "count": 2
+    },
+    {
+      "reason": "unverified:chipsetBrand",
+      "count": 1
+    },
+    {
+      "reason": "unverified:psuFormFactor",
+      "count": 1
+    },
+    {
+      "reason": "unverified:radiatorClassMm",
+      "count": 1
+    }
+  ],
+  "categoryRanking": [
+    {
+      "category": "Case",
+      "inspected": 773,
+      "unverified": 385,
+      "topReasons": [
+        {
+          "reason": "unverified:maxPsuLengthMm",
+          "count": 178
+        },
+        {
+          "reason": "unverified:supportedPsuFormFactors",
+          "count": 161
+        },
+        {
+          "reason": "unverified:conditional-dimension-range",
+          "count": 83
+        },
+        {
+          "reason": "unverified:caseSize",
+          "count": 55
+        },
+        {
+          "reason": "unverified:maxGpuLengthMm",
+          "count": 50
+        },
+        {
+          "reason": "unverified:supportedMotherboards",
+          "count": 49
+        },
+        {
+          "reason": "unverified:maxCoolerHeightMm",
+          "count": 17
+        }
+      ],
+      "classifications": {
+        "potentiallyResolved": 0,
+        "partiallyResolved": 0,
+        "stillUnverified": 385,
+        "recomputedExcluded": 0,
+        "sourceMissing": 0,
+        "parserError": 0,
+        "reasonMissing": 0
+      }
+    },
+    {
+      "category": "Vga",
+      "inspected": 723,
+      "unverified": 129,
+      "topReasons": [
+        {
+          "reason": "unverified:powerConnectors",
+          "count": 116
+        },
+        {
+          "reason": "unverified:gpuPowerBasis",
+          "count": 48
+        },
+        {
+          "reason": "unverified:gpuLengthMm",
+          "count": 25
+        },
+        {
+          "reason": "unverified:vramGb",
+          "count": 2
+        },
+        {
+          "reason": "unverified:chipsetBrand",
+          "count": 1
+        }
+      ],
+      "classifications": {
+        "potentiallyResolved": 0,
+        "partiallyResolved": 0,
+        "stillUnverified": 129,
+        "recomputedExcluded": 0,
+        "sourceMissing": 0,
+        "parserError": 0,
+        "reasonMissing": 0
+      }
+    },
+    {
+      "category": "Cooler",
+      "inspected": 1073,
+      "unverified": 105,
+      "topReasons": [
+        {
+          "reason": "unverified:radiatorLengthMm",
+          "count": 97
+        },
+        {
+          "reason": "unverified:radiatorThicknessMm",
+          "count": 97
+        },
+        {
+          "reason": "unverified:coolerHeightMm",
+          "count": 7
+        },
+        {
+          "reason": "unverified:radiatorClassMm",
+          "count": 1
+        }
+      ],
+      "classifications": {
+        "potentiallyResolved": 0,
+        "partiallyResolved": 0,
+        "stillUnverified": 105,
+        "recomputedExcluded": 0,
+        "sourceMissing": 0,
+        "parserError": 0,
+        "reasonMissing": 0
+      }
+    },
+    {
+      "category": "M.B",
+      "inspected": 635,
+      "unverified": 25,
+      "topReasons": [
+        {
+          "reason": "unverified:formFactor",
+          "count": 23
+        },
+        {
+          "reason": "unverified:ddr",
+          "count": 10
+        }
+      ],
+      "classifications": {
+        "potentiallyResolved": 0,
+        "partiallyResolved": 0,
+        "stillUnverified": 25,
+        "recomputedExcluded": 0,
+        "sourceMissing": 0,
+        "parserError": 0,
+        "reasonMissing": 0
+      }
+    },
+    {
+      "category": "Power",
+      "inspected": 649,
+      "unverified": 25,
+      "topReasons": [
+        {
+          "reason": "unverified:psuLengthMm",
+          "count": 24
+        },
+        {
+          "reason": "unverified:psuWatt",
+          "count": 3
+        },
+        {
+          "reason": "unverified:psuFormFactor",
+          "count": 1
+        }
+      ],
+      "classifications": {
+        "potentiallyResolved": 0,
+        "partiallyResolved": 0,
+        "stillUnverified": 25,
+        "recomputedExcluded": 0,
+        "sourceMissing": 0,
+        "parserError": 0,
+        "reasonMissing": 0
+      }
+    },
+    {
+      "category": "Cpu",
+      "inspected": 366,
+      "unverified": 7,
+      "topReasons": [
+        {
+          "reason": "unverified:ddr",
+          "count": 7
+        }
+      ],
+      "classifications": {
+        "potentiallyResolved": 0,
+        "partiallyResolved": 0,
+        "stillUnverified": 7,
+        "recomputedExcluded": 0,
+        "sourceMissing": 0,
+        "parserError": 0,
+        "reasonMissing": 0
+      }
+    },
+    {
+      "category": "SSD",
+      "inspected": 743,
+      "unverified": 5,
+      "topReasons": [
+        {
+          "reason": "unverified:interfaceType",
+          "count": 5
+        }
+      ],
+      "classifications": {
+        "potentiallyResolved": 0,
+        "partiallyResolved": 0,
+        "stillUnverified": 5,
+        "recomputedExcluded": 0,
+        "sourceMissing": 0,
+        "parserError": 0,
+        "reasonMissing": 0
+      }
+    },
+    {
+      "category": "Memory",
+      "inspected": 574,
+      "unverified": 3,
+      "topReasons": [
+        {
+          "reason": "unverified:ddr",
+          "count": 3
+        }
+      ],
+      "classifications": {
+        "potentiallyResolved": 0,
+        "partiallyResolved": 0,
+        "stillUnverified": 3,
+        "recomputedExcluded": 0,
+        "sourceMissing": 0,
+        "parserError": 0,
+        "reasonMissing": 0
+      }
+    }
+  ],
+  "notes": [
+    "현재 저장된 catalogScreening의 상태와 이유를 집계합니다. candidate는 실제 견적 호환성 PASS가 아닙니다.",
+    "새 파서로 해결될 가능성은 원문 재파싱 결과의 비교이며 DB 업데이트 승인이나 검증된 사실이 아닙니다.",
+    "현 파서가 추출하지 못한 항목은 원문 누락과 파서 미지원 중 무엇인지 자동으로 단정할 수 없습니다.",
+    "excluded 제품을 자동으로 candidate로 승격시키지 않습니다.",
+    "품목명, 제품 ID, 상세 원문, 상품 URL, 사용자 정보 및 인증정보는 출력하지 않습니다.",
+    "Firestore 데이터는 읽기만 하며 생성/갱신/삭제 기능이 없습니다."
+  ]
+}
