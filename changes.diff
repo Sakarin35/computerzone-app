@@ -1,0 +1,469 @@
+diff --git a/app/quote/page.tsx b/app/quote/page.tsx
+index 1c6fa05..240fe9b 100644
+--- a/app/quote/page.tsx
++++ b/app/quote/page.tsx
+@@ -1,6 +1,6 @@
+ "use client"
+ 
+-import { useState, useEffect, useRef, useMemo, Suspense } from "react"
++import { useState, useEffect, useLayoutEffect, useRef, useMemo, Suspense } from "react"
+ import { useSearchParams, useRouter } from "next/navigation"
+ import { Button } from "@/components/ui/button"
+ import { Minus, Plus, ArrowLeft, Save, Share, Trash, Edit, Camera, Brain, RefreshCw } from "lucide-react"
+@@ -46,6 +46,7 @@ interface QuoteItem {
+   quantity: number
+   price: number
+   image?: string
++  specs?: string
+ }
+ 
+ interface SavedQuote {
+@@ -281,6 +282,7 @@ function QuotePageContent() {
+                     name: component.name,
+                     price: component.price,
+                     image: component.image,
++                    specs: typeof component.specs === "string" ? component.specs : "",
+                     category: category,
+                   },
+                 ]),
+@@ -320,6 +322,7 @@ function QuotePageContent() {
+                 quantity: 1,
+                 price: Number(component.price) || 0,
+                 image: component.image || "/placeholder.svg",
++                specs: typeof component.specs === "string" ? component.specs : "",
+               }
+             })
+             .filter(Boolean) as QuoteItem[]
+@@ -368,6 +371,7 @@ function QuotePageContent() {
+                 quantity: 1,
+                 price: Number(component.price) || 0,
+                 image: component.image || "/placeholder.svg",
++                specs: typeof component.specs === "string" ? component.specs : "",
+               }
+             })
+             .filter(Boolean) as QuoteItem[]
+@@ -408,6 +412,7 @@ function QuotePageContent() {
+             quantity: 1,
+             price: Number(component.price) || 0,
+             image: component.image || "/placeholder.svg",
++            specs: typeof component.specs === "string" ? component.specs : "",
+           }
+         })
+         .filter(Boolean) as QuoteItem[]
+@@ -441,6 +446,7 @@ function QuotePageContent() {
+   const [isAnalyzing, setIsAnalyzing] = useState(false)
+   const [analysisError, setAnalysisError] = useState<string | null>(null)
+   const [verificationResult, setVerificationResult] = useState<QuoteVerification | null>(null)
++  const analysisRequestRef = useRef<AbortController | null>(null)
+ 
+   // 견적서 요소에 대한 ref 추가
+   const quoteRef = useRef<HTMLDivElement>(null)
+@@ -480,12 +486,19 @@ function QuotePageContent() {
+     fetchQuoteName()
+   }, [searchParams])
+ 
+-  // 견적이 변경될 때마다 분석 초기화
+-  useEffect(() => {
++  // 견적/요청 조건이 변경되면 이전 응답이 새 견적에 표시되지 않도록 취소한다.
++  // 화면이 갱신되기 전 무효화하며, 서버가 취소를 무시해도 응답 반영을 차단한다.
++  const analysisContext = searchParams.toString()
++  useLayoutEffect(() => {
+     setAnalysis(null)
+     setAnalysisError(null)
+     setVerificationResult(null)
+-  }, [items])
++    setIsAnalyzing(false)
++    return () => {
++      analysisRequestRef.current?.abort()
++      analysisRequestRef.current = null
++    }
++  }, [items, analysisContext, user?.uid])
+ 
+   const handleQuantityChange = (index: number, change: number) => {
+     setItems((current) =>
+@@ -521,13 +534,19 @@ function QuotePageContent() {
+       setAnalysisError(`Firestore 문서 ID가 없는 부품 ${missingIds.length}개: ${missingIds.map(item => categoryNames[item.category] || item.category).join(", ")}. 부품 DB에서 다시 선택해 주세요.`)
+       return
+     }
++    analysisRequestRef.current?.abort()
++    const request = new AbortController()
++    analysisRequestRef.current = request
++    const isCurrent = () => analysisRequestRef.current === request && !request.signal.aborted
+     setIsAnalyzing(true)
++    setAnalysis(null)
+     setAnalysisError(null)
+     setVerificationResult(null)
+ 
+     try {
+       const response = await fetch("/api/analyze-quote", {
+         method: "POST",
++        signal: request.signal,
+         headers: {
+           "Content-Type": "application/json",
+         },
+@@ -538,6 +557,7 @@ function QuotePageContent() {
+             name: item.name,
+             price: item.price,
+             quantity: item.quantity,
++            specs: item.specs || "",
+           })),
+           totalPrice,
+           purpose: searchParams.get("purpose") || "",
+@@ -549,6 +569,7 @@ function QuotePageContent() {
+       })
+ 
+       const result = await response.json()
++      if (!isCurrent()) return
+       // pass 여부와 관계없이 서버 검증 보고서를 보존한다.
+       if (result.verification) setVerificationResult(result.verification as QuoteVerification)
+       if (!response.ok) {
+@@ -562,10 +583,14 @@ function QuotePageContent() {
+         setAnalysisError(result.error || "분석 중 오류가 발생했습니다.")
+       }
+     } catch (error) {
++      if (!isCurrent()) return
+       console.error("견적 분석 오류:", error)
+       setAnalysisError(error instanceof Error ? error.message : "견적 분석 실패")
+     } finally {
+-      setIsAnalyzing(false)
++      if (isCurrent()) {
++        analysisRequestRef.current = null
++        setIsAnalyzing(false)
++      }
+     }
+   }
+ 
+@@ -1123,7 +1148,7 @@ function QuotePageContent() {
+                         ]))
+                         downloadBuildExperimentRecord(makeBuildExperimentRecord({
+                           verification: verificationResult, parts:chosenParts, origin:'quote',
+-                          scenario:{purpose:searchParams.get('purpose') || '',budget:searchParams.get('budget') || '',size:searchParams.get('size') || ''},
++                          scenario:{purpose:searchParams.get('purpose') || '',budget:searchParams.get('budget') || '',size:searchParams.get('size') || '',ramMin:searchParams.get('ramMin') || '',ssdMin:searchParams.get('ssdMin') || ''},
+                         }))
+                       }}>
+                       논문 실험용 검증 기록 JSON 저장
+diff --git a/app/recommend-result/page.tsx b/app/recommend-result/page.tsx
+index 0fa4c39..4ff43e8 100644
+--- a/app/recommend-result/page.tsx
++++ b/app/recommend-result/page.tsx
+@@ -14,11 +14,11 @@ import { findCpuBenchmark, findGpuBenchmark, findSsdBenchmark, findMemoryBenchma
+ import { getMbSocket } from "@/lib/get-mb-socket"
+ import { CompatibilityFlowDiagram } from "@/components/compatibility-flow-diagram"
+ import { getPurposeLabel, getBudgetLabel, getBrandLabel, getDesignLabel, getPerformanceLabel, getSizeLabel } from "@/lib/survey-labels"
+-import { calculatePowerRequirement, generateCoolerRecommendation, type CompatibilityResult } from "@/lib/compatibility-checker"
++import { calculatePowerRequirement, generateCoolerRecommendation } from "@/lib/compatibility-checker"
+ import { recommendFromPresets } from "@/lib/preset-based-recommender"
+ import { validateRecommendedBuild, budgetLimit } from "@/lib/recommendation-build-validator"
+ import { getRamCapacityGb, getSsdCapacityGb } from "@/lib/requirement-capacity"
+-import { summarizeBuildVerification, BUILD_ASSEMBLY_NOTICE } from "@/lib/build-verification-presentation"
++import { summarizeBuildVerification, BUILD_ASSEMBLY_NOTICE, distinctIssueDescription, getVerificationIssueView } from "@/lib/build-verification-presentation"
+ import { VerificationNextSteps } from "@/components/verification-next-steps"
+ import { makeBuildExperimentRecord, downloadBuildExperimentRecord } from "@/lib/build-experiment-export"
+ 
+@@ -211,7 +211,7 @@ function RecommendResultContent() {
+   const [componentsLoaded, setComponentsLoaded] = useState(false)
+ 
+   // 호환성 체크 상태
+-  const [compatibilityResult, setCompatibilityResult] = useState<CompatibilityResult | null>(null)
++  const compatibilityResult = verification ? getVerificationIssueView(verification) : null
+ 
+   // AI 분석 상태
+   const [aiAnalysis, setAiAnalysis] = useState<AIAnalysisResult | null>(null)
+@@ -414,28 +414,8 @@ function RecommendResultContent() {
+             총가격: totalPrice
+           })
+ 
+-          // Firestore 기준의 결정적 규격 검사. API 오류 시 검증을 성공으로 간주하지 않는다.
+-          try {
+-            const res = await fetch("/api/compatibility-check", {
+-              method: "POST",
+-              headers: { "Content-Type": "application/json" },
+-              body: JSON.stringify({ components: trusted, budget, size, purpose, ramMin, ssdMin }),
+-            })
+-            if (res.ok) {
+-              const compatResult = await res.json()
+-              setCompatibilityResult(compatResult)
+-            } else {
+-              throw new Error("API 응답 오류")
+-            }
+-          } catch (error) {
+-            console.error("호환성 조회 실패",error)
+-            const issue = (message:string) => ({level:"info" as const,category:"검증",title:message,description:message,affected:[]})
+-            setCompatibilityResult({
+-              isCompatible: verified.status === "pass",
+-              issues:verified.errors.map((message:string)=>({...issue(message),level:"critical" as const})),
+-              warnings:[],info:verified.unverified.map(issue),
+-            })
+-          }
++          // 전문가 분석의 규격 카드는 동일한 최종 검증 응답(verification)에서 파생한다.
++          // 별도의 /api/compatibility-check 재조회로 상·하단 판정이 달라지지 않도록 한다.
+ 
+           // AI 분석도 요청
+           requestAIAnalysis(trusted)
+@@ -496,6 +476,7 @@ function RecommendResultContent() {
+           price: component.price,
+           image: component.image || "/placeholder.svg",
+           description: component.description || component.specs || "상세 정보가 없습니다.",
++          specs: component.specs || "",
+           rank: 1,
+         }
+         return acc
+@@ -520,7 +501,7 @@ function RecommendResultContent() {
+           .filter(([_, component]) => component !== null && component !== undefined)
+           .map(([category, component]) => [
+             category,
+-            { id: component!.id, name: component!.name, price: component!.price, image: component!.image, category: category },
++            { id: component!.id, name: component!.name, price: component!.price, image: component!.image, category: category, specs: component!.specs || "" },
+           ]),
+       )
+ 
+@@ -548,7 +529,7 @@ function RecommendResultContent() {
+     const savedComponents = await saveRecommendedQuote()
+ 
+     if (savedComponents) {
+-      router.push(`/quote?source=recommend&purpose=${encodeURIComponent(purpose)}&budget=${encodeURIComponent(budget)}&size=${encodeURIComponent(size)}`)
++      router.push(`/quote?source=recommend&purpose=${encodeURIComponent(purpose)}&budget=${encodeURIComponent(budget)}&size=${encodeURIComponent(size)}&ramMin=${encodeURIComponent(ramMin)}&ssdMin=${encodeURIComponent(ssdMin)}`)
+     } else {
+       alert("견적 저장에 실패했습니다. 다시 시도해주세요.")
+     }
+@@ -681,7 +662,7 @@ function RecommendResultContent() {
+                     if (!actualComponents) return
+                     downloadBuildExperimentRecord(makeBuildExperimentRecord({
+                       verification, parts:actualComponents, origin:'recommend-result',
+-                      scenario:{purpose,budget,size},
++                      scenario:{purpose,budget,size,ramMin,ssdMin},
+                     }))
+                   }}>
+                   논문 실험용 검증 기록 JSON 저장
+@@ -845,13 +826,15 @@ function RecommendResultContent() {
+                       {/* 치명적 문제 */}
+                       {compatibilityResult.issues.length > 0 && (
+                         <div className="space-y-3 mb-4">
+-                          {compatibilityResult.issues.map((issue, idx) => (
+-                            <div key={idx} className="bg-red-500/20 border border-red-400/50 rounded-lg p-4">
++                          {compatibilityResult.issues.map((issue) => (
++                            <div key={issue.id} className="bg-red-500/20 border border-red-400/50 rounded-lg p-4">
+                               <div className="flex items-start gap-3">
+                                 <AlertCircle className="w-5 h-5 text-red-300 flex-shrink-0 mt-0.5" />
+                                 <div className="flex-1">
+                                   <div className="font-bold text-red-200 mb-1">{issue.title}</div>
+-                                  <div className="text-sm text-red-100 mb-2">{issue.description}</div>
++                                  {distinctIssueDescription(issue.title, issue.description) && (
++                                    <div className="text-sm text-red-100 mb-2">{issue.description}</div>
++                                  )}
+                                   <div className="text-xs text-red-300">
+                                     영향: {issue.affected.join(", ")}
+                                   </div>
+@@ -865,13 +848,15 @@ function RecommendResultContent() {
+                       {/* 경고 */}
+                       {compatibilityResult.warnings.length > 0 && (
+                         <div className="space-y-2 mb-4">
+-                          {compatibilityResult.warnings.map((warning, idx) => (
+-                            <div key={idx} className="bg-orange-500/20 border border-orange-400/50 rounded-lg p-3">
++                          {compatibilityResult.warnings.map((warning) => (
++                            <div key={warning.id} className="bg-orange-500/20 border border-orange-400/50 rounded-lg p-3">
+                               <div className="flex items-start gap-3">
+                                 <AlertCircle className="w-4 h-4 text-orange-300 flex-shrink-0 mt-0.5" />
+                                 <div className="flex-1">
+                                   <div className="font-semibold text-orange-200 text-sm mb-1">{warning.title}</div>
+-                                  <div className="text-xs text-orange-100">{warning.description}</div>
++                                  {distinctIssueDescription(warning.title, warning.description) && (
++                                    <div className="text-xs text-orange-100">{warning.description}</div>
++                                  )}
+                                 </div>
+                               </div>
+                             </div>
+@@ -882,13 +867,15 @@ function RecommendResultContent() {
+                       {/* 정보 */}
+                       {(compatibilityResult.info ?? []).length > 0 && (
+                         <div className="space-y-2">
+-                          {(compatibilityResult.info ?? []).map((info, idx) => (
+-                            <div key={idx} className="bg-blue-500/20 border border-blue-400/50 rounded-lg p-3">
++                          {(compatibilityResult.info ?? []).map((info) => (
++                            <div key={info.id} className="bg-blue-500/20 border border-blue-400/50 rounded-lg p-3">
+                               <div className="flex items-start gap-3">
+                                 <Info className="w-4 h-4 text-blue-300 flex-shrink-0 mt-0.5" />
+                                 <div className="flex-1">
+                                   <div className="font-semibold text-blue-200 text-sm mb-1">{info.title}</div>
+-                                  <div className="text-xs text-blue-100">{info.description}</div>
++                                  {distinctIssueDescription(info.title, info.description) && (
++                                    <div className="text-xs text-blue-100">{info.description}</div>
++                                  )}
+                                 </div>
+                               </div>
+                             </div>
+@@ -962,7 +949,7 @@ function RecommendResultContent() {
+                     <div className="bg-white/5 p-4 rounded-lg border border-yellow-500/30">
+                       <h4 className="font-semibold text-white mb-2 flex items-center">
+                         <Zap className="w-5 h-5 text-yellow-400 mr-2" />
+-                        권장 파워
++                        권장 파워 (기존 추정값)
+                       </h4>
+                       {aiAnalysis.powerRecommendation ? (
+                         <div>
+@@ -972,6 +959,7 @@ function RecommendResultContent() {
+                           <p className="text-gray-400 text-xs mt-1">
+                             {aiAnalysis.powerRecommendation.calculation}
+                           </p>
++                          <p className="text-gray-400 text-xs mt-1">기존 전력 계산 로직의 참고 추정이며 시스템 전체 최대 전력 검증 결과가 아닙니다.</p>
+                         </div>
+                       ) : (
+                         <p className="text-yellow-300 text-sm">전력 정보 없음</p>
+diff --git a/lib/build-experiment-export.ts b/lib/build-experiment-export.ts
+index c4a8ed1..b8a01a2 100644
+--- a/lib/build-experiment-export.ts
++++ b/lib/build-experiment-export.ts
+@@ -4,7 +4,7 @@ export interface ExportPart { name?: string; price?: number }
+ export interface ExperimentExportOptions {
+   verification: ReportVerification & {price?: {total?:number;withinBudget?:boolean|null}}
+   parts: Record<string, ExportPart>
+-  scenario: {purpose: string; budget: string; size?: string}
++  scenario: {purpose: string; budget: string; size?: string; ramMin?: string; ssdMin?: string}
+   origin: 'recommend-result' | 'quote'
+   capturedAt?: string
+ }
+@@ -19,7 +19,7 @@ export function makeBuildExperimentRecord(options: ExperimentExportOptions) {
+     capturedAt: options.capturedAt || new Date().toISOString(),
+     verifiedAt: verification.verifiedAt || null,
+     origin,
+-    scenario: {purpose:scenario.purpose, budget:scenario.budget, size:scenario.size || ''},
++    scenario: {purpose:scenario.purpose, budget:scenario.budget, size:scenario.size || '', ramMin:scenario.ramMin || '', ssdMin:scenario.ssdMin || ''},
+     components: slots.filter(slot => parts[slot]).map(slot => ({
+       slot, name: String(parts[slot].name || ''),
+       price: Number.isFinite(parts[slot].price) ? Number(parts[slot].price) : null,
+diff --git a/lib/build-verification-presentation.ts b/lib/build-verification-presentation.ts
+index 890f03b..7623442 100644
+--- a/lib/build-verification-presentation.ts
++++ b/lib/build-verification-presentation.ts
+@@ -16,7 +16,7 @@ export interface ReportVerification {
+   verifiedAt?: string
+ }
+ export const BUILD_ASSEMBLY_NOTICE =
+-  '본 결과는 제조사·판매처 공개 규격에 기초한 사전 검사입니다. 실제 조립에서는 케이블 간섭, 팬·HDD 케이지 배치, 제품 세부 모델 및 장착 방식에 따라 결과가 달라질 수 있습니다. 검사 통과는 실제 조립 성공을 보증하지 않습니다.'
++  '본 결과는 제조사·판매처 공개 규격에 기초한 사전 검사입니다. 실제 조립에서는 케이블 간섭, 팬·HDD 케이지 배치, 제품 세부 모델 및 장착 방식에 따라 결과가 달라질 수 있습니다. 검사 통과는 실제 조립 성공을 보증하지 않습니다. GPU 권장 파워 충족은 시스템 전체 최대 소비전력 검증을 의미하지 않습니다.'
+ 
+ export function summarizeBuildVerification(data: ReportVerification) {
+   const checks = data.compatibility?.checks || []
+@@ -43,3 +43,39 @@ export function summarizeBuildVerification(data: ReportVerification) {
+     assemblyGuaranteed: false as const,
+   }
+ }
++
++/** 제목과 내용이 같거나 설명이 없으면 제목만 표시한다. 다른 설명은 보존한다. */
++export function distinctIssueDescription(title: string, description?: string): string | null {
++  const body = description?.trim()
++  return body && body !== title.trim() ? description! : null
++}
++
++/** 동일 서버 검증 스냅샷의 검사 ID와 원문을 전문가 분석에서도 사용한다. */
++export function getVerificationIssueView(data: ReportVerification) {
++  type Issue = {id:string;level:'critical'|'warning'|'info';category:string;title:string;description:string;affected:string[]}
++  const issues:Issue[] = [], info:Issue[] = [], warnings:Issue[] = []
++  const seenIds = new Set<string>(), seenErrors = new Set<string>(), seenUnknown = new Set<string>()
++  const add = (id:string, level:'critical'|'info', message:string, affected:string[] = []) => {
++    if (seenIds.has(id)) return
++    seenIds.add(id)
++    const target = level === 'critical' ? issues : info
++    const seen = level === 'critical' ? seenErrors : seenUnknown
++    seen.add(message)
++    target.push({id,level,category:level === 'critical' ? '규격·데이터 검증' : '추가 규격 확인',title:message,description:message,affected})
++  }
++  for (const check of data.compatibility?.checks || []) {
++    if (check.status === 'fail' || check.status === 'unverified')
++      add(`check:${check.id}`, check.status === 'fail' ? 'critical' : 'info', check.detail, check.slots || [])
++  }
++  for (const [i,message] of (data.errors || []).entries())
++    if (!seenErrors.has(message)) add(`error:${i}`,'critical',message)
++  for (const [i,message] of (data.unverified || []).entries())
++    if (!seenUnknown.has(message)) add(`unknown:${i}`,'info',message)
++  for (const [i,check] of (data.dbChecks || []).entries()) {
++    if (!check.match) {
++      const message = `${check.category || '부품'}: ${check.reason || 'DB 불일치'}`
++      if (!seenErrors.has(message)) add(`db:${i}`,'critical',message)
++    }
++  }
++  return {isCompatible:summarizeBuildVerification(data).status === 'pass',issues,warnings,info}
++}
+diff --git a/lib/engineering-compatibility.ts b/lib/engineering-compatibility.ts
+index 80da2c4..2c05c69 100644
+--- a/lib/engineering-compatibility.ts
++++ b/lib/engineering-compatibility.ts
+@@ -198,7 +198,7 @@ export function checkEngineeringCompatibility(
+   if (parts.vga && parts.power) {
+     if (positive(psu.psuWatt) && positive(gpu.gpuRecommendedPsuW)) {
+       record('gpu-psu-watt', ['vga','power'], psu.psuWatt >= gpu.gpuRecommendedPsuW ? 'pass' : 'fail',
+-        `파워 ${psu.psuWatt}W / GPU 제조사 권장 파워 ${gpu.gpuRecommendedPsuW}W`)
++        `파워 ${psu.psuWatt}W / GPU 제조사 권장 파워 ${gpu.gpuRecommendedPsuW}W (GPU 권장 정격 기준만 비교; 시스템 전체 최대 전력 미검증)`)
+     } else record('gpu-psu-watt', ['vga','power'], 'unverified', '정격 파워/해당 GPU 권장 파워 기준 미확인(임의 전력 추정 금지)')
+     // GPU 보조전원은 명시적 요구 여부 및 독립 PSU 공급 케이블 수가 있어야 판정.
+     // 명칭이 비슷한 12VHPWR/12V-2x6이나 변환 어댑터는 임의로 동등하다고 보지 않는다.
+diff --git a/lib/preset-based-recommender.ts b/lib/preset-based-recommender.ts
+index 1401bc8..a448d26 100644
+--- a/lib/preset-based-recommender.ts
++++ b/lib/preset-based-recommender.ts
+@@ -12,19 +12,20 @@ interface ComponentMatch {
+ }
+ 
+ /** 제품 모델의 숫자+접미사가 같아야 한다. 'Ryzen 7' 같은 계열만으로 다른 CPU를 선택하지 않음. */
+-function isCpuModelMatch(wanted: string, actual: string): boolean {
++export function isCpuModelMatch(wanted: string, actual: string): boolean {
++  // 등급 숫자(라이젠7/울트라 5)를 SKU 숫자와 합치지 않는다.
++  // 다나와 표기(라이젠7-6세대 9800X3D, 코어i5-14세대 14600KF)도 지원한다.
+   const model = (text: string) => {
+-    const normalized = text.toLowerCase().replace(/\s+/g, "")
+-    const found = normalized.match(/(\d{3,5}(?:x3d|ks|kf|xt|x|g|f|k|t)?)(?![a-z0-9])/i)
+-    return found?.[1] || ""
++    const name = text.toLowerCase()
++    const ryzen = name.match(/(?:ryzen|라이젠)\s*([3579])(?:\s*-?\s*\d{1,2}\s*세대)?[\s-]*(\d{4}(?:x3d|xt|x|g|f|t)?)(?![a-z0-9])/i)
++    if (ryzen) return `ryzen${ryzen[1]}:${ryzen[2]}`
++    const ultra = name.match(/(?:ultra|울트라)\s*([3579])(?:\s*-?\s*\d{1,2}\s*세대)?[\s-]*(\d{3}(?:kf|k|f|t)?)(?![a-z0-9])/i)
++    if (ultra) return `ultra${ultra[1]}:${ultra[2]}`
++    const intel = name.match(/(?:^|[^a-z0-9]|core)i\s*([3579])(?:\s*-?\s*\d{1,2}\s*세대)?[\s-]*(\d{4,5}(?:ks|kf|k|f|t)?)(?![a-z0-9])/i)
++    return intel ? `corei${intel[1]}:${intel[2]}` : ""
+   }
+   const expected = model(wanted)
+-  if (!expected || model(actual) !== expected) return false
+-  const expectedIntel = /(?:intel|인텔|\bi[3579]|ultra|울트라)/i.test(wanted)
+-  const expectedAmd = /(?:ryzen|라이젠|amd)/i.test(wanted)
+-  if (expectedIntel && !/(?:intel|인텔|\bi[3579]|ultra|울트라)/i.test(actual)) return false
+-  if (expectedAmd && !/(?:ryzen|라이젠|amd)/i.test(actual)) return false
+-  return true
++  return Boolean(expected) && model(actual) === expected
+ }
+ 
+ function isGpuModelMatch(wanted: string, actual: string): boolean {
+@@ -224,8 +225,10 @@ export function matchComponentsFromPreset(
+   // 설명(description)은 부속품 안내가 섞여 있으므로 제품 유형 판단에 사용하지 않는다.
+   const filtered: Record<string, FirebaseComponentData[]> = {}
+   const categoryKeys: Record<string, BuildCategory> = {Cpu:'cpu',Vga:'vga','M.B':'mb',Memory:'memory',SSD:'ssd',Power:'power',Case:'case',Cooler:'cooler'}
++  let rankedCpus: ReturnType<typeof rankComponentsForRecommendation<FirebaseComponentData>> = []
+   for (const [key, items] of Object.entries(firebaseData)) {
+     const evaluated = rankComponentsForRecommendation(items, key)
++    if (key === "Cpu") rankedCpus = evaluated
+     filtered[key] = evaluated
+       .filter(item => isAutoRecommendationCandidate(item.component) && item.tier !== "excluded" && Number.isFinite(item.component.price) && item.component.price >= 10000 && (!categoryKeys[key] || isEligibleComponent(categoryKeys[key],item.component)))
+       .map(item => item.component)
+@@ -254,6 +257,23 @@ export function matchComponentsFromPreset(
+       .slice(0, 3)
+     console.log(`[v0] ❌ CPU 매칭 실패: ${preset.cpu}`)
+     console.log(`[v0] 최고 점수 3개:`, topCpus)
++    // 동일 모델만 단계별로 계측한다. 추가 DB 조회나 후보 정책 변경 없음.
++    const exactRaw = (firebaseData.Cpu || []).filter(c => isCpuModelMatch(preset.cpu, c.name))
++    const exactRanked = rankedCpus.filter(c => isCpuModelMatch(preset.cpu, c.component.name))
++    const eligibleScreen = exactRanked.filter(c => isAutoRecommendationCandidate(c.component))
++    const eligibleTier = eligibleScreen.filter(c => c.tier !== "excluded")
++    const eligiblePrice = eligibleTier.filter(c => Number.isFinite(c.component.price) && c.component.price >= 10000)
++    const eligibleType = eligiblePrice.filter(c => isEligibleComponent("cpu", c.component))
++    console.log("[4단계 CPU 매칭 진단]", {
++      preset: preset.id, wanted: preset.cpu, total: (firebaseData.Cpu || []).length,
++      exactRaw: exactRaw.length, exactRanked: exactRanked.length,
++      candidate: eligibleScreen.length, tier: eligibleTier.length, price: eligiblePrice.length,
++      eligible: eligibleType.length,
++      score50: eligibleType.filter(c => matchCpuName(preset.cpu, c.component.name) >= 50).length,
++      exactModelMatches: cpuMatches.length,
++      sameModel: exactRanked.map(c => ({id: c.component.id, name: c.component.name,
++        screening: c.component.catalogScreening?.status, tier: c.tier, price: c.component.price, score: matchCpuName(preset.cpu, c.component.name)})),
++    })
+     return null
+   }
+ 

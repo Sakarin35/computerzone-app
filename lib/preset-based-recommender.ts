@@ -12,19 +12,20 @@ interface ComponentMatch {
 }
 
 /** 제품 모델의 숫자+접미사가 같아야 한다. 'Ryzen 7' 같은 계열만으로 다른 CPU를 선택하지 않음. */
-function isCpuModelMatch(wanted: string, actual: string): boolean {
+export function isCpuModelMatch(wanted: string, actual: string): boolean {
+  // 등급 숫자(라이젠7/울트라 5)를 SKU 숫자와 합치지 않는다.
+  // 다나와 표기(라이젠7-6세대 9800X3D, 코어i5-14세대 14600KF)도 지원한다.
   const model = (text: string) => {
-    const normalized = text.toLowerCase().replace(/\s+/g, "")
-    const found = normalized.match(/(\d{3,5}(?:x3d|ks|kf|xt|x|g|f|k|t)?)(?![a-z0-9])/i)
-    return found?.[1] || ""
+    const name = text.toLowerCase()
+    const ryzen = name.match(/(?:ryzen|라이젠)\s*([3579])(?:\s*-?\s*\d{1,2}\s*세대)?[\s-]*(\d{4}(?:x3d|xt|x|g|f|t)?)(?![a-z0-9])/i)
+    if (ryzen) return `ryzen${ryzen[1]}:${ryzen[2]}`
+    const ultra = name.match(/(?:ultra|울트라)\s*([3579])(?:\s*-?\s*\d{1,2}\s*세대)?[\s-]*(\d{3}(?:kf|k|f|t)?)(?![a-z0-9])/i)
+    if (ultra) return `ultra${ultra[1]}:${ultra[2]}`
+    const intel = name.match(/(?:^|[^a-z0-9]|core)i\s*([3579])(?:\s*-?\s*\d{1,2}\s*세대)?[\s-]*(\d{4,5}(?:ks|kf|k|f|t)?)(?![a-z0-9])/i)
+    return intel ? `corei${intel[1]}:${intel[2]}` : ""
   }
   const expected = model(wanted)
-  if (!expected || model(actual) !== expected) return false
-  const expectedIntel = /(?:intel|인텔|\bi[3579]|ultra|울트라)/i.test(wanted)
-  const expectedAmd = /(?:ryzen|라이젠|amd)/i.test(wanted)
-  if (expectedIntel && !/(?:intel|인텔|\bi[3579]|ultra|울트라)/i.test(actual)) return false
-  if (expectedAmd && !/(?:ryzen|라이젠|amd)/i.test(actual)) return false
-  return true
+  return Boolean(expected) && model(actual) === expected
 }
 
 function isGpuModelMatch(wanted: string, actual: string): boolean {
@@ -224,8 +225,10 @@ export function matchComponentsFromPreset(
   // 설명(description)은 부속품 안내가 섞여 있으므로 제품 유형 판단에 사용하지 않는다.
   const filtered: Record<string, FirebaseComponentData[]> = {}
   const categoryKeys: Record<string, BuildCategory> = {Cpu:'cpu',Vga:'vga','M.B':'mb',Memory:'memory',SSD:'ssd',Power:'power',Case:'case',Cooler:'cooler'}
+  let rankedCpus: ReturnType<typeof rankComponentsForRecommendation<FirebaseComponentData>> = []
   for (const [key, items] of Object.entries(firebaseData)) {
     const evaluated = rankComponentsForRecommendation(items, key)
+    if (key === "Cpu") rankedCpus = evaluated
     filtered[key] = evaluated
       .filter(item => isAutoRecommendationCandidate(item.component) && item.tier !== "excluded" && Number.isFinite(item.component.price) && item.component.price >= 10000 && (!categoryKeys[key] || isEligibleComponent(categoryKeys[key],item.component)))
       .map(item => item.component)
@@ -254,6 +257,23 @@ export function matchComponentsFromPreset(
       .slice(0, 3)
     console.log(`[v0] ❌ CPU 매칭 실패: ${preset.cpu}`)
     console.log(`[v0] 최고 점수 3개:`, topCpus)
+    // 동일 모델만 단계별로 계측한다. 추가 DB 조회나 후보 정책 변경 없음.
+    const exactRaw = (firebaseData.Cpu || []).filter(c => isCpuModelMatch(preset.cpu, c.name))
+    const exactRanked = rankedCpus.filter(c => isCpuModelMatch(preset.cpu, c.component.name))
+    const eligibleScreen = exactRanked.filter(c => isAutoRecommendationCandidate(c.component))
+    const eligibleTier = eligibleScreen.filter(c => c.tier !== "excluded")
+    const eligiblePrice = eligibleTier.filter(c => Number.isFinite(c.component.price) && c.component.price >= 10000)
+    const eligibleType = eligiblePrice.filter(c => isEligibleComponent("cpu", c.component))
+    console.log("[4단계 CPU 매칭 진단]", {
+      preset: preset.id, wanted: preset.cpu, total: (firebaseData.Cpu || []).length,
+      exactRaw: exactRaw.length, exactRanked: exactRanked.length,
+      candidate: eligibleScreen.length, tier: eligibleTier.length, price: eligiblePrice.length,
+      eligible: eligibleType.length,
+      score50: eligibleType.filter(c => matchCpuName(preset.cpu, c.component.name) >= 50).length,
+      exactModelMatches: cpuMatches.length,
+      sameModel: exactRanked.map(c => ({id: c.component.id, name: c.component.name,
+        screening: c.component.catalogScreening?.status, tier: c.tier, price: c.component.price, score: matchCpuName(preset.cpu, c.component.name)})),
+    })
     return null
   }
 

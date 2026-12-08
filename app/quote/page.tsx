@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useRef, useMemo, Suspense } from "react"
+import { useState, useEffect, useLayoutEffect, useRef, useMemo, Suspense } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Minus, Plus, ArrowLeft, Save, Share, Trash, Edit, Camera, Brain, RefreshCw } from "lucide-react"
@@ -46,6 +46,7 @@ interface QuoteItem {
   quantity: number
   price: number
   image?: string
+  specs?: string
 }
 
 interface SavedQuote {
@@ -281,6 +282,7 @@ function QuotePageContent() {
                     name: component.name,
                     price: component.price,
                     image: component.image,
+                    specs: typeof component.specs === "string" ? component.specs : "",
                     category: category,
                   },
                 ]),
@@ -320,6 +322,7 @@ function QuotePageContent() {
                 quantity: 1,
                 price: Number(component.price) || 0,
                 image: component.image || "/placeholder.svg",
+                specs: typeof component.specs === "string" ? component.specs : "",
               }
             })
             .filter(Boolean) as QuoteItem[]
@@ -368,6 +371,7 @@ function QuotePageContent() {
                 quantity: 1,
                 price: Number(component.price) || 0,
                 image: component.image || "/placeholder.svg",
+                specs: typeof component.specs === "string" ? component.specs : "",
               }
             })
             .filter(Boolean) as QuoteItem[]
@@ -408,6 +412,7 @@ function QuotePageContent() {
             quantity: 1,
             price: Number(component.price) || 0,
             image: component.image || "/placeholder.svg",
+            specs: typeof component.specs === "string" ? component.specs : "",
           }
         })
         .filter(Boolean) as QuoteItem[]
@@ -441,6 +446,7 @@ function QuotePageContent() {
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [analysisError, setAnalysisError] = useState<string | null>(null)
   const [verificationResult, setVerificationResult] = useState<QuoteVerification | null>(null)
+  const analysisRequestRef = useRef<AbortController | null>(null)
 
   // 견적서 요소에 대한 ref 추가
   const quoteRef = useRef<HTMLDivElement>(null)
@@ -480,12 +486,19 @@ function QuotePageContent() {
     fetchQuoteName()
   }, [searchParams])
 
-  // 견적이 변경될 때마다 분석 초기화
-  useEffect(() => {
+  // 견적/요청 조건이 변경되면 이전 응답이 새 견적에 표시되지 않도록 취소한다.
+  // 화면이 갱신되기 전 무효화하며, 서버가 취소를 무시해도 응답 반영을 차단한다.
+  const analysisContext = searchParams.toString()
+  useLayoutEffect(() => {
     setAnalysis(null)
     setAnalysisError(null)
     setVerificationResult(null)
-  }, [items])
+    setIsAnalyzing(false)
+    return () => {
+      analysisRequestRef.current?.abort()
+      analysisRequestRef.current = null
+    }
+  }, [items, analysisContext, user?.uid])
 
   const handleQuantityChange = (index: number, change: number) => {
     setItems((current) =>
@@ -521,13 +534,19 @@ function QuotePageContent() {
       setAnalysisError(`Firestore 문서 ID가 없는 부품 ${missingIds.length}개: ${missingIds.map(item => categoryNames[item.category] || item.category).join(", ")}. 부품 DB에서 다시 선택해 주세요.`)
       return
     }
+    analysisRequestRef.current?.abort()
+    const request = new AbortController()
+    analysisRequestRef.current = request
+    const isCurrent = () => analysisRequestRef.current === request && !request.signal.aborted
     setIsAnalyzing(true)
+    setAnalysis(null)
     setAnalysisError(null)
     setVerificationResult(null)
 
     try {
       const response = await fetch("/api/analyze-quote", {
         method: "POST",
+        signal: request.signal,
         headers: {
           "Content-Type": "application/json",
         },
@@ -538,6 +557,7 @@ function QuotePageContent() {
             name: item.name,
             price: item.price,
             quantity: item.quantity,
+            specs: item.specs || "",
           })),
           totalPrice,
           purpose: searchParams.get("purpose") || "",
@@ -549,6 +569,7 @@ function QuotePageContent() {
       })
 
       const result = await response.json()
+      if (!isCurrent()) return
       // pass 여부와 관계없이 서버 검증 보고서를 보존한다.
       if (result.verification) setVerificationResult(result.verification as QuoteVerification)
       if (!response.ok) {
@@ -562,10 +583,14 @@ function QuotePageContent() {
         setAnalysisError(result.error || "분석 중 오류가 발생했습니다.")
       }
     } catch (error) {
+      if (!isCurrent()) return
       console.error("견적 분석 오류:", error)
       setAnalysisError(error instanceof Error ? error.message : "견적 분석 실패")
     } finally {
-      setIsAnalyzing(false)
+      if (isCurrent()) {
+        analysisRequestRef.current = null
+        setIsAnalyzing(false)
+      }
     }
   }
 
@@ -1123,7 +1148,7 @@ function QuotePageContent() {
                         ]))
                         downloadBuildExperimentRecord(makeBuildExperimentRecord({
                           verification: verificationResult, parts:chosenParts, origin:'quote',
-                          scenario:{purpose:searchParams.get('purpose') || '',budget:searchParams.get('budget') || '',size:searchParams.get('size') || ''},
+                          scenario:{purpose:searchParams.get('purpose') || '',budget:searchParams.get('budget') || '',size:searchParams.get('size') || '',ramMin:searchParams.get('ramMin') || '',ssdMin:searchParams.get('ssdMin') || ''},
                         }))
                       }}>
                       논문 실험용 검증 기록 JSON 저장

@@ -14,11 +14,11 @@ import { findCpuBenchmark, findGpuBenchmark, findSsdBenchmark, findMemoryBenchma
 import { getMbSocket } from "@/lib/get-mb-socket"
 import { CompatibilityFlowDiagram } from "@/components/compatibility-flow-diagram"
 import { getPurposeLabel, getBudgetLabel, getBrandLabel, getDesignLabel, getPerformanceLabel, getSizeLabel } from "@/lib/survey-labels"
-import { calculatePowerRequirement, generateCoolerRecommendation, type CompatibilityResult } from "@/lib/compatibility-checker"
+import { calculatePowerRequirement, generateCoolerRecommendation } from "@/lib/compatibility-checker"
 import { recommendFromPresets } from "@/lib/preset-based-recommender"
 import { validateRecommendedBuild, budgetLimit } from "@/lib/recommendation-build-validator"
 import { getRamCapacityGb, getSsdCapacityGb } from "@/lib/requirement-capacity"
-import { summarizeBuildVerification, BUILD_ASSEMBLY_NOTICE } from "@/lib/build-verification-presentation"
+import { summarizeBuildVerification, BUILD_ASSEMBLY_NOTICE, distinctIssueDescription, getVerificationIssueView } from "@/lib/build-verification-presentation"
 import { VerificationNextSteps } from "@/components/verification-next-steps"
 import { makeBuildExperimentRecord, downloadBuildExperimentRecord } from "@/lib/build-experiment-export"
 
@@ -211,7 +211,7 @@ function RecommendResultContent() {
   const [componentsLoaded, setComponentsLoaded] = useState(false)
 
   // 호환성 체크 상태
-  const [compatibilityResult, setCompatibilityResult] = useState<CompatibilityResult | null>(null)
+  const compatibilityResult = verification ? getVerificationIssueView(verification) : null
 
   // AI 분석 상태
   const [aiAnalysis, setAiAnalysis] = useState<AIAnalysisResult | null>(null)
@@ -414,28 +414,8 @@ function RecommendResultContent() {
             총가격: totalPrice
           })
 
-          // Firestore 기준의 결정적 규격 검사. API 오류 시 검증을 성공으로 간주하지 않는다.
-          try {
-            const res = await fetch("/api/compatibility-check", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ components: trusted, budget, size, purpose, ramMin, ssdMin }),
-            })
-            if (res.ok) {
-              const compatResult = await res.json()
-              setCompatibilityResult(compatResult)
-            } else {
-              throw new Error("API 응답 오류")
-            }
-          } catch (error) {
-            console.error("호환성 조회 실패",error)
-            const issue = (message:string) => ({level:"info" as const,category:"검증",title:message,description:message,affected:[]})
-            setCompatibilityResult({
-              isCompatible: verified.status === "pass",
-              issues:verified.errors.map((message:string)=>({...issue(message),level:"critical" as const})),
-              warnings:[],info:verified.unverified.map(issue),
-            })
-          }
+          // 전문가 분석의 규격 카드는 동일한 최종 검증 응답(verification)에서 파생한다.
+          // 별도의 /api/compatibility-check 재조회로 상·하단 판정이 달라지지 않도록 한다.
 
           // AI 분석도 요청
           requestAIAnalysis(trusted)
@@ -496,6 +476,7 @@ function RecommendResultContent() {
           price: component.price,
           image: component.image || "/placeholder.svg",
           description: component.description || component.specs || "상세 정보가 없습니다.",
+          specs: component.specs || "",
           rank: 1,
         }
         return acc
@@ -520,7 +501,7 @@ function RecommendResultContent() {
           .filter(([_, component]) => component !== null && component !== undefined)
           .map(([category, component]) => [
             category,
-            { id: component!.id, name: component!.name, price: component!.price, image: component!.image, category: category },
+            { id: component!.id, name: component!.name, price: component!.price, image: component!.image, category: category, specs: component!.specs || "" },
           ]),
       )
 
@@ -548,7 +529,7 @@ function RecommendResultContent() {
     const savedComponents = await saveRecommendedQuote()
 
     if (savedComponents) {
-      router.push(`/quote?source=recommend&purpose=${encodeURIComponent(purpose)}&budget=${encodeURIComponent(budget)}&size=${encodeURIComponent(size)}`)
+      router.push(`/quote?source=recommend&purpose=${encodeURIComponent(purpose)}&budget=${encodeURIComponent(budget)}&size=${encodeURIComponent(size)}&ramMin=${encodeURIComponent(ramMin)}&ssdMin=${encodeURIComponent(ssdMin)}`)
     } else {
       alert("견적 저장에 실패했습니다. 다시 시도해주세요.")
     }
@@ -681,7 +662,7 @@ function RecommendResultContent() {
                     if (!actualComponents) return
                     downloadBuildExperimentRecord(makeBuildExperimentRecord({
                       verification, parts:actualComponents, origin:'recommend-result',
-                      scenario:{purpose,budget,size},
+                      scenario:{purpose,budget,size,ramMin,ssdMin},
                     }))
                   }}>
                   논문 실험용 검증 기록 JSON 저장
@@ -845,13 +826,15 @@ function RecommendResultContent() {
                       {/* 치명적 문제 */}
                       {compatibilityResult.issues.length > 0 && (
                         <div className="space-y-3 mb-4">
-                          {compatibilityResult.issues.map((issue, idx) => (
-                            <div key={idx} className="bg-red-500/20 border border-red-400/50 rounded-lg p-4">
+                          {compatibilityResult.issues.map((issue) => (
+                            <div key={issue.id} className="bg-red-500/20 border border-red-400/50 rounded-lg p-4">
                               <div className="flex items-start gap-3">
                                 <AlertCircle className="w-5 h-5 text-red-300 flex-shrink-0 mt-0.5" />
                                 <div className="flex-1">
                                   <div className="font-bold text-red-200 mb-1">{issue.title}</div>
-                                  <div className="text-sm text-red-100 mb-2">{issue.description}</div>
+                                  {distinctIssueDescription(issue.title, issue.description) && (
+                                    <div className="text-sm text-red-100 mb-2">{issue.description}</div>
+                                  )}
                                   <div className="text-xs text-red-300">
                                     영향: {issue.affected.join(", ")}
                                   </div>
@@ -865,13 +848,15 @@ function RecommendResultContent() {
                       {/* 경고 */}
                       {compatibilityResult.warnings.length > 0 && (
                         <div className="space-y-2 mb-4">
-                          {compatibilityResult.warnings.map((warning, idx) => (
-                            <div key={idx} className="bg-orange-500/20 border border-orange-400/50 rounded-lg p-3">
+                          {compatibilityResult.warnings.map((warning) => (
+                            <div key={warning.id} className="bg-orange-500/20 border border-orange-400/50 rounded-lg p-3">
                               <div className="flex items-start gap-3">
                                 <AlertCircle className="w-4 h-4 text-orange-300 flex-shrink-0 mt-0.5" />
                                 <div className="flex-1">
                                   <div className="font-semibold text-orange-200 text-sm mb-1">{warning.title}</div>
-                                  <div className="text-xs text-orange-100">{warning.description}</div>
+                                  {distinctIssueDescription(warning.title, warning.description) && (
+                                    <div className="text-xs text-orange-100">{warning.description}</div>
+                                  )}
                                 </div>
                               </div>
                             </div>
@@ -882,13 +867,15 @@ function RecommendResultContent() {
                       {/* 정보 */}
                       {(compatibilityResult.info ?? []).length > 0 && (
                         <div className="space-y-2">
-                          {(compatibilityResult.info ?? []).map((info, idx) => (
-                            <div key={idx} className="bg-blue-500/20 border border-blue-400/50 rounded-lg p-3">
+                          {(compatibilityResult.info ?? []).map((info) => (
+                            <div key={info.id} className="bg-blue-500/20 border border-blue-400/50 rounded-lg p-3">
                               <div className="flex items-start gap-3">
                                 <Info className="w-4 h-4 text-blue-300 flex-shrink-0 mt-0.5" />
                                 <div className="flex-1">
                                   <div className="font-semibold text-blue-200 text-sm mb-1">{info.title}</div>
-                                  <div className="text-xs text-blue-100">{info.description}</div>
+                                  {distinctIssueDescription(info.title, info.description) && (
+                                    <div className="text-xs text-blue-100">{info.description}</div>
+                                  )}
                                 </div>
                               </div>
                             </div>
@@ -962,7 +949,7 @@ function RecommendResultContent() {
                     <div className="bg-white/5 p-4 rounded-lg border border-yellow-500/30">
                       <h4 className="font-semibold text-white mb-2 flex items-center">
                         <Zap className="w-5 h-5 text-yellow-400 mr-2" />
-                        권장 파워
+                        권장 파워 (기존 추정값)
                       </h4>
                       {aiAnalysis.powerRecommendation ? (
                         <div>
@@ -972,6 +959,7 @@ function RecommendResultContent() {
                           <p className="text-gray-400 text-xs mt-1">
                             {aiAnalysis.powerRecommendation.calculation}
                           </p>
+                          <p className="text-gray-400 text-xs mt-1">기존 전력 계산 로직의 참고 추정이며 시스템 전체 최대 전력 검증 결과가 아닙니다.</p>
                         </div>
                       ) : (
                         <p className="text-yellow-300 text-sm">전력 정보 없음</p>

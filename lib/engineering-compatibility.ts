@@ -198,7 +198,7 @@ export function checkEngineeringCompatibility(
   if (parts.vga && parts.power) {
     if (positive(psu.psuWatt) && positive(gpu.gpuRecommendedPsuW)) {
       record('gpu-psu-watt', ['vga','power'], psu.psuWatt >= gpu.gpuRecommendedPsuW ? 'pass' : 'fail',
-        `파워 ${psu.psuWatt}W / GPU 제조사 권장 파워 ${gpu.gpuRecommendedPsuW}W`)
+        `파워 ${psu.psuWatt}W / GPU 제조사 권장 파워 ${gpu.gpuRecommendedPsuW}W (GPU 권장 정격 기준만 비교; 시스템 전체 최대 전력 미검증)`)
     } else record('gpu-psu-watt', ['vga','power'], 'unverified', '정격 파워/해당 GPU 권장 파워 기준 미확인(임의 전력 추정 금지)')
     // GPU 보조전원은 명시적 요구 여부 및 독립 PSU 공급 케이블 수가 있어야 판정.
     // 명칭이 비슷한 12VHPWR/12V-2x6이나 변환 어댑터는 임의로 동등하다고 보지 않는다.

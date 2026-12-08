@@ -4,7 +4,7 @@ export interface ExportPart { name?: string; price?: number }
 export interface ExperimentExportOptions {
   verification: ReportVerification & {price?: {total?:number;withinBudget?:boolean|null}}
   parts: Record<string, ExportPart>
-  scenario: {purpose: string; budget: string; size?: string}
+  scenario: {purpose: string; budget: string; size?: string; ramMin?: string; ssdMin?: string}
   origin: 'recommend-result' | 'quote'
   capturedAt?: string
 }
@@ -19,7 +19,7 @@ export function makeBuildExperimentRecord(options: ExperimentExportOptions) {
     capturedAt: options.capturedAt || new Date().toISOString(),
     verifiedAt: verification.verifiedAt || null,
     origin,
-    scenario: {purpose:scenario.purpose, budget:scenario.budget, size:scenario.size || ''},
+    scenario: {purpose:scenario.purpose, budget:scenario.budget, size:scenario.size || '', ramMin:scenario.ramMin || '', ssdMin:scenario.ssdMin || ''},
     components: slots.filter(slot => parts[slot]).map(slot => ({
       slot, name: String(parts[slot].name || ''),
       price: Number.isFinite(parts[slot].price) ? Number(parts[slot].price) : null,

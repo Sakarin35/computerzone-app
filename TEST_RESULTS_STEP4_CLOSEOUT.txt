@@ -1,0 +1,687 @@
+TAP version 13
+# Subtest: 정확한 CPU 모델 매칭: 라이젠7 9800X3D
+ok 1 - 정확한 CPU 모델 매칭: 라이젠7 9800X3D
+  ---
+  duration_ms: 1.54939
+  type: 'test'
+  ...
+# Subtest: 정확한 CPU 모델 매칭: 라이젠5 9600X
+ok 2 - 정확한 CPU 모델 매칭: 라이젠5 9600X
+  ---
+  duration_ms: 0.203641
+  type: 'test'
+  ...
+# Subtest: 정확한 CPU 모델 매칭: 라이젠7 7800X3D
+ok 3 - 정확한 CPU 모델 매칭: 라이젠7 7800X3D
+  ---
+  duration_ms: 0.146196
+  type: 'test'
+  ...
+# Subtest: 정확한 CPU 모델 매칭: 라이젠5 7500X3D
+ok 4 - 정확한 CPU 모델 매칭: 라이젠5 7500X3D
+  ---
+  duration_ms: 0.11495
+  type: 'test'
+  ...
+# Subtest: 정확한 CPU 모델 매칭: 라이젠5 7500F
+ok 5 - 정확한 CPU 모델 매칭: 라이젠5 7500F
+  ---
+  duration_ms: 0.18952
+  type: 'test'
+  ...
+# Subtest: 정확한 CPU 모델 매칭: i5-14600KF
+ok 6 - 정확한 CPU 모델 매칭: i5-14600KF
+  ---
+  duration_ms: 0.526659
+  type: 'test'
+  ...
+# Subtest: 정확한 CPU 모델 매칭: 울트라 5 245K
+ok 7 - 정확한 CPU 모델 매칭: 울트라 5 245K
+  ---
+  duration_ms: 0.220997
+  type: 'test'
+  ...
+# Subtest: 모든 기존 CPU 프리셋의 자기 모델 식별 및 다른 모델 거부
+ok 8 - 모든 기존 CPU 프리셋의 자기 모델 식별 및 다른 모델 거부
+  ---
+  duration_ms: 12.020375
+  type: 'test'
+  ...
+# Subtest: 실제 프리셋 경로에서 적격 AMD CPU는 이름 매칭 단계 통과, 미확인/누락/가격 미달은 차단
+ok 9 - 실제 프리셋 경로에서 적격 AMD CPU는 이름 매칭 단계 통과, 미확인/누락/가격 미달은 차단
+  ---
+  duration_ms: 5.688117
+  type: 'test'
+  ...
+# Subtest: 동일 경고 제목·본문 또는 빈 설명은 한 번만, 다른 설명은 유지
+ok 10 - 동일 경고 제목·본문 또는 빈 설명은 한 번만, 다른 설명은 유지
+  ---
+  duration_ms: 1.100406
+  type: 'test'
+  ...
+# Subtest: GPU 권장 PSU 충족은 해당 검사 범위의 pass일 뿐 전체 전력 검증 아님; 부족 fail, 누락 unverified
+ok 11 - GPU 권장 PSU 충족은 해당 검사 범위의 pass일 뿐 전체 전력 검증 아님; 부족 fail, 누락 unverified
+  ---
+  duration_ms: 1.210889
+  type: 'test'
+  ...
+# Subtest: 실제 예산 정책: mid-b 2243560 거부, 1960110 허용; 폴백은 원래 상한 전달
+ok 12 - 실제 예산 정책: mid-b 2243560 거부, 1960110 허용; 폴백은 원래 상한 전달
+  ---
+  duration_ms: 13.491468
+  type: 'test'
+  ...
+# Subtest: 견적서 이동·재검증의 용량 조건 및 원문 specs 보존
+ok 13 - 견적서 이동·재검증의 용량 조건 및 원문 specs 보존
+  ---
+  duration_ms: 8.256573
+  type: 'test'
+  ...
+# Subtest: 견적 변경 후 이전 분석 응답이 새 상태를 덮어쓰지 않음 (취소 무시 응답 모의)
+ok 14 - 견적 변경 후 이전 분석 응답이 새 상태를 덮어쓰지 않음 (취소 무시 응답 모의)
+  ---
+  duration_ms: 80.439346
+  type: 'test'
+  ...
+# Subtest: 동일 서버 응답의 검사 ID를 기준으로 전문가 분석을 만들고 미확인·충돌을 구분
+ok 15 - 동일 서버 응답의 검사 ID를 기준으로 전문가 분석을 만들고 미확인·충돌을 구분
+  ---
+  duration_ms: 1.05516
+  type: 'test'
+  ...
+# Subtest: 동일 8개 모의 DB로 추천 → 견적서 API 판정 일치 (mid-d)
+ok 16 - 동일 8개 모의 DB로 추천 → 견적서 API 판정 일치 (mid-d)
+  ---
+  duration_ms: 40.61165
+  type: 'test'
+  ...
+# Subtest: 동일 8개 모의 DB로 추천 → 견적서 API 판정 일치 (high)
+ok 17 - 동일 8개 모의 DB로 추천 → 견적서 API 판정 일치 (high)
+  ---
+  duration_ms: 20.8879
+  type: 'test'
+  ...
+# Subtest: 감사 보고서에 제품명/가격/문서 ID가 들어가지 않음
+ok 18 - 감사 보고서에 제품명/가격/문서 ID가 들어가지 않음
+  ---
+  duration_ms: 1.365137
+  type: 'test'
+  ...
+# Subtest: 누락된 분류 상태는 후보 승격 없이 별도 집계
+ok 19 - 누락된 분류 상태는 후보 승격 없이 별도 집계
+  ---
+  duration_ms: 0.227466
+  type: 'test'
+  ...
+# Subtest: 중복 ID 및 8개 미완성 보고서는 거부
+ok 20 - 중복 ID 및 8개 미완성 보고서는 거부
+  ---
+  duration_ms: 0.512468
+  type: 'test'
+  ...
+# Subtest: CLI는 확인 플래그 없으면 인증/조회 전에 거부
+ok 21 - CLI는 확인 플래그 없으면 인증/조회 전에 거부
+  ---
+  duration_ms: 55.784624
+  type: 'test'
+  ...
+# Subtest: CLI 오프라인 집계는 8개 분류를 모두 출력
+ok 22 - CLI 오프라인 집계는 8개 분류를 모두 출력
+  ---
+  duration_ms: 51.033537
+  type: 'test'
+  ...
+# Subtest: 실DB 감시 도구는 쓰기·삭제 관련 메서드를 호출하지 않음
+ok 23 - 실DB 감시 도구는 쓰기·삭제 관련 메서드를 호출하지 않음
+  ---
+  duration_ms: 0.36598
+  type: 'test'
+  ...
+# [4단계 전체 조회] Cpu: 3개
+# [4단계 전체 조회] M.B: 3개
+# [4단계 전체 조회] Memory: 3개
+# [4단계 전체 조회] Vga: 3개
+# [4단계 전체 조회] SSD: 3개
+# [4단계 전체 조회] Power: 3개
+# [4단계 전체 조회] Case: 3개
+# [4단계 전체 조회] Cooler: 1073개
+# [4단계 전체 조회] Cooler: 415개
+# [4단계 전체 조회] Cooler: 415개
+# [4단계 전체 조회] Cpu: 2개
+# [4단계 전체 조회] M.B: 2개
+# [4단계 전체 조회] Memory: 2개
+# [4단계 전체 조회] Vga: 2개
+# [4단계 전체 조회] SSD: 2개
+# [4단계 전체 조회] Power: 2개
+# [4단계 전체 조회] Case: 2개
+# Subtest: 1,073개 실물 구조 모의 조회에서 마지막 73개가 누락되지 않음
+ok 24 - 1,073개 실물 구조 모의 조회에서 마지막 73개가 누락되지 않음
+  ---
+  duration_ms: 57.045827
+  type: 'test'
+  ...
+# Subtest: 정렬은 전체 조회 후 수행해 200번째 이후 상품도 누락되지 않음
+ok 25 - 정렬은 전체 조회 후 수행해 200번째 이후 상품도 누락되지 않음
+  ---
+  duration_ms: 34.939006
+  type: 'test'
+  ...
+# Subtest: 중간 페이지 오류는 빈 배열·부분 목록이 아니라 예외
+ok 26 - 중간 페이지 오류는 빈 배열·부분 목록이 아니라 예외
+  ---
+  duration_ms: 26.97449
+  type: 'test'
+  ...
+# Subtest: 8개 카테고리 중 마지막이 실패해도 7개 부분 결과 반환하지 않음
+ok 27 - 8개 카테고리 중 마지막이 실패해도 7개 부분 결과 반환하지 않음
+  ---
+  duration_ms: 32.22108
+  type: 'test'
+  ...
+# Subtest: 중복 문서/비정상 ID/페이지 크기 오류를 조용히 통과시키지 않음
+ok 28 - 중복 문서/비정상 ID/페이지 크기 오류를 조용히 통과시키지 않음
+  ---
+  duration_ms: 0.851559
+  type: 'test'
+  ...
+# Subtest: candidate·unverified는 표시, excluded·누락 상태는 선택 목록에서 제거
+ok 29 - candidate·unverified는 표시, excluded·누락 상태는 선택 목록에서 제거
+  ---
+  duration_ms: 0.489584
+  type: 'test'
+  ...
+# Subtest: 이전 세션/URL에 저장된 제외 상품 또는 임의 가격은 정규 DB 상품으로 정정 또는 제거
+ok 30 - 이전 세션/URL에 저장된 제외 상품 또는 임의 가격은 정규 DB 상품으로 정정 또는 제거
+  ---
+  duration_ms: 0.394833
+  type: 'test'
+  ...
+# Subtest: 화면과 캐시의 연결 정책: 로컬 예시 대체 없음·구 캐시 키 사용 안 함
+ok 31 - 화면과 캐시의 연결 정책: 로컬 예시 대체 없음·구 캐시 키 사용 안 함
+  ---
+  duration_ms: 1.003673
+  type: 'test'
+  ...
+# Subtest: 정상처럼 보이는 8부품도 SSD 포트·GPU 보조전원·두께 미검증이면 pass가 아님
+ok 32 - 정상처럼 보이는 8부품도 SSD 포트·GPU 보조전원·두께 미검증이면 pass가 아님
+  ---
+  duration_ms: 27.161056
+  type: 'test'
+  ...
+# Subtest: CPU 소켓 불일치는 fail
+ok 33 - CPU 소켓 불일치는 fail
+  ---
+  duration_ms: 0.634958
+  type: 'test'
+  ...
+# Subtest: AM3와 AM3+는 절대 같은 소켓이 아님
+ok 34 - AM3와 AM3+는 절대 같은 소켓이 아님
+  ---
+  duration_ms: 0.381003
+  type: 'test'
+  ...
+# Subtest: CPU/보드 DDR 교집합이 없으면 fail
+ok 35 - CPU/보드 DDR 교집합이 없으면 fail
+  ---
+  duration_ms: 0.285372
+  type: 'test'
+  ...
+# Subtest: RAM DDR과 보드 DDR 불일치는 fail
+ok 36 - RAM DDR과 보드 DDR 불일치는 fail
+  ---
+  duration_ms: 4.81772
+  type: 'test'
+  ...
+# Subtest: 메모리 모듈 개수가 슬롯을 초과하면 fail
+ok 37 - 메모리 모듈 개수가 슬롯을 초과하면 fail
+  ---
+  duration_ms: 0.48755
+  type: 'test'
+  ...
+# Subtest: 메모리 용량이 보드 지원 최대보다 많으면 fail
+ok 38 - 메모리 용량이 보드 지원 최대보다 많으면 fail
+  ---
+  duration_ms: 0.442494
+  type: 'test'
+  ...
+# Subtest: 지원되지 않는 메인보드 폼팩터는 fail (ATX->MATX 암묵적 허용 금지)
+ok 39 - 지원되지 않는 메인보드 폼팩터는 fail (ATX->MATX 암묵적 허용 금지)
+  ---
+  duration_ms: 0.407933
+  type: 'test'
+  ...
+# Subtest: GPU 길이 초과는 fail, 동일 길이는 pass
+ok 40 - GPU 길이 초과는 fail, 동일 길이는 pass
+  ---
+  duration_ms: 0.650301
+  type: 'test'
+  ...
+# Subtest: PSU 깊이 초과는 fail
+ok 41 - PSU 깊이 초과는 fail
+  ---
+  duration_ms: 0.62284
+  type: 'test'
+  ...
+# Subtest: PSU 규격 불일치는 fail
+ok 42 - PSU 규격 불일치는 fail
+  ---
+  duration_ms: 0.333363
+  type: 'test'
+  ...
+# Subtest: GPU 제조사 권장 파워에 미달하면 fail
+ok 43 - GPU 제조사 권장 파워에 미달하면 fail
+  ---
+  duration_ms: 0.393281
+  type: 'test'
+  ...
+# Subtest: 권장 PSU 용량이 없으면 임의 계산으로 pass하지 않음
+ok 44 - 권장 PSU 용량이 없으면 임의 계산으로 pass하지 않음
+  ---
+  duration_ms: 0.228077
+  type: 'test'
+  ...
+# Subtest: CPU 쿨러 소켓 불일치는 fail
+ok 45 - CPU 쿨러 소켓 불일치는 fail
+  ---
+  duration_ms: 0.210821
+  type: 'test'
+  ...
+# Subtest: CPU 쿨러 높이 초과는 fail
+ok 46 - CPU 쿨러 높이 초과는 fail
+  ---
+  duration_ms: 0.202289
+  type: 'test'
+  ...
+# Subtest: 수랭 라디에이터 크기 미지원은 fail, 공간 간섭은 미확인
+ok 47 - 수랭 라디에이터 크기 미지원은 fail, 공간 간섭은 미확인
+  ---
+  duration_ms: 1.172883
+  type: 'test'
+  ...
+# Subtest: Mini-ITX 크기 요청은 미니타워만으로 충족되지 않음
+ok 48 - Mini-ITX 크기 요청은 미니타워만으로 충족되지 않음
+  ---
+  duration_ms: 0.350378
+  type: 'test'
+  ...
+# Subtest: 임의 누락 규격은 미확인이지 pass가 아님
+ok 49 - 임의 누락 규격은 미확인이지 pass가 아님
+  ---
+  duration_ms: 0.234997
+  type: 'test'
+  ...
+# Subtest: catalogScreening excluded 제품은 자동 추천 불가
+ok 50 - catalogScreening excluded 제품은 자동 추천 불가
+  ---
+  duration_ms: 1.960567
+  type: 'test'
+  ...
+# Subtest: catalogScreening unverified 및 필드 없는 제품도 자동 추천 불가
+ok 51 - catalogScreening unverified 및 필드 없는 제품도 자동 추천 불가
+  ---
+  duration_ms: 0.245432
+  type: 'test'
+  ...
+# Subtest: 수동 규격 정정값이 저장된 자동 추출값보다 우선
+ok 52 - 수동 규격 정정값이 저장된 자동 추출값보다 우선
+  ---
+  duration_ms: 0.121279
+  type: 'test'
+  ...
+# Subtest: 내장 GPU 명시적 탑재만 외장 GPU 누락 예외 허용
+ok 53 - 내장 GPU 명시적 탑재만 외장 GPU 누락 예외 허용
+  ---
+  duration_ms: 0.156221
+  type: 'test'
+  ...
+# Subtest: SSD M.2 슬롯이 명시적으로 0개이면 fail
+ok 54 - SSD M.2 슬롯이 명시적으로 0개이면 fail
+  ---
+  duration_ms: 0.100198
+  type: 'test'
+  ...
+# Subtest: 직접 Firestore SDK를 가져오지 않음
+ok 55 - 직접 Firestore SDK를 가져오지 않음
+  ---
+  duration_ms: 0.259934
+  type: 'test'
+  ...
+# Subtest: 미확인은 사용자에게 공개하지만 검사 통과로 바꾸지 않음
+ok 56 - 미확인은 사용자에게 공개하지만 검사 통과로 바꾸지 않음
+  ---
+  duration_ms: 18.319074
+  type: 'test'
+  ...
+# Subtest: 실제 충돌, DB 불일치, 요구사항 실패는 견적 표시 불가
+ok 57 - 실제 충돌, DB 불일치, 요구사항 실패는 견적 표시 불가
+  ---
+  duration_ms: 1.360471
+  type: 'test'
+  ...
+# Subtest: 미확인 없는 경우라도 조립 완전 보증이라는 표시는 하지 않음
+ok 58 - 미확인 없는 경우라도 조립 완전 보증이라는 표시는 하지 않음
+  ---
+  duration_ms: 4.978087
+  type: 'test'
+  ...
+# Subtest: 논문 표본은 실제 API 검증 판정/부품 구성만 보존, 비공개 필드 누락
+ok 59 - 논문 표본은 실제 API 검증 판정/부품 구성만 보존, 비공개 필드 누락
+  ---
+  duration_ms: 0.47382
+  type: 'test'
+  ...
+# Subtest: 연구용 집계: 실제 조립 성공률이라고 주장하지 않고 검사별 원인 분석
+ok 60 - 연구용 집계: 실제 조립 성공률이라고 주장하지 않고 검사별 원인 분석
+  ---
+  duration_ms: 60.872604
+  type: 'test'
+  ...
+# Subtest: 변조된 PASS가 실제로 미확인 검사 결과를 담으면 집계에서 차단
+ok 61 - 변조된 PASS가 실제로 미확인 검사 결과를 담으면 집계에서 차단
+  ---
+  duration_ms: 44.129158
+  type: 'test'
+  ...
+# Subtest: 명확한 오류는 LLM 호출 전에 직접 견적 API에서 거부
+ok 62 - 명확한 오류는 LLM 호출 전에 직접 견적 API에서 거부
+  ---
+  duration_ms: 28.246526
+  type: 'test'
+  ...
+# Subtest: 단순 미확인은 직접 견적 API가 경고를 유지하며 LLM 설명을 제공
+ok 63 - 단순 미확인은 직접 견적 API가 경고를 유지하며 LLM 설명을 제공
+  ---
+  duration_ms: 31.415849
+  type: 'test'
+  ...
+# Subtest: 호환성 API는 미확인을 pass로 변경하지 않고 표시
+ok 64 - 호환성 API는 미확인을 pass로 변경하지 않고 표시
+  ---
+  duration_ms: 13.238936
+  type: 'test'
+  ...
+# Subtest: 추천 화면/AI 경로는 미확인만으로 중단하지 않고 확정 fail 차단
+ok 65 - 추천 화면/AI 경로는 미확인만으로 중단하지 않고 확정 fail 차단
+  ---
+  duration_ms: 0.942393
+  type: 'test'
+  ...
+# Subtest: 수정 TS와 TSX 파일은 transpile 오류 없음
+ok 66 - 수정 TS와 TSX 파일은 transpile 오류 없음
+  ---
+  duration_ms: 259.518931
+  type: 'test'
+  ...
+# Subtest: 크기 상관없음 no-preference는 0건 검사/경고이며 크기 공란과 동등
+ok 67 - 크기 상관없음 no-preference는 0건 검사/경고이며 크기 공란과 동등
+  ---
+  duration_ms: 2.636306
+  type: 'test'
+  ...
+# Subtest: 대소문자/공백 no-preference 및 dont-care도 크기 요청으로 해석하지 않음
+ok 68 - 대소문자/공백 no-preference 및 dont-care도 크기 요청으로 해석하지 않음
+  ---
+  duration_ms: 0.53483
+  type: 'test'
+  ...
+# Subtest: 실제 크기 요청 mid-tower는 기존대로 검사하여 통과
+ok 69 - 실제 크기 요청 mid-tower는 기존대로 검사하여 통과
+  ---
+  duration_ms: 0.275568
+  type: 'test'
+  ...
+# Subtest: 명시된 크기가 실제 케이스와 충돌하면 여전히 fail
+ok 70 - 명시된 크기가 실제 케이스와 충돌하면 여전히 fail
+  ---
+  duration_ms: 0.221438
+  type: 'test'
+  ...
+# Subtest: 알 수 없는 비중립 크기 요청은 안전하게 unverified 유지
+ok 71 - 알 수 없는 비중립 크기 요청은 안전하게 unverified 유지
+  ---
+  duration_ms: 0.169521
+  type: 'test'
+  ...
+# Subtest: 기존 CPU/메인보드 실제 소켓 충돌은 무시되지 않음
+ok 72 - 기존 CPU/메인보드 실제 소켓 충돌은 무시되지 않음
+  ---
+  duration_ms: 0.185785
+  type: 'test'
+  ...
+# Subtest: 실험 입력 폴더가 없으면 ENOENT 스택이 아닌 실행 안내와 함께 중단
+ok 73 - 실험 입력 폴더가 없으면 ENOENT 스택이 아닌 실행 안내와 함께 중단
+  ---
+  duration_ms: 29.735596
+  type: 'test'
+  ...
+# Subtest: 빈 폴더로 논문 실험 표본 0개를 성공처럼 집계하지 않음
+ok 74 - 빈 폴더로 논문 실험 표본 0개를 성공처럼 집계하지 않음
+  ---
+  duration_ms: 34.554488
+  type: 'test'
+  ...
+# Subtest: 입력 실험 JSON 파일을 출력 경로로 지정하면 원본 훼손 방지
+ok 75 - 입력 실험 JSON 파일을 출력 경로로 지정하면 원본 훼손 방지
+  ---
+  duration_ms: 36.49101
+  type: 'test'
+  ...
+# Subtest: 추천: 20 확인·3 미확인은 추천 유지 + 구매 전 실무 확인 항목으로 안내하며 PASS 승격 금지
+ok 76 - 추천: 20 확인·3 미확인은 추천 유지 + 구매 전 실무 확인 항목으로 안내하며 PASS 승격 금지
+  ---
+  duration_ms: 1.564201
+  type: 'test'
+  ...
+# Subtest: 추천견적을 견적서로 옮겨도 동일 검증 응답은 동일한 안전 상태와 동일한 확인 목록
+ok 77 - 추천견적을 견적서로 옮겨도 동일 검증 응답은 동일한 안전 상태와 동일한 확인 목록
+  ---
+  duration_ms: 0.348395
+  type: 'test'
+  ...
+# Subtest: 직접 견적에서 명확한 소켓 불일치와 DB 불일치는 안내문을 통해 사용 보류
+ok 78 - 직접 견적에서 명확한 소켓 불일치와 DB 불일치는 안내문을 통해 사용 보류
+  ---
+  duration_ms: 0.247095
+  type: 'test'
+  ...
+# Subtest: 통과 판정도 실제 조립을 100% 보장한다고 표현하지 않음
+ok 79 - 통과 판정도 실제 조립을 100% 보장한다고 표현하지 않음
+  ---
+  duration_ms: 0.16199
+  type: 'test'
+  ...
+# Subtest: 처음 보는 미확인 규격은 기존 실제 검증 detail을 잃지 않음
+ok 80 - 처음 보는 미확인 규격은 기존 실제 검증 detail을 잃지 않음
+  ---
+  duration_ms: 0.292472
+  type: 'test'
+  ...
+# Subtest: 구형 검증 응답에 미확인 원문만 있어도 빠뜨리지 않음
+ok 81 - 구형 검증 응답에 미확인 원문만 있어도 빠뜨리지 않음
+  ---
+  duration_ms: 2.166542
+  type: 'test'
+  ...
+# Subtest: 추천·견적서 UI에 동일한 구매 전 안내 컴포넌트 연결, 기존 DB 변경 로직/검증 엔진 건드리지 않음
+ok 82 - 추천·견적서 UI에 동일한 구매 전 안내 컴포넌트 연결, 기존 DB 변경 로직/검증 엔진 건드리지 않음
+  ---
+  duration_ms: 0.885508
+  type: 'test'
+  ...
+# Subtest: 모든 변경된 TS·TSX 구문 파싱 통과
+ok 83 - 모든 변경된 TS·TSX 구문 파싱 통과
+  ---
+  duration_ms: 345.171511
+  type: 'test'
+  ...
+# Subtest: 자동추천은 candidate 와 true 표시 모두 있어야 허용
+ok 84 - 자동추천은 candidate 와 true 표시 모두 있어야 허용
+  ---
+  duration_ms: 0.774926
+  type: 'test'
+  ...
+# Subtest: 자동추천 검사는 조합 PASS가 아니라 상품 1차 후보 판정만 수행
+ok 85 - 자동추천 검사는 조합 PASS가 아니라 상품 1차 후보 판정만 수행
+  ---
+  duration_ms: 0.262248
+  type: 'test'
+  ...
+# Subtest: AI 검색·선택 모두 후보 필터 적용
+ok 86 - AI 검색·선택 모두 후보 필터 적용
+  ---
+  duration_ms: 0.611664
+  type: 'test'
+  ...
+# Subtest: 프리셋과 RAM SSD 교체 후보도 후보 정책 적용
+ok 87 - 프리셋과 RAM SSD 교체 후보도 후보 정책 적용
+  ---
+  duration_ms: 0.538476
+  type: 'test'
+  ...
+# Subtest: 서버는 사용자 전달 screening 대신 Firestore 재조회한 canonical 대상으로 검증
+ok 88 - 서버는 사용자 전달 screening 대신 Firestore 재조회한 canonical 대상으로 검증
+  ---
+  duration_ms: 0.266043
+  type: 'test'
+  ...
+# Subtest: 직접 견적 API는 자동 추천 정책으로 막지 않고 충돌·미확인 엔진 유지
+ok 89 - 직접 견적 API는 자동 추천 정책으로 막지 않고 충돌·미확인 엔진 유지
+  ---
+  duration_ms: 0.287655
+  type: 'test'
+  ...
+# Subtest: 7개 변경 파일 타입스크립트 문법 전부 정상
+ok 90 - 7개 변경 파일 타입스크립트 문법 전부 정상
+  ---
+  duration_ms: 358.892473
+  type: 'test'
+  ...
+# Subtest: 직접 견적에서 사용하는 세 개의 카탈로그 도구가 모두 실제로 import됨
+ok 91 - 직접 견적에서 사용하는 세 개의 카탈로그 도구가 모두 실제로 import됨
+  ---
+  duration_ms: 56.734067
+  type: 'test'
+  ...
+# Subtest: 직접 견적과 부품DB는 동일한 완전 조회 캐시를 사용
+ok 92 - 직접 견적과 부품DB는 동일한 완전 조회 캐시를 사용
+  ---
+  duration_ms: 16.79361
+  type: 'test'
+  ...
+# Subtest: 인증 초기화 완료 전 읽기 중지, 인증 결과에 따른 재시도 및 원인 표시
+ok 93 - 인증 초기화 완료 전 읽기 중지, 인증 결과에 따른 재시도 및 원인 표시
+  ---
+  duration_ms: 0.503744
+  type: 'test'
+  ...
+# Subtest: 페이지 조회의 문서는 Firestore 스냅샷으로 타입 지정해 data()에 접근
+ok 94 - 페이지 조회의 문서는 Firestore 스냅샷으로 타입 지정해 data()에 접근
+  ---
+  duration_ms: 4.699355
+  type: 'test'
+  ...
+# Subtest: 새 코드는 TS/TSX 구문 오류 없이 변환되고 서비스 카탈로그 쓰기 API는 없음
+ok 95 - 새 코드는 TS/TSX 구문 오류 없이 변환되고 서비스 카탈로그 쓰기 API는 없음
+  ---
+  duration_ms: 140.51768
+  type: 'test'
+  ...
+# Subtest: 미설정 예산은 미검증 경고가 아니다 (정책 판정)
+ok 96 - 미설정 예산은 미검증 경고가 아니다 (정책 판정)
+  ---
+  duration_ms: 2.486635
+  type: 'test'
+  ...
+# Subtest: 알려지지 않은 예산 구간은 안전하게 미확인 처리
+ok 97 - 알려지지 않은 예산 구간은 안전하게 미확인 처리
+  ---
+  duration_ms: 0.281266
+  type: 'test'
+  ...
+# Subtest: 구조화된 용량 부족과 수동 정정값 우선
+ok 98 - 구조화된 용량 부족과 수동 정정값 우선
+  ---
+  duration_ms: 0.164893
+  type: 'test'
+  ...
+# Subtest: 모델명에 GB가 적혀 있어도 구조화 용량이 없으면 미확인
+ok 99 - 모델명에 GB가 적혀 있어도 구조화 용량이 없으면 미확인
+  ---
+  duration_ms: 0.172164
+  type: 'test'
+  ...
+# Subtest: 예산 초과는 호환성과 별개로 요구사항 fail
+ok 100 - 예산 초과는 호환성과 별개로 요구사항 fail
+  ---
+  duration_ms: 11.284447
+  type: 'test'
+  ...
+# Subtest: fail > unverified > pass 정책
+ok 101 - fail > unverified > pass 정책
+  ---
+  duration_ms: 0.12163
+  type: 'test'
+  ...
+# Subtest: Firestore 실물 8종이 정확히 대조되지만 미확인 규격은 승인되지 않음
+ok 102 - Firestore 실물 8종이 정확히 대조되지만 미확인 규격은 승인되지 않음
+  ---
+  duration_ms: 21.40204
+  type: 'test'
+  ...
+# Subtest: 정확히 일치하지 않는 DB 가격은 거부
+ok 103 - 정확히 일치하지 않는 DB 가격은 거부
+  ---
+  duration_ms: 16.845962
+  type: 'test'
+  ...
+# Subtest: 실제 DDR 세대 충돌은 fail로 처리
+ok 104 - 실제 DDR 세대 충돌은 fail로 처리
+  ---
+  duration_ms: 12.168253
+  type: 'test'
+  ...
+# Subtest: ID 누락은 Firestore 조회 없이 해당 카테고리 거부
+ok 105 - ID 누락은 Firestore 조회 없이 해당 카테고리 거부
+  ---
+  duration_ms: 10.845829
+  type: 'test'
+  ...
+# Subtest: 추천 제외 상품은 candidate로 승격되지 않음
+ok 106 - 추천 제외 상품은 candidate로 승격되지 않음
+  ---
+  duration_ms: 15.123211
+  type: 'test'
+  ...
+# Subtest: 검증기는 Firestore 쓰기/삭제 API를 사용하지 않음
+ok 107 - 검증기는 Firestore 쓰기/삭제 API를 사용하지 않음
+  ---
+  duration_ms: 0.503755
+  type: 'test'
+  ...
+# Subtest: 직접 견적 API는 미검증 시 LLM 호출 전에 422와 상세 검증 보고서를 반환
+ok 108 - 직접 견적 API는 미검증 시 LLM 호출 전에 422와 상세 검증 보고서를 반환
+  ---
+  duration_ms: 15.478455
+  type: 'test'
+  ...
+# Subtest: 호환성 API는 DB ID 불일치를 critical issue로 표시
+ok 109 - 호환성 API는 DB ID 불일치를 critical issue로 표시
+  ---
+  duration_ms: 7.691888
+  type: 'test'
+  ...
+# Subtest: 호환성 API는 unverified를 pass로 표시하지 않음
+ok 110 - 호환성 API는 unverified를 pass로 표시하지 않음
+  ---
+  duration_ms: 6.347611
+  type: 'test'
+  ...
+1..110
+# tests 110
+# suites 0
+# pass 110
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2320.828854

@@ -1,0 +1,30 @@
+{
+  "app/quote/page.tsx": {
+    "before": "82a4cb62181716a235752c3ef9f1bd271b17829b0c6465d03c76e1a1271388d4",
+    "after": "7452415cc4e3970b63369110cf30270f3f9f3cf0b6aa669a753dca2799049811"
+  },
+  "app/recommend-result/page.tsx": {
+    "before": "b82f6620e51df2344b27269bb744883f0851aab049290a072232f7d6ceba4c82",
+    "after": "7a82af00a62abd793523988aa430d2993379cae32261713586f4feeb03840235"
+  },
+  "lib/build-experiment-export.ts": {
+    "before": "abde60a365c79968aa2f23a43a2bdb863b011ec27fe583355f3a9195bc67b249",
+    "after": "5ce8df9de9b46680998fd031d2883c989c588625d51c0b8a60db2be9a833098a"
+  },
+  "lib/build-verification-presentation.ts": {
+    "before": "ca383f2e4409aa220d7fe6962028bfec34782f1774662e8ff831edab39dc73bb",
+    "after": "704a099034ed1166df70d41cf1837e06f1172d87a4094d659d21cbdd4bb4cd47"
+  },
+  "lib/engineering-compatibility.ts": {
+    "before": "0e22a74955671674070a494b40d6c302c2efd5d328f3faf54c7ad202f2d9a7ca",
+    "after": "63516b109e6c41088c57643498ff6573257f00023b262c1b6b4ce870026d957d"
+  },
+  "lib/preset-based-recommender.ts": {
+    "before": "7ff511ed79b092b29eb179fdc266b33b6042b94b4543b40ebbde7048edd3bf28",
+    "after": "7678fd172fe30e7f02a49c305d2e4c30866dcfb4ab2b17e0e98d05c18619c15c"
+  },
+  "tests/step4-closeout-regression.test.cjs": {
+    "before": null,
+    "after": "e498ad64b0c0544274d21307b2612a63f359897fe2427b6d8f41f79002ae68f8"
+  }
+}
