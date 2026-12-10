@@ -404,3 +404,5 @@ tsconfig.tsbuildinfo
 reports/step1-firestore-audit.json
 /backups/firestore-step3/
 /reports/step3/
+# Archived source ZIP belongs outside the repository.
+/computerzone-app.zip
