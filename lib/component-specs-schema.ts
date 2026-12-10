@@ -39,6 +39,16 @@ export interface StructuredSpecs
   coreCount?: number
   threadCount?: number
   hasIntegratedGpu?: boolean
+  // Step 5-D: optional explicit product-level fields. Existing schema v1 remains compatible.
+  cpuBasePowerW?: number
+  cpuMaxPowerW?: number
+  cpuBaseClockGHz?: number
+  cpuBoostClockGHz?: number
+  cpuL2CacheMB?: number
+  cpuL3CacheMB?: number
+  /** Explicit whole-product electrical maximum draw (not cooler thermal rating or PSU output). */
+  maxElectricalPowerW?: number
+  memoryCasLatency?: number
 
   // 메인보드
   memorySlots?: number

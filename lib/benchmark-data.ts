@@ -1,3 +1,4 @@
+import { calculateSystemPower, describeCoolingBasis, lookupReferencePower } from "./system-power"
 // 실제 벤치마크 데이터 (PassMark 기준)
 
 // CPU 벤치마크 데이터: { 모델명(소문자): { cpuMark, value, priceUSD } }
@@ -170,135 +171,7 @@ export const memoryBenchmarks: Record<string, { transferSpeed: number }> = {
   "ddr4-2666": { transferSpeed: 38000 },
 }
 
-// CPU TDP 데이터 (실제 또는 추정값)
-export const cpuTdpData: Record<string, number> = {
-  // Intel 14세대
-  "intel core i9-14900k": 253,
-  "intel core i9-14900kf": 253,
-  "intel core i9-14900ks": 253,
-  "intel core i7-14700k": 253,
-  "intel core i7-14700kf": 253,
-  "intel core i5-14600k": 181,
-  "intel core i5-14600kf": 181,
-  "intel core i5-14400f": 148,
-  "intel core i5-14400": 148,
-  // Intel 13세대
-  "intel core i9-13900k": 253,
-  "intel core i9-13900kf": 253,
-  "intel core i9-13900ks": 253,
-  "intel core i7-13700k": 253,
-  "intel core i7-13700kf": 253,
-  "intel core i5-13600k": 181,
-  "intel core i5-13600kf": 181,
-  "intel core i5-13400f": 148,
-  "intel core i5-13500": 154,
-  // Intel 12세대
-  "intel core i9-12900k": 241,
-  "intel core i9-12900kf": 241,
-  "intel core i7-12700k": 190,
-  "intel core i7-12700kf": 190,
-  "intel core i5-12600k": 150,
-  "intel core i5-12600kf": 150,
-  "intel core i5-12400f": 117,
-  // Intel 11세대
-  "intel core i9-11900k": 125,
-  "intel core i9-11900kf": 125,
-  "intel core i7-11700k": 125,
-  "intel core i7-11700kf": 125,
-  "intel core i5-11600k": 125,
-  "intel core i5-11400f": 65,
-  // Intel Ultra
-  "intel core ultra 9 285k": 250,
-  "intel core ultra 7 265k": 125,
-  "intel core ultra 5 245k": 125,
-  // AMD Ryzen 9000
-  "amd ryzen 9 9950x": 170,
-  "amd ryzen 9 9950x3d": 170,
-  "amd ryzen 9 9900x": 120,
-  "amd ryzen 9 9900x3d": 120,
-  "amd ryzen 7 9700x": 65,
-  "amd ryzen 5 9600x": 65,
-  // AMD Ryzen 7000
-  "amd ryzen 9 7950x": 170,
-  "amd ryzen 9 7950x3d": 120,
-  "amd ryzen 9 7900x": 170,
-  "amd ryzen 9 7900x3d": 120,
-  "amd ryzen 7 7800x3d": 120,
-  "amd ryzen 7 7700x": 105,
-  "amd ryzen 7 7700": 65,
-  "amd ryzen 5 7600x": 105,
-  "amd ryzen 5 7600": 65,
-  "amd ryzen 5 7500f": 65,
-  // AMD Ryzen 5000
-  "amd ryzen 9 5950x": 105,
-  "amd ryzen 9 5900x": 105,
-  "amd ryzen 7 5800x3d": 105,
-  "amd ryzen 7 5800x": 105,
-  "amd ryzen 7 5700x": 65,
-  "amd ryzen 5 5600x": 65,
-  "amd ryzen 5 5600": 65,
-  "amd ryzen 5 5500": 65,
-  // AMD APU
-  "amd ryzen 7 8700g": 65,
-  "amd ryzen 5 8600g": 65,
-  "amd ryzen 5 8500g": 65,
-  "amd ryzen 7 5700g": 65,
-  "amd ryzen 5 5600g": 65,
-}
-
-// GPU TBP (Total Board Power) 데이터
-export const gpuTbpData: Record<string, number> = {
-  // NVIDIA RTX 50 시리즈
-  "geforce rtx 5090": 575,
-  "geforce rtx 5080": 360,
-  "geforce rtx 5070 ti": 300,
-  "geforce rtx 5070": 220,
-  "geforce rtx 5060 ti": 180,
-  "geforce rtx 5060": 150,
-  // NVIDIA RTX 40 시리즈
-  "geforce rtx 4090": 450,
-  "geforce rtx 4080 super": 320,
-  "geforce rtx 4080": 320,
-  "geforce rtx 4070 ti super": 285,
-  "geforce rtx 4070 ti": 285,
-  "geforce rtx 4070 super": 220,
-  "geforce rtx 4070": 200,
-  "geforce rtx 4060 ti": 165,
-  "geforce rtx 4060": 115,
-  // NVIDIA RTX 30 시리즈
-  "geforce rtx 3090 ti": 450,
-  "geforce rtx 3090": 350,
-  "geforce rtx 3080 ti": 350,
-  "geforce rtx 3080": 320,
-  "geforce rtx 3070 ti": 290,
-  "geforce rtx 3070": 220,
-  "geforce rtx 3060 ti": 200,
-  "geforce rtx 3060": 170,
-  "geforce rtx 3050": 130,
-  // NVIDIA GTX 16 시리즈
-  "geforce gtx 1660 super": 125,
-  "geforce gtx 1660 ti": 120,
-  "geforce gtx 1660": 120,
-  "geforce gtx 1650": 75,
-  "geforce gtx 1050 ti": 75,
-  // AMD RX 7000 시리즈
-  "radeon rx 7900 xtx": 355,
-  "radeon rx 7900 xt": 315,
-  "radeon rx 7900 gre": 260,
-  "radeon rx 7800 xt": 263,
-  "radeon rx 7700 xt": 245,
-  "radeon rx 7600 xt": 190,
-  "radeon rx 7600": 165,
-  // AMD RX 6000 시리즈
-  "radeon rx 6950 xt": 335,
-  "radeon rx 6900 xt": 300,
-  "radeon rx 6800 xt": 300,
-  "radeon rx 6800": 250,
-  "radeon rx 6700 xt": 230,
-  "radeon rx 6650 xt": 180,
-  "radeon rx 6600 xt": 160,
-  "radeon rx 6500 xt": 107,
-}
+export { cpuTdpData, gpuTbpData } from "./power-model-data"
 
 // CPU 소켓 정보
 export const cpuSocketData: Record<string, string> = {
@@ -309,38 +182,6 @@ export const cpuSocketData: Record<string, string> = {
   // AMD
   "am5": "AMD Ryzen 7000/9000",
   "am4": "AMD Ryzen 1000~5000",
-}
-
-// 쿨러 추천 기준 (CPU TDP 기반)
-export const coolerRecommendations: Record<string, { minTDP: number; maxTDP: number; type: string; examples: string[]; reason: string }> = {
-  basic: {
-    minTDP: 0,
-    maxTDP: 65,
-    type: "기본 공랭",
-    examples: ["AMD 기본 쿨러", "Intel 기본 쿨러", "DeepCool AK400", "ID-COOLING SE-214-XT"],
-    reason: "저전력 CPU로 기본 쿨러로 충분히 발열 해소 가능"
-  },
-  mid: {
-    minTDP: 65,
-    maxTDP: 125,
-    type: "타워형 공랭",
-    examples: ["DeepCool AK620", "Thermalright Peerless Assassin 120", "Noctua NH-U12S", "be quiet! Dark Rock 4"],
-    reason: "중급 성능 CPU로 타워형 공랭 쿨러 권장"
-  },
-  high: {
-    minTDP: 125,
-    maxTDP: 200,
-    type: "고성능 공랭/수랭 240mm",
-    examples: ["Noctua NH-D15", "DeepCool Assassin IV", "NZXT Kraken X53", "Corsair H100i"],
-    reason: "고성능 CPU로 대형 공랭 또는 240mm 수랭 쿨러 필수"
-  },
-  extreme: {
-    minTDP: 200,
-    maxTDP: 999,
-    type: "수랭 280mm/360mm+",
-    examples: ["NZXT Kraken X63/X73", "Corsair H150i", "ASUS ROG RYUJIN III", "Arctic Liquid Freezer II 360"],
-    reason: "최상위 CPU로 280mm 이상 수랭 쿨러 강력 권장"
-  }
 }
 
 // 이름으로 CPU 벤치마크 검색 (퍼지 매칭)
@@ -393,86 +234,13 @@ export function findGpuBenchmark(name: string): { g3dMark: number; value: number
   return null
 }
 
-// 이름으로 CPU TDP 검색
-export function findCpuTdp(name: string): number | null {
-  const normalizedName = name.toLowerCase().trim()
-  
-  for (const [key, value] of Object.entries(cpuTdpData)) {
-    if (normalizedName.includes(key) || key.includes(normalizedName)) {
-      return value
-    }
-  }
-  
-  // 기본값 추정
-  if (normalizedName.includes("i9") || normalizedName.includes("ryzen 9")) return 170
-  if (normalizedName.includes("i7") || normalizedName.includes("ryzen 7")) return 125
-  if (normalizedName.includes("i5") || normalizedName.includes("ryzen 5")) return 105
-  if (normalizedName.includes("i3") || normalizedName.includes("ryzen 3")) return 65
-  
-  return null
+// Legacy name-only adapters. Values are reference estimates, never validated product specs.
+export function findCpuTdp(name: string): number | null { return lookupReferencePower("cpu",name)?.watts ?? null }
+export function findGpuTbp(name: string): number | null { return lookupReferencePower("vga",name)?.watts ?? null }
+export function calculateRecommendedPower(cpuName: string, gpuName: string) {
+  return calculateSystemPower({cpu:cpuName.trim()?{name:cpuName}:undefined,vga:gpuName.trim()?{name:gpuName}:undefined},{graphicsMode:gpuName.trim()?"discrete":"unknown"})
 }
-
-// 이름으로 GPU TBP 검색
-export function findGpuTbp(name: string): number | null {
-  const normalizedName = name.toLowerCase().trim()
-  
-  for (const [key, value] of Object.entries(gpuTbpData)) {
-    if (normalizedName.includes(key) || key.includes(normalizedName)) {
-      return value
-    }
-  }
-  
-  // 기본값 추정
-  if (normalizedName.includes("4090") || normalizedName.includes("7900 xtx")) return 400
-  if (normalizedName.includes("4080") || normalizedName.includes("7900 xt")) return 320
-  if (normalizedName.includes("4070 ti") || normalizedName.includes("7800 xt")) return 285
-  if (normalizedName.includes("4070") || normalizedName.includes("7700 xt")) return 220
-  if (normalizedName.includes("4060 ti") || normalizedName.includes("7600")) return 165
-  if (normalizedName.includes("4060") || normalizedName.includes("3060")) return 150
-  
-  return null
-}
-
-// 권장 파워 계산: (CPU TDP + GPU TBP + 150W) × 1.2
-export function calculateRecommendedPower(cpuName: string, gpuName: string): { totalPower: number; recommendedPsu: number; calculation: string } {
-  const cpuTdp = findCpuTdp(cpuName) || 125
-  const gpuTbp = findGpuTbp(gpuName) || 200
-  const basePower = 150 // 기타 부품 (메인보드, RAM, SSD, 팬 등)
-  
-  const totalPower = cpuTdp + gpuTbp + basePower
-  const recommendedPsu = Math.ceil((totalPower * 1.2) / 50) * 50 // 50W 단위로 올림
-  
-  return {
-    totalPower,
-    recommendedPsu,
-    calculation: `(CPU ${cpuTdp}W + GPU ${gpuTbp}W + 기타 ${basePower}W) × 1.2 = ${Math.round(totalPower * 1.2)}W → ${recommendedPsu}W 권장`
-  }
-}
-
-// CPU 등급에 따른 쿨러 추천
-export function recommendCooler(cpuName: string): { type: string; examples: string[]; reason: string } {
-  const tdp = findCpuTdp(cpuName)
-  
-  if (!tdp) {
-    return {
-      type: "타워형 공랭",
-      examples: ["DeepCool AK620", "Thermalright Peerless Assassin 120"],
-      reason: "CPU TDP를 확인할 수 없어 중급 쿨러를 권장합니다."
-    }
-  }
-  
-  for (const [, config] of Object.entries(coolerRecommendations)) {
-    if (tdp >= config.minTDP && tdp < config.maxTDP) {
-      return {
-        type: config.type,
-        examples: config.examples,
-        reason: `CPU TDP ${tdp}W 기준으로 ${config.type}을 권장합니다.`
-      }
-    }
-  }
-  
-  return coolerRecommendations.extreme
-}
+export function recommendCooler(cpuName: string) { return describeCoolingBasis({name:cpuName}) }
 
 // 메모리 속도로 벤치마크 검색
 export function findMemoryBenchmark(spec: string): { transferSpeed: number; score?: number } | null {

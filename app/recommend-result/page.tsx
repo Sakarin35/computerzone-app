@@ -58,9 +58,12 @@ interface AIAnalysisResult {
     details: string
   }
   powerRecommendation: {
-    totalPower: number
-    recommendedPsu: number
+    totalPower: number | null
+    recommendedPsu: number | null
     calculation: string
+    issues?: string[]
+    cpu?: {source:string; meaning:string}
+    gpu?: {source:string; meaning:string}
   }
   coolerRecommendation: {
     type: string
@@ -367,7 +370,7 @@ function RecommendResultContent() {
             status: "warning" as const,
             details: "별도 규격 검증 결과를 확인하세요."
           },
-          powerRecommendation: actualComponents ? calculatePowerRequirement(actualComponents) : { totalPower: 0, recommendedPsu: 0, calculation: "부품 정보 없음" },
+          powerRecommendation: actualComponents ? calculatePowerRequirement(actualComponents) : { totalPower: null, recommendedPsu: null, calculation: "부품 정보 없음" },
           coolerRecommendation: actualComponents ? generateCoolerRecommendation(actualComponents) : { type: "알 수 없음", examples: [], reason: "부품 정보 없음" },
           advice: "추가 분석이 필요합니다."
         })
@@ -949,17 +952,20 @@ function RecommendResultContent() {
                     <div className="bg-white/5 p-4 rounded-lg border border-yellow-500/30">
                       <h4 className="font-semibold text-white mb-2 flex items-center">
                         <Zap className="w-5 h-5 text-yellow-400 mr-2" />
-                        권장 파워 (기존 추정값)
+                        권장 파워 (DB 기반 추정)
                       </h4>
                       {aiAnalysis.powerRecommendation ? (
                         <div>
                           <p className="text-yellow-300 text-lg font-bold">
-                            {aiAnalysis.powerRecommendation.recommendedPsu}W
+                            {aiAnalysis.powerRecommendation.recommendedPsu == null ? "미확인" : `${aiAnalysis.powerRecommendation.recommendedPsu}W`}
                           </p>
                           <p className="text-gray-400 text-xs mt-1">
                             {aiAnalysis.powerRecommendation.calculation}
                           </p>
-                          <p className="text-gray-400 text-xs mt-1">기존 전력 계산 로직의 참고 추정이며 시스템 전체 최대 전력 검증 결과가 아닙니다.</p>
+                          {aiAnalysis.powerRecommendation.cpu && <p className="text-gray-400 text-xs mt-1">CPU: {aiAnalysis.powerRecommendation.cpu.meaning} ({aiAnalysis.powerRecommendation.cpu.source})</p>}
+                          {aiAnalysis.powerRecommendation.gpu && <p className="text-gray-400 text-xs mt-1">GPU: {aiAnalysis.powerRecommendation.gpu.meaning} ({aiAnalysis.powerRecommendation.gpu.source})</p>}
+                          {aiAnalysis.powerRecommendation.issues?.map((issue,i)=><p key={i} className="text-gray-400 text-xs mt-1">{issue}</p>)}
+                          <p className="text-gray-400 text-xs mt-1">DB 규격과 확인 가능한 참고값 기반 추정이며 시스템 전체 최대 전력 검증 결과가 아닙니다.</p>
                         </div>
                       ) : (
                         <p className="text-yellow-300 text-sm">전력 정보 없음</p>

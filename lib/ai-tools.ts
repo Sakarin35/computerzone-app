@@ -125,7 +125,7 @@ export const pcBuildingTools = [
     type: "function" as const,
     function: {
       name: "calculate_total_power",
-      description: "선택된 부품들의 총 소비 전력을 계산하고 권장 파워 용량을 제시합니다",
+      description: "DB 전력 규격을 읽어 공통 정책의 추정 전력과 권장 PSU를 반환합니다. 미확인은 null, 제조사 권장 출력과 실제 소비전력은 구분합니다.",
       parameters: {
         type: "object",
         properties: {
@@ -136,6 +136,7 @@ export const pcBuildingTools = [
             },
             description: "부품 ID 배열 (예: ['intel-i7-14700k', 'rtx-4070-super', 'ddr5-32gb-5600'])",
           },
+          graphics_mode: { type: "string", enum: ["discrete", "integrated", "unknown"], description: "내장 그래픽 전용 구성은 integrated로 명시하고 CPU의 실제 iGPU 규격도 확인합니다." },
         },
         required: ["component_ids"],
       },

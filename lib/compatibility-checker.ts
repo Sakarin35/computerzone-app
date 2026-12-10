@@ -1,3 +1,4 @@
+import { powerForBuild, describeCoolingBasis } from "./system-power"
 import type { FirebaseComponentData } from "@/lib/fetch-components"
 import { findCpuBenchmark, findGpuBenchmark, getCpuSocket } from "@/lib/benchmark-data-updated"
 
@@ -175,65 +176,13 @@ export function checkFullCompatibility(
     }
   }
 
-  // 5. 파워 용량 체크
+  // 5. Common reference estimate; never certify maximum system power here.
   if (components.power && (components.cpu || components.vga)) {
-    const powerText = `${components.power.name} ${components.power.description || ""}`.toLowerCase()
-    const powerMatch = powerText.match(/(\d+)w/)
-    
-    if (powerMatch) {
-      const powerWattage = Number.parseInt(powerMatch[1])
-      
-      // 전력 소비 추정 (CPU + GPU + 기타)
-      let cpuPower = 0
-      let gpuPower = 0
-      const otherPower = 150  // 기본 시스템 (메인보드, RAM, SSD, 팬 등)
-      
-      if (components.cpu) {
-        const cpuName = components.cpu.name.toLowerCase()
-        if (cpuName.includes("14900") || cpuName.includes("13900") || cpuName.includes("9950") || cpuName.includes("9900")) {
-          cpuPower = 250
-        } else if (cpuName.includes("i9") || cpuName.includes("9800") || cpuName.includes("7950") || cpuName.includes("7900")) {
-          cpuPower = 170
-        } else if (cpuName.includes("i7") || cpuName.includes("라이젠 7") || cpuName.includes("ryzen 7") || 
-                   cpuName.includes("7800") || cpuName.includes("7700") || cpuName.includes("7500")) {
-          cpuPower = 120
-        } else if (cpuName.includes("i5") || cpuName.includes("라이젠 5") || cpuName.includes("ryzen 5")) {
-          cpuPower = 95
-        } else {
-          cpuPower = 65
-        }
-      }
-      
-      if (components.vga) {
-        const vgaName = components.vga.name.toLowerCase()
-        if (vgaName.includes("5090") || vgaName.includes("4090")) {
-          gpuPower = 450
-        } else if (vgaName.includes("5080") || vgaName.includes("5070") || vgaName.includes("4080") || vgaName.includes("4070")) {
-          gpuPower = 320
-        } else if (vgaName.includes("5060") || vgaName.includes("3090") || vgaName.includes("3080") || vgaName.includes("3070")) {
-          gpuPower = 250
-        } else if (vgaName.includes("4060") || vgaName.includes("3060")) {
-          gpuPower = 170
-        } else {
-          gpuPower = 150
-        }
-      }
-      
-      const estimatedPower = cpuPower + gpuPower + otherPower
-      // (CPU TDP + GPU TDP + 기타 150W) × 1.2 → 50W 단위 올림
-      const recommendedPower = Math.ceil(estimatedPower * 1.25 / 50) * 50
-      
-      // 파워가 권장 용량 이상이면 경고 없음, 부족할 때만 경고
-      if (powerWattage < recommendedPower) {
-        warnings.push({
-          level: "warning",
-          category: "파워 부족",
-          title: "파워 용량이 부족할 수 있습니다",
-          description: `CPU ${cpuPower}W + GPU ${gpuPower}W + 기타 ${otherPower}W = ${estimatedPower}W, 여유율 25% 적용 시 권장 ${recommendedPower}W. 선택한 파워는 ${powerWattage}W로 부족합니다.`,
-          affected: [components.power.name]
-        })
-      }
-      // 충분한 경우: 아무 경고도 추가하지 않음
+    const estimate = powerForBuild(components)
+    if (estimate.selectionStatus === 'below-policy') {
+      warnings.push({level:'warning',category:'파워 부족',title:'파워 선정 기준 미달',description:estimate.calculation,affected:[components.power.name]})
+    } else {
+      info.push({level:'info',category:'전력 참고',title:'시스템 전력 추정',description:estimate.calculation,affected:[components.power.name]})
     }
   }
 
@@ -389,123 +338,6 @@ export function checkFullCompatibility(
   }
 }
 
-// 파워 요구사항 계산 함수 (export)
-export function calculatePowerRequirement(components: Record<string, FirebaseComponentData>): {
-  totalPower: number
-  recommendedPsu: number
-  calculation: string
-} {
-  let cpuPower = 0
-  let gpuPower = 0
-  const otherPower = 150  // 기본 시스템 (메인보드, RAM, SSD, 팬 등)
-  
-  if (components.cpu) {
-    const cpuName = components.cpu.name.toLowerCase()
-    if (cpuName.includes("14900") || cpuName.includes("13900") || cpuName.includes("9950") || cpuName.includes("9900")) {
-      cpuPower = 250
-    } else if (cpuName.includes("i9") || cpuName.includes("9800") || cpuName.includes("7950") || cpuName.includes("7900")) {
-      cpuPower = 170
-    } else if (cpuName.includes("i7") || cpuName.includes("라이젠 7") || cpuName.includes("ryzen 7") || 
-               cpuName.includes("7800") || cpuName.includes("7700") || cpuName.includes("7500")) {
-      cpuPower = 120
-    } else if (cpuName.includes("i5") || cpuName.includes("라이젠 5") || cpuName.includes("ryzen 5")) {
-      cpuPower = 95
-    } else {
-      cpuPower = 65
-    }
-  }
-  
-  if (components.vga) {
-    const gpuName = components.vga.name.toLowerCase()
-    if (gpuName.includes("5090") || gpuName.includes("4090")) {
-      gpuPower = 450
-    } else if (gpuName.includes("5080") || gpuName.includes("5070") || gpuName.includes("4080") || gpuName.includes("4070")) {
-      gpuPower = 320
-    } else if (gpuName.includes("5060") || gpuName.includes("3090") || gpuName.includes("3080") || gpuName.includes("3070")) {
-      gpuPower = 250
-    } else if (gpuName.includes("4060") || gpuName.includes("3060")) {
-      gpuPower = 170
-    } else {
-      gpuPower = 150
-    }
-  }
-  
-  const totalPower = cpuPower + gpuPower + otherPower
-  const recommendedPsu = Math.ceil(totalPower * 1.25 / 50) * 50  // 25% 여유, 50W 단위
-  
-  return {
-    totalPower,
-    recommendedPsu,
-    calculation: `CPU ${cpuPower}W + GPU ${gpuPower}W + 기타 ${otherPower}W = ${totalPower}W, 권장 ${recommendedPsu}W (여유율 25%)`
-  }
-}
-
-// 쿨러 추천 생성 (CPU TDP 기반)
-export function generateCoolerRecommendation(components: Record<string, FirebaseComponentData>): {
-  type: string
-  examples: string[]
-  reason: string
-} {
-  if (!components.cpu) {
-    return {
-      type: "타워형 공랭",
-      examples: ["DEEPCOOL AK620", "Thermalright Peerless Assassin 120 SE"],
-      reason: "CPU 정보가 없어 범용 쿨러를 권장합니다."
-    }
-  }
-
-  const cpuName = components.cpu.name.toLowerCase()
-  let tdp = 65
-  let tdpRange = "65W"
-  
-  // 고성능 CPU (200W+)
-  if (cpuName.includes("14900") || cpuName.includes("13900") || cpuName.includes("9950") || cpuName.includes("9900")) {
-    tdp = 250
-    tdpRange = "200-250W"
-  }
-  // 중고성능 CPU (150-170W)
-  else if (cpuName.includes("i9") || cpuName.includes("9800") || cpuName.includes("7950") || cpuName.includes("7900")) {
-    tdp = 170
-    tdpRange = "150-170W"
-  }
-  // 중급 CPU (105-120W) - i7, 라이젠7, X3D 포함
-  else if (cpuName.includes("i7") || cpuName.includes("라이젠7") || cpuName.includes("라이젠 7") || cpuName.includes("ryzen 7") || cpuName.includes("ryzen7") ||
-           cpuName.includes("7800") || cpuName.includes("7700") || cpuName.includes("7600") || cpuName.includes("7500") || cpuName.includes("x3d")) {
-    tdp = 120
-    tdpRange = "105-120W"
-  }
-  // 중저급 CPU (65-95W)
-  else if (cpuName.includes("i5") || cpuName.includes("라이젠5") || cpuName.includes("라이젠 5") || cpuName.includes("ryzen 5") || cpuName.includes("ryzen5") ||
-           cpuName.includes("5600")) {
-    tdp = 95
-    tdpRange = "65-95W"
-  }
-  
-
-  // TDP 기반 쿨러 추천
-  if (tdp >= 200) {
-    return {
-      type: "360mm 수랭 또는 대형 타워형 공랭",
-      examples: ["NZXT Kraken X73", "Arctic Liquid Freezer II 360", "Noctua NH-D15"],
-      reason: `CPU TDP ${tdpRange}로 발열이 매우 높아 고급 쿨링이 필수입니다.`
-    }
-  } else if (tdp >= 125) {
-    return {
-      type: "240mm 수랭 또는 대형 타워형 공랭",
-      examples: ["DEEPCOOL AK620", "Thermalright Peerless Assassin 120 SE", "Arctic Liquid Freezer II 240"],
-      reason: `CPU TDP ${tdpRange}로 적절한 쿨링 성능이 필요합니다.`
-    }
-  } else if (tdp >= 90) {
-    return {
-      type: "타워형 공랭",
-      examples: ["DEEPCOOL AK400", "Thermalright Assassin X 120 Refined SE"],
-      reason: `CPU TDP ${tdpRange}로 중급 쿨러가 적합합니다.`
-    }
-  } else {
-    return {
-      type: "타워형 공랭 또는 저소음 공랭",
-      examples: ["ID-COOLING SE-224-XT", "DEEPCOOL GAMMAXX 400"],
-      reason: `CPU TDP ${tdpRange}로 보급형 쿨러로 충분합니다.`
-    }
-  }
-}
+// Legacy UI adapters now use one common policy.
+export function calculatePowerRequirement(components: Record<string, FirebaseComponentData>) { return powerForBuild(components) }
+export function generateCoolerRecommendation(components: Record<string, FirebaseComponentData>) { return describeCoolingBasis(components.cpu) }

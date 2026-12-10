@@ -1,3 +1,4 @@
+import { powerForBuild } from "./system-power"
 
 /**
  * lib/recommendation-build-validator.ts
@@ -266,88 +267,14 @@ export function validateRecommendedBuild(
     ...physical.unverified,
   )
 
-  // 기존 전력 추정 정책 유지
+  // Same estimate as selection and analysis; not a new engineering PASS.
   if (parts.power) {
-    const psuText =
-      `${parts.power.name} ` +
-      `${parts.power.specs || ""}`
-
-    const wattValue =
-      normalizeComponent(
-        "power",
-        parts.power,
-      ).specs.psuWatt
-
-    const watt = wattValue
-      ? [
-          String(wattValue),
-          String(wattValue),
-        ]
-      : psuText.match(
-          /(?:^|[^\d])(\d{3,4})\s*w(?:\b|$)/i,
-        )
-
-    if (!watt) {
-      unverified.push(
-        "파워 정격 출력 정보 없음",
-      )
-    } else {
-      const cpu = (
-        parts.cpu?.name || ""
-      ).toLowerCase()
-
-      const gpu = (
-        parts.vga?.name || ""
-      ).toLowerCase()
-
-      const cpuEstimate =
-        /14900|13900|9950|9900/.test(cpu)
-          ? 250
-          : /i9|9800|7950|7900/.test(cpu)
-            ? 170
-            : /i7|라이젠7|ryzen\s*7|7800|7700/.test(cpu)
-              ? 125
-              : /i5|라이젠5|ryzen\s*5/.test(cpu)
-                ? 95
-                : 65
-
-      const gpuEstimate =
-        /5090|4090/.test(gpu)
-          ? 450
-          : /5080|4080/.test(gpu)
-            ? 330
-            : /5070|4070/.test(gpu)
-              ? 230
-              : /5060|4060/.test(gpu)
-                ? 180
-                : parts.vga
-                  ? 200
-                  : 0
-
-      const required =
-        Math.ceil(
-          (
-            cpuEstimate +
-            gpuEstimate +
-            150
-          ) * 1.25 / 50,
-        ) * 50
-
-      if (
-        Number(watt[1]) < required
-      ) {
-        reasons.push(
-          `파워 용량 부족 가능성: ` +
-          `${watt[1]}W, 보수적 권장량 ${required}W`,
-        )
-      } else {
-        unverified.push(
-          `파워 용량은 추정 소비전력 기준으로만 확인됨: ` +
-          `${watt[1]}W / 추정 ${required}W ` +
-          `(제조사 확인 필요)`,
-        )
-      }
+    const estimate = powerForBuild(parts)
+    if (estimate.selectionStatus === 'below-policy') {
+      reasons.push(`파워 선정 기준 미달: ${estimate.psuRating.value}W / ${estimate.selectionFloorW}W (추정 정책 및 제조사 권장 기준)`)
     }
+    unverified.push(`시스템 전력: ${estimate.calculation}; 실제 최대 소비전력 별도 확인 필요`)
+    unverified.push(...estimate.issues)
   }
 
   return {

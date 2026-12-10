@@ -1,0 +1,14 @@
+/** Pure TS loader for offline audit and tests. Never loads Firebase, OpenAI or config. */
+const fs=require('node:fs'),path=require('node:path'),ts=require('typescript');
+const root=path.resolve(__dirname,'../..'),cache=new Map();
+const allowed=new Set(['component-categories','component-normalization','component-specs-schema','step4-auto-recommendation-policy','recommendation-spec-evidence','system-power','power-model-data','benchmark-data','compatibility-checker','benchmark-data-updated']);
+function load(name){
+ if(!allowed.has(name))throw Error('Unsupported offline module: '+name);
+ if(cache.has(name))return cache.get(name).exports;
+ const filename=path.join(root,'lib',name+'.ts'),mod={exports:{}};cache.set(name,mod);
+ const out=ts.transpileModule(fs.readFileSync(filename,'utf8'),{fileName:filename,reportDiagnostics:true,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}});
+ if((out.diagnostics||[]).some(d=>d.category===ts.DiagnosticCategory.Error))throw Error('TS syntax error: '+name);
+ new Function('module','exports','require',out.outputText)(mod,mod.exports,s=>{if(s.startsWith('./'))return load(s.slice(2));if(s.startsWith('@/lib/'))return load(s.slice(6));throw Error('External module blocked: '+s)});
+ return mod.exports;
+}
+module.exports={load};

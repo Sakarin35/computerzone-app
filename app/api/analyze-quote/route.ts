@@ -1,3 +1,4 @@
+import { powerForBuild } from "@/lib/system-power"
 import { NextResponse } from "next/server"
 import OpenAI from "openai"
 import { verifyBuildAgainstDb, BUILD_CATEGORIES } from "@/lib/server-build-verifier"
@@ -45,8 +46,10 @@ export async function POST(request: Request) {
     const partsText = Object.entries(verification.canonicalComponents)
       .map(([cat,part]) => `${cat}: ${part.name} [ID:${part.id}] / ${part.price.toLocaleString()}원 / ${part.specs || "공식 규격 정보 부족"}`).join("\n")
     const warningText = verification.unverified.join("; ") || "없음"
+    const powerEstimate = powerForBuild(verification.canonicalComponents)
     const prompt = `당신은 PC 견적 분석 도우미입니다. 주어진 Firestore 부품 정보만을 근거로 사용자에게 조언하세요.
 알 수 없는 성능·소음·병목·게임 FPS 수치나 임의의 100점 점수를 생성하지 마세요.
+전력 수치는 프로그램의 제공값만 설명하세요. 추정치를 확정 최대 전력 또는 조립 보증으로 해석하지 마세요.
 CPU/GPU의 PassMark 점수는 별도로 제공되지 않았다면 만들어내지 마세요.
 물리적 호환성은 규칙 검증이 우선입니다. 정보가 부족한 항목은 '확인 필요'로만 안내하세요.
 이번 분석은 실제 조립 보증이 아닙니다. 미확인 항목이 있어도 확인된 사실만 분석하고, 확정 PASS라고 주장하지 마세요.
@@ -68,6 +71,7 @@ CPU/GPU의 PassMark 점수는 별도로 제공되지 않았다면 만들어내�
 검증된 DB 총액: ${verification.price.total.toLocaleString()}원
 검증 상태: ${verification.status}
 제조사 추가 확인이 필요한 부분: ${warningText}
+공통 전력 추정 결과: ${JSON.stringify(powerEstimate)}
 부품 목록:\n${partsText}`},
     ]})
     const raw = response.choices[0]?.message?.content || ""
@@ -78,6 +82,7 @@ CPU/GPU의 PassMark 점수는 별도로 제공되지 않았다면 만들어내�
     delete parsed.overall_score
     // AI가 규격 관련 미확인 사실을 축소하거나 누락하지 못하게 결정론적 항목으로 고정.
     parsed.compatibility_issues = [...verification.unverified]
+    parsed.powerEstimate = powerEstimate
     parsed.assemblyDisclaimer = "공개 규격에 따른 사전 검사이며, 실제 조립 간섭·장착 조건은 별도로 확인해야 합니다."
     return NextResponse.json({success:true,analysis:{...parsed,verification},verification},{headers:{"Cache-Control":"no-store"}})
   } catch(error) {

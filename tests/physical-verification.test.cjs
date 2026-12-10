@@ -43,6 +43,9 @@ function load(relative) {
   modules[relative] = module.exports
 
   const dependencies = {
+    "./system-power":"lib/system-power",
+    "./power-model-data":"lib/power-model-data",
+    "./recommendation-spec-evidence":"lib/recommendation-spec-evidence",
     "./get-mb-socket": "lib/get-mb-socket",
     "./benchmark-data-updated":
       "lib/benchmark-data-updated",

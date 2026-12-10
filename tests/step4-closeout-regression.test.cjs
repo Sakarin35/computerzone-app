@@ -5,7 +5,7 @@ const fs=require('node:fs'), path=require('node:path'), ts=require('typescript')
 const root=path.resolve(__dirname,'..')
 const source=rel=>fs.readFileSync(path.join(root,rel),'utf8')
 const cache=new Map()
-const allowed=new Set(['preset-based-recommender','expert-presets','benchmark-data-updated','benchmark-data','recommendation-ranking','recommendation-build-validator','component-normalization','step4-auto-recommendation-policy','physical-compatibility','get-mb-socket','component-categories','engineering-compatibility','build-verification-presentation','build-verification-policy','build-experiment-export'])
+const allowed=new Set(['system-power','power-model-data','recommendation-spec-evidence','preset-based-recommender','expert-presets','benchmark-data-updated','benchmark-data','recommendation-ranking','recommendation-build-validator','component-normalization','step4-auto-recommendation-policy','physical-compatibility','get-mb-socket','component-categories','engineering-compatibility','build-verification-presentation','build-verification-policy','build-experiment-export'])
 function load(name){
  assert.ok(allowed.has(name),`unexpected module: ${name}`)
  if(cache.has(name))return cache.get(name)
@@ -138,7 +138,7 @@ for(const budget of ['mid-d','high'])test(`동일 8개 모의 DB로 추천 → �
  const verifier=loadInjected('lib/server-build-verifier.ts',{'firebase/firestore':{doc:(_db,_root,cat,_items,id)=>({cat,id}),getDoc:async r=>{reads++;const p=dbData.get(`${r.cat}/${r.id}`);return{id:r.id,exists:()=>!!p,data:()=>p}}},'./firebase':{db:{}},'./engineering-compatibility':load('engineering-compatibility'),'./build-verification-policy':load('build-verification-policy'),'./component-categories':load('component-categories')})
  const next={NextResponse:{json:(data,options={})=>({data,status:options.status||200})}}
  const recommend=loadInjected('app/api/verify-recommendation/route.ts',{'next/server':next,'@/lib/server-build-verifier':verifier,'@/lib/step4-auto-recommendation-policy':load('step4-auto-recommendation-policy')})
- const quote=loadInjected('app/api/analyze-quote/route.ts',{'next/server':next,'@/lib/server-build-verifier':verifier,openai:{default:class{constructor(){throw Error('No live AI permitted')}}}})
+ const quote=loadInjected('app/api/analyze-quote/route.ts',{'@/lib/system-power':require('../scripts/step5/load-evidence.cjs').load('system-power'),'next/server':next,'@/lib/server-build-verifier':verifier,openai:{default:class{constructor(){throw Error('No live AI permitted')}}}})
  const params={purpose:'gaming',budget,size:'no-preference',ramMin:32,ssdMin:1024}
  const a=await recommend.POST({json:async()=>({components:submitted,...params})})
  const key=process.env.OPENAI_API_KEY;delete process.env.OPENAI_API_KEY

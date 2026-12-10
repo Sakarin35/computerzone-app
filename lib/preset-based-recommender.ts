@@ -1,3 +1,4 @@
+import { powerForBuild, readPsuRating } from "./system-power"
 import { findMatchingPresets, type ExpertPreset } from "./expert-presets"
 import type { FirebaseComponentData } from "./fetch-components"
 import { findCpuBenchmark, findGpuBenchmark, getCpuSocket } from "./benchmark-data-updated"
@@ -473,45 +474,11 @@ export function matchComponentsFromPreset(
     console.log(`[v0] ❌ SSD 데이터 없음 (키: ${Object.keys(firebaseData).join(", ")})`)
   }
 
-  // 6. 파워 선택 (정확한 CPU+GPU 전력 계산)
-  let cpuPower = 65
-  let gpuPower = 0
-  let basePower = 150 // MB, RAM, SSD, 팬 등
-  
-  // CPU 전력 계산
-  if (result.cpu) {
-    const cpuName = result.cpu.name.toLowerCase()
-    if (cpuName.includes("14900") || cpuName.includes("13900") || cpuName.includes("9950") || cpuName.includes("9900")) {
-      cpuPower = 250
-    } else if (cpuName.includes("i9") || cpuName.includes("9800") || cpuName.includes("7950") || cpuName.includes("7900")) {
-      cpuPower = 170
-    } else if (cpuName.includes("i7") || cpuName.includes("라이젠 7") || cpuName.includes("ryzen 7") || 
-               cpuName.includes("7800") || cpuName.includes("7700") || cpuName.includes("7500")) {
-      cpuPower = 120
-    } else {
-      cpuPower = 65
-    }
-  }
-  
-  // GPU 전력 계산 (RTX 5000 시���즈 포함)
-  if (result.vga) {
-    const gpuName = result.vga.name.toLowerCase()
-    if (gpuName.includes("5090") || gpuName.includes("4090")) {
-      gpuPower = 450
-    } else if (gpuName.includes("5080") || gpuName.includes("5070") || gpuName.includes("4080") || gpuName.includes("4070")) {
-      gpuPower = 320
-    } else if (gpuName.includes("5060") || gpuName.includes("3090") || gpuName.includes("3080") || gpuName.includes("3070")) {
-      gpuPower = 250
-    } else if (gpuName.includes("4060") || gpuName.includes("3060")) {
-      gpuPower = 170
-    } else {
-      gpuPower = 150
-    }
-  }
-  
-  const totalPower = cpuPower + gpuPower + basePower
-  const recommendedPower = Math.ceil(totalPower * 1.2 / 50) * 50 // 20% 여유, 50W 단위
-  console.log(`[v0] 파워 계산: CPU ${cpuPower}W + GPU ${gpuPower}W + 기타 ${basePower}W = ${totalPower}W -> ���장 ${recommendedPower}W`)
+  // 6. DB 기반 공통 전력 정책. 외장 GPU가 누락된 경우 자동으로 0W 처리하지 않는다.
+  const powerEstimate = powerForBuild(result)
+  const recommendedPower = powerEstimate.selectionFloorW
+  console.log("[5-D] 파워 추정:", powerEstimate.calculation, powerEstimate.issues)
+  if (recommendedPower === null) { console.warn("전력 선정 기준 미확인"); return null }
 
   const powerComponents = filtered.Power || []
 
@@ -527,13 +494,13 @@ export function matchComponentsFromPreset(
   if (powerComponents.length > 0) {
     const wattFilter = (min: number, max: number) =>
       powerComponents.filter(c => {
-        const w = Number.parseInt(c.name.match(/(\d+)w/i)?.[1] || "0")
+        const w = readPsuRating(c).value ?? 0
         return w >= min && w <= max
       })
 
     const wattFallback = (min: number) =>
       powerComponents.filter(c => {
-        const w = Number.parseInt(c.name.match(/(\d+)w/i)?.[1] || "0")
+        const w = readPsuRating(c).value ?? 0
         return w >= min
       })
 

@@ -76,6 +76,7 @@ interface QuoteVerification {
 }
 
 interface QuoteAnalysis {
+  powerEstimate?: {recommendedPsu:number|null;calculation:string;issues:string[];selectionStatus:string}
   verification?: QuoteVerification
   summary: string
   strengths: string[]
@@ -1180,6 +1181,16 @@ function QuotePageContent() {
                       </div>
                     )}
 
+                    {analysis.powerEstimate && (
+                      <div className="bg-white/5 rounded-lg p-4 border border-yellow-500/30">
+                        <h3 className="text-lg font-semibold mb-2">DB 기반 전력 추정</h3>
+                        <p className="text-yellow-300">{analysis.powerEstimate.recommendedPsu == null ? "권장 출력 미확인" : `${analysis.powerEstimate.recommendedPsu}W 참고 권장`}</p>
+                        <p className="text-gray-300 text-sm">{analysis.powerEstimate.calculation}</p>
+                        {analysis.powerEstimate.selectionStatus === 'below-policy' && <p className="text-amber-300 text-sm">선택 PSU가 공통 전력 선정 기준에 미달합니다.</p>}
+                        {analysis.powerEstimate.issues.map((issue,i)=><p key={i} className="text-gray-400 text-xs">{issue}</p>)}
+                        <p className="text-gray-400 text-xs mt-1">실제 시스템 최대 전력 검증과는 구분합니다.</p>
+                      </div>
+                    )}
                     {/* 총평 */}
                     <div>
                       <h3 className="text-lg font-semibold mb-2">총평</h3>

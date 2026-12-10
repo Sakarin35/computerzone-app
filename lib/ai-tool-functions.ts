@@ -1,3 +1,5 @@
+import { readPsuRating, POWER_POLICY, calculateSystemPower, type PowerBuild } from "./system-power"
+import { readRecommendationEvidence } from "./recommendation-spec-evidence"
 
 /**
  * lib/ai-tool-functions.ts
@@ -52,7 +54,8 @@ const selectedComponents: Record<
 > = {}
 
 interface CompatibilityResult {
-  compatible: boolean
+  compatible: boolean | null
+  status?: "pass" | "fail" | "unverified"
   reason: string
   warnings?: string[]
 }
@@ -62,16 +65,6 @@ interface BenchmarkResult {
   benchmark_type: string
   results: any
   source: string
-}
-
-interface PowerCalculation {
-  total_watts: number
-  recommended_psu_wattage: number
-  breakdown: {
-    category: string
-    watts: number
-  }[]
-  safety_margin: string
 }
 
 /**
@@ -157,7 +150,7 @@ export async function executeToolCall(
 
       case "calculate_total_power":
         return await calculateTotalPower(
-          args.component_ids,
+          args.component_ids, args.graphics_mode,
         )
 
       case "get_price_trend":
@@ -517,6 +510,7 @@ async function searchComponents(args: {
             component.specs ||
             component.description ||
             "",
+          recommendationEvidence: readRecommendationEvidence(buildCategory,component),
           benchmarkScore:
             component.benchmarkScore,
           benchmarkInfo:
@@ -738,6 +732,7 @@ async function getComponentSpecs(
       specs:
         component.specs ||
         "스펙 정보 없음",
+      recommendationEvidence: readRecommendationEvidence(component.categoryKey,component),
       performance_rating:
         component.performance_rating || 75,
       value_rating:
@@ -838,46 +833,15 @@ async function checkCompatibility(
     }
   }
 
-  if (
-    categoryA === "power" ||
-    categoryB === "power"
-  ) {
-    const psu =
-      categoryA === "power"
-        ? compA
-        : compB
-
-    const other =
-      categoryA === "power"
-        ? compB
-        : compA
-
-    const psuWattage =
-      Number.parseInt(
-        (psu.name || "").match(
-          /(\d+)W/i,
-        )?.[1] || "0",
-      )
-
-    const estimatedPower =
-      estimateComponentPower(other)
-
-    if (
-      psuWattage > 0 &&
-      estimatedPower >
-        psuWattage * 0.8
-    ) {
-      return {
-        compatible: false,
-        reason:
-          `파워 부족: 예상 소비 전력 ` +
-          `${estimatedPower}W / ` +
-          `파워 ${psuWattage}W`,
-        warnings: [
-          "파워 용량에 최소 20% 여유를 권장합니다",
-        ],
-      }
-    }
+  if (categoryA === "power" || categoryB === "power") {
+    // A pair cannot establish whole-system power. Only an explicit manufacturer floor can reject.
+    const psu = categoryA === "power" ? compA : compB
+    const other = categoryA === "power" ? compB : compA
+    const otherSlot = categoryA === "power" ? categoryB : categoryA
+    const rated = readPsuRating(psu).value
+    const recommended = otherSlot === 'vga' ? readRecommendationEvidence('vga',other).evidence.gpuRecommendedPsuW.value : null
+    if (rated !== null && typeof recommended === 'number' && rated < recommended) return {compatible:false,status:"fail",reason:`GPU 제조사 권장 PSU ${recommended}W 미달: ${rated}W`}
+    return {compatible:null,status:'unverified',reason:'두 부품만으로 시스템 전체 전력 호환성을 확인할 수 없습니다. calculate_total_power 및 최종 검증 필요',warnings:['미확인: 확정적인 비호환 판정이 아님']}
   }
 
   return {
@@ -1054,52 +1018,20 @@ async function getBenchmarkData(
 /**
  * 기존 전력 추정 도구.
  */
-async function calculateTotalPower(
-  componentIds: string[],
-): Promise<PowerCalculation> {
-  const breakdown: {
-    category: string
-    watts: number
-  }[] = []
-
-  let totalWatts = 0
-
-  for (
-    const componentId of componentIds
-  ) {
-    const comp =
-      await findComponentById(
-        componentId,
-      )
-
-    if (comp) {
-      const watts =
-        estimateComponentPower(comp)
-
-      breakdown.push({
-        category:
-          comp.category ||
-          comp.categoryKey,
-        watts,
-      })
-
-      totalWatts += watts
-    }
+async function calculateTotalPower(componentIds: string[], graphicsMode?: string) {
+  const parts: PowerBuild = {}
+  if (graphicsMode!==undefined && !['discrete','integrated','unknown'].includes(graphicsMode)) return {error:true,message:'그래픽 구성 입력 오류'}
+  if (!Array.isArray(componentIds) || !componentIds.length || componentIds.length>8 || new Set(componentIds).size!==componentIds.length) return {error:true,message:'서로 다른 실제 부품 ID 최대 8개 필요'}
+  for (const id of componentIds) {
+    const comp = await findComponentById(id)
+    const slot = comp && normalizeBuildSlot(comp.categoryKey || comp.category || '')
+    if (!comp || !slot || parts[slot]) return {error:true,message:'DB 상품 누락 또는 동일 슬롯 중복',id}
+    parts[slot]=comp
   }
-
-  const recommendedWattage =
-    Math.ceil(
-      (totalWatts * 1.3) / 50,
-    ) * 50
-
-  return {
-    total_watts: totalWatts,
-    recommended_psu_wattage:
-      recommendedWattage,
-    breakdown,
-    safety_margin:
-      "30% 여유분 포함",
-  }
+  // In a partial tool call, absent VGA does not prove an integrated build.
+  if(parts.vga&&graphicsMode==='integrated') return {error:true,message:'외장 GPU와 내장 그래픽 전용 구성 충돌'}
+  const estimate=calculateSystemPower(parts,{graphicsMode:parts.vga?'discrete':graphicsMode==='integrated'?'integrated':'unknown'})
+  return {total_watts:estimate.totalPower,recommended_psu_wattage:estimate.recommendedPsu,breakdown:[{category:'cpu',...estimate.cpu},{category:'vga',...estimate.gpu},{category:'others',watts:estimate.otherPower,source:estimate.otherComplete?'DB':'allowance'}],safety_margin:`${POWER_POLICY.margin*100}% 추정 여유`,estimate}
 }
 
 /**
@@ -1157,51 +1089,6 @@ async function findAlternatives(
     error:
       "부품을 찾을 수 없습니다",
   }
-}
-
-/**
- * 기존 기본 전력 추정치.
- * 정확한 전력 검증은 후속 단계에서 보완한다.
- */
-function estimateComponentPower(
-  component: any,
-): number {
-  const text = (
-    (component.name || "") +
-    " " +
-    (component.specs || "")
-  ).toLowerCase()
-
-  const tdpMatch = text.match(
-    /(\d+)\s*w(?:att)?/i,
-  )
-
-  if (tdpMatch) {
-    return Number.parseInt(
-      tdpMatch[1],
-    )
-  }
-
-  const categoryKey =
-    component.categoryKey ||
-    normalizeBuildSlot(
-      component.category || "",
-    ) ||
-    ""
-
-  const defaultPower:
-    Record<string, number> = {
-      cpu: 150,
-      vga: 250,
-      memory: 10,
-      ssd: 5,
-      mb: 50,
-      cooler: 10,
-      case: 0,
-      power: 0,
-    }
-
-  return defaultPower[categoryKey] ?? 50
 }
 
 /**

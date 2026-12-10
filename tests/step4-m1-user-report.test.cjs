@@ -78,7 +78,7 @@ test('변조된 PASS가 실제로 미확인 검사 결과를 담으면 집계에
  } finally {fs.rmSync(work,{recursive:true,force:true})}
 })
 test('명확한 오류는 LLM 호출 전에 직접 견적 API에서 거부',async()=>{
- const res=load('app/api/analyze-quote/route.ts',{
+ const res=load('app/api/analyze-quote/route.ts',{'@/lib/system-power':require('../scripts/step5/load-evidence.cjs').load('system-power'),
   'next/server':{NextResponse:{json:(data,options={})=>({data,status:options.status||200})}},
   openai:{default:class {constructor(){throw Error('LLM must not run')}}},
   '@/lib/server-build-verifier':{BUILD_CATEGORIES:{cpu:'Cpu'},verifyBuildAgainstDb:async()=>({...checked('fail'),errors:['CPU 소켓 충돌']})},
@@ -87,7 +87,7 @@ test('명확한 오류는 LLM 호출 전에 직접 견적 API에서 거부',asyn
  assert.equal(reply.status,422);assert.equal(reply.data.verification.status,'fail')
 })
 test('단순 미확인은 직접 견적 API가 경고를 유지하며 LLM 설명을 제공',async()=>{
- const res=load('app/api/analyze-quote/route.ts',{
+ const res=load('app/api/analyze-quote/route.ts',{'@/lib/system-power':require('../scripts/step5/load-evidence.cjs').load('system-power'),
   'next/server':{NextResponse:{json:(data,options={})=>({data,status:options.status||200})}},
   openai:{default:class {chat={completions:{create:async()=>({choices:[{message:{content:JSON.stringify({summary:'근거 기반 요약',strengths:[],weaknesses:[],recommendations:[]})}}]})}}}},
   '@/lib/server-build-verifier':{BUILD_CATEGORIES:{cpu:'Cpu'},verifyBuildAgainstDb:async()=>({...checked(),canonicalComponents:{cpu:{name:'CPU A',id:'1',price:1,specs:''}}})},

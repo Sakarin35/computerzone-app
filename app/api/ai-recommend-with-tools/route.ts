@@ -1,3 +1,6 @@
+import { powerForBuild, readCpuPower, readGpuPower, describeCoolingBasis } from "@/lib/system-power"
+import type { BuildSlot } from "@/lib/component-categories"
+import { readRecommendationEvidence } from "@/lib/recommendation-spec-evidence"
 import { type NextRequest, NextResponse } from "next/server"
 import OpenAI from "openai"
 import { pcBuildingTools } from "@/lib/ai-tools"
@@ -8,10 +11,6 @@ import { executeToolCall, getSelectedComponents, clearSelectedComponents } from 
 import {
   findCpuBenchmark,
   findGpuBenchmark,
-  findCpuTdp,
-  findGpuTbp,
-  calculateRecommendedPower,
-  recommendCooler,
   findMemoryBenchmark,
   ssdBenchmarks,
 } from "@/lib/benchmark-data"
@@ -37,26 +36,22 @@ async function handleAnalysisRequest(requestData: any) {
 
   // 1. 벤치마크 데이터 수집
   const benchmarkResults: Record<string, any> = {}
-  let cpuName = ""
-  let gpuName = ""
 
   for (const comp of components) {
     const category = comp.category.toLowerCase()
     const name = comp.name || ""
 
     if (category === "cpu") {
-      cpuName = name
       const benchmark = findCpuBenchmark(name)
-      const tdp = findCpuTdp(name)
+      const tdp = readCpuPower(comp)
       benchmarkResults.cpu = {
         name,
         benchmark: benchmark ? { cpuMark: benchmark.cpuMark, value: benchmark.value } : null,
         tdp,
       }
     } else if (category === "vga" || category === "gpu") {
-      gpuName = name
       const benchmark = findGpuBenchmark(name)
-      const tbp = findGpuTbp(name)
+      const tbp = readGpuPower(comp)
       benchmarkResults.gpu = {
         name,
         benchmark: benchmark ? { g3dMark: benchmark.g3dMark, value: benchmark.value } : null,
@@ -87,10 +82,10 @@ async function handleAnalysisRequest(requestData: any) {
   }
 
   // 2. 전력 계산
-  const powerCalc = calculateRecommendedPower(cpuName, gpuName)
+  const powerCalc = powerForBuild(checked.canonicalComponents)
 
   // 3. 쿨러 추천
-  const coolerRec = recommendCooler(cpuName)
+  const coolerRec = describeCoolingBasis(checked.canonicalComponents.cpu)
 
   // 4. 호환성 체크를 위한 정보 추출
   const mbComponent = components.find((c: any) => c.category.toLowerCase() === "mb" || c.category.toLowerCase() === "mainboard")
@@ -141,8 +136,8 @@ async function handleAnalysisRequest(requestData: any) {
     "details": "호환성 검증 상세 (소켓, 칩셋, 메모리 타입 확인)"
   },
   "powerRecommendation": {
-    "totalPower": 숫자,
-    "recommendedPsu": 숫자,
+    "totalPower": 숫자 또는 null,
+    "recommendedPsu": 숫자 또는 null,
     "calculation": "계산식"
   },
   "coolerRecommendation": {
@@ -159,15 +154,9 @@ async function handleAnalysisRequest(requestData: any) {
 - AMD Ryzen 7000/9000 시리즈: AM5 소켓, DDR5 메모리 필수
 - AMD Ryzen 5000 이하: AM4 소켓, DDR4 메모리
 
-## 전력 설계 규칙
-- 권장 파워: (CPU TDP + GPU TBP + 150W) × 1.2
-- 50W 단위로 올림
-
-## 쿨러 추천 규칙
-- TDP 65W 이하: 기본 공랭
-- TDP 65~125W: 타워형 공랭
-- TDP 125~200W: 고성능 공랭 또는 240mm 수랭
-- TDP 200W 이상: 280mm/360mm 수랭`
+## 전력 및 냉각
+- 프로그램이 제공한 전력 계산 결과와 출처만 설명합니다. 추정치 또는 미확인 값을 확정 최대 전력으로 표현하지 않습니다.
+- 냉각 성능은 별도 확인이 필요합니다. 임의의 쿨러 모델이나 방열 보장 수치를 생성하지 않습니다.`
 
   const userPrompt = `다음 PC 빌드를 분석하고 표준 분석 리포트를 작성하세요:
 
@@ -177,6 +166,9 @@ async function handleAnalysisRequest(requestData: any) {
 
 ## 선택된 부품
 ${components.map((c: any) => `- ${c.category}: ${c.name} (${c.price?.toLocaleString()}원)`).join("\n")}
+
+## DB 규격 및 출처
+${JSON.stringify(components.map(c=>readRecommendationEvidence(c.category as BuildSlot,c)))}
 
 ## 수집된 벤치마크 데이터
 ${JSON.stringify(benchmarkResults, null, 2)}
@@ -257,12 +249,8 @@ ${JSON.stringify(coolerRec, null, 2)}
     }
 
     // 전력 및 쿨러 정보 보장
-    if (!analysis.powerRecommendation || !analysis.powerRecommendation.recommendedPsu) {
-      analysis.powerRecommendation = powerCalc
-    }
-    if (!analysis.coolerRecommendation) {
-      analysis.coolerRecommendation = coolerRec
-    }
+    analysis.powerRecommendation = powerCalc
+    analysis.coolerRecommendation = coolerRec
 
     return NextResponse.json({
       success: true,
@@ -425,6 +413,10 @@ CPU를 먼저 선택한 후, 해당 CPU 소켓에 맞는 메인보드를 검색�
       verification:checked,
     },{status:422})
   }
+  const powerEstimate = powerForBuild(checked.canonicalComponents)
+  if (powerEstimate.selectionStatus === 'below-policy') return NextResponse.json({
+    success:false,error:'선택 PSU가 공통 전력 선정 기준에 미달합니다. 부품 재선택이 필요합니다.',verification:checked,powerEstimate,
+  },{status:422})
   const totalPrice = checked.price.total
   const verifiedComponents = Object.fromEntries(
     Object.entries(checked.canonicalComponents).map(([category,part])=>[
@@ -435,7 +427,7 @@ CPU를 먼저 선택한 후, 해당 CPU 소켓에 맞는 메인보드를 검색�
     success:true,
     recommendation:{
       build_name:`${purpose} 맞춤 PC`,total_price:totalPrice,
-      components:verifiedComponents,ai_summary:finalResponse,
+      components:verifiedComponents,ai_summary:finalResponse,powerEstimate,
     },
     verification:checked,
     metadata:{

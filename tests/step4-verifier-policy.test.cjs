@@ -134,7 +134,7 @@ test('검증기는 Firestore 쓰기/삭제 API를 사용하지 않음',()=>{
  assert.doesNotMatch(source,/validateRecommendedBuild\s*\(/)
 })
 test('직접 견적 API는 미검증 시 LLM 호출 전에 422와 상세 검증 보고서를 반환',async()=>{
- const route=compile('app/api/analyze-quote/route.ts', {
+ const route=compile('app/api/analyze-quote/route.ts', {'@/lib/system-power':require('../scripts/step5/load-evidence.cjs').load('system-power'),
    'next/server':{NextResponse:{json:(data,options={})=>({data,status:options.status||200})}},
    'openai':{default:class{constructor(){throw new Error('AI constructor must not run')}}},
    '@/lib/server-build-verifier':{BUILD_CATEGORIES:CATEGORIES,

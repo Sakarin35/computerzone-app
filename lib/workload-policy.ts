@@ -35,7 +35,7 @@ export const WORKLOAD_POLICIES = {
   rendering: {
     modeling: policy('3D 모델링','Blender 뷰포트·모델 제작',['CPU','GPU','RAM'],['cpu.model','vga.gpuModel','vga.vramGb','memory.capacityGb'],'뷰포트 표시와 작업 반응성의 균형을 고려.','discrete-preferred'),
     'gpu-rendering': policy('GPU 렌더링','Blender Cycles GPU 렌더링',['GPU','VRAM','RAM'],['vga.gpuModel','vga.vramGb','memory.capacityGb','vga.gpuPowerW'],'GPU 렌더러 지원 여부 및 연산 성능을 중시. VRAM만으로 렌더링 속도를 확정하지 않음.','discrete-preferred'),
-    'cpu-rendering': policy('CPU 렌더링','프로세서 기반 렌더링',['CPU','RAM','냉각'],['cpu.model','cpu.coreCount','cpu.threadCount','cpu.cpuTdpW','memory.capacityGb'],'CPU 멀티코어 처리와 냉각 및 메모리의 균형. 뷰포트에 필요한 그래픽 성능도 고려.','balanced'),
+    'cpu-rendering': policy('CPU 렌더링','프로세서 기반 렌더링',['CPU','RAM','냉각'],['cpu.model','cpu.coreCount','cpu.threadCount','cpu.cpuMaxPowerW','cpu.cpuTdpW','memory.capacityGb'],'CPU 멀티코어 처리와 냉각 및 메모리의 균형. 뷰포트에 필요한 그래픽 성능도 고려.','balanced'),
     'complex-scene': policy('복잡한 3D 장면','고용량 텍스처·복잡한 프로젝트',['RAM','VRAM','GPU','CPU'],['memory.capacityGb','vga.vramGb','vga.gpuModel','cpu.model'],'장면 규모에 맞는 RAM·VRAM과 GPU 처리 능력 확보.','discrete-preferred'),
   },
 } as const
@@ -53,4 +53,4 @@ export function listWorkloads(purpose: Purpose) {
 }
 /** Actual numeric scores and price percentages are deliberately absent. compare entries are evidence requests,
  * not a promise that the current DB contains each field. cpu.model means the canonical product name/model. */
-export const WORKLOAD_POLICY_VERSION = 1
+export const WORKLOAD_POLICY_VERSION = 2
