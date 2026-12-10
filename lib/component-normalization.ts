@@ -975,6 +975,14 @@ export function normalizeComponent(
       /(?:NVIDIA|AMD|Intel)\s*칩셋\s*([^\n]{1,60}?)(?=\s+(?:인터페이스|권장\s*파워|사용\s*전력|메모리\s*종류|클럭)|\n|$)/i,
     )
 
+    // Intel's Danawa labels use Korean 인텔 칩셋 and sometimes 전체 칩셋.
+    // Only accept a single explicit Arc model; do not infer it from the series name.
+    if (o.chipsetBrand === "Intel") {
+      const arcModels = [...new Set([...s.matchAll(/(?:인텔\s*칩셋|Intel\s*칩셋|전체\s*칩셋)\s*[:：]?\s*Arc\s*([AB])\s*(\d{3})(?![a-z0-9-])/gi)].map(m => `Arc ${m[1].toUpperCase()}${m[2]}`))]
+      if (arcModels.length === 1) o.gpuModel = arcModels[0]
+      else if (arcModels.length > 1) delete o.gpuModel
+    }
+
     o.gpuThicknessSlots = near(
       s,
       /(?:슬롯\s*두께|두께)\s*(\d+(?:\.\d+)?)\s*슬롯/i,

@@ -2,12 +2,14 @@
 import {BUILD_SLOTS,type BuildSlot} from './component-categories'
 import {checkPlanCandidate,preparePlanRecommendation,assessPlanBuild,assessBudgetAlternative} from './recommendation-plan-constraints'
 import {parseRecommendationPlan,type RecommendationPlan} from './recommendation-plan'
-import {identifyBenchmarkModel,type BenchmarkSlot,type ModelIdentity} from './benchmark-model-identity'
+import {benchmarkScopeExclusion,identifyBenchmarkModel,type BenchmarkSlot,type ModelIdentity} from './benchmark-model-identity'
 import {benchmarkPolicy,BENCHMARK_POLICY_VERSION,type MetricPolicy} from './recommendation-benchmark-policy'
 import type {BenchmarkCatalog,BenchmarkEvidence} from './benchmark-evidence-catalog'
 import type {SurveyCandidate,SurveyBuild,ConstraintCheck} from './step5-survey-constraints'
 export type CoreBenchmarkResult={ok:true;identity:ModelIdentity;policy:MetricPolicy;primary:BenchmarkEvidence;secondary:BenchmarkEvidence[]}|{ok:false;code:string;detail:string}
 export function checkCoreBenchmark(slot:BenchmarkSlot,part:SurveyCandidate,plan:RecommendationPlan,catalog:BenchmarkCatalog):CoreBenchmarkResult{
+ const excluded=benchmarkScopeExclusion(slot,part)
+ if(excluded)return {ok:false,code:`benchmark-scope-${excluded}`,detail:'일반 데스크톱 자동 추천 연구 범위 외 제품'}
  const p=benchmarkPolicy(plan.purpose,plan.workload,slot),identity=identifyBenchmarkModel(slot,part)
  if(identity.ok===false)return {ok:false,code:`benchmark-${identity.reason}`,detail:'정확한 CPU/GPU 모델 또는 변형을 확인할 수 없음'}
  if(!catalog.activeSeries[p.primary])return {ok:false,code:'benchmark-series-unavailable',detail:`목적별 필수 지표 ${p.primary}의 승인된 비교 데이터 없음`}

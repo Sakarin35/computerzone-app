@@ -1,0 +1,3154 @@
+{
+  "source": "2026-12-03 local backup diagnostic excerpts; not complete raw specs",
+  "rows": [
+    {
+      "slot": "cpu",
+      "name": "인텔 셀러론 G1840 (하스웰 리프레시)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1150",
+        "coreCount": 2,
+        "threadCount": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:celeron-g1840",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 셀러론 G1850 (하스웰 리프레시)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1150",
+        "coreCount": 2,
+        "threadCount": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:celeron-g1850",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 셀러론 G3900 (스카이레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1151",
+        "coreCount": 2,
+        "threadCount": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:celeron-g3900",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 셀러론 G3930 (카비레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1151",
+        "coreCount": 2,
+        "threadCount": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:celeron-g3930",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 셀러론 G4900 (커피레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1151V2",
+        "coreCount": 2,
+        "threadCount": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:celeron-g4900",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 셀러론 G4930 (커피레이크-R)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1151V2",
+        "coreCount": 2,
+        "threadCount": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:celeron-g4930",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 셀러론 G530 (샌디브릿지)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1155",
+        "coreCount": 2,
+        "threadCount": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:celeron-g530",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 셀러론 G540 (샌디브릿지)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1155",
+        "coreCount": 2,
+        "threadCount": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:celeron-g540",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 셀러론 G5900 (코멧레이크S)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1200",
+        "coreCount": 2,
+        "threadCount": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:celeron-g5900",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 셀러론 G5905 (코멧레이크S)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1200",
+        "coreCount": 2,
+        "threadCount": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:celeron-g5905",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 셀러론 G5925 (코멧레이크S)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1200",
+        "coreCount": 2,
+        "threadCount": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:celeron-g5925",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 셀러론 G6900 (엘더레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1700",
+        "coreCount": 2,
+        "threadCount": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:celeron-g6900",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 제온 스케일러블 골드 6138 (스카이레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA3647",
+        "coreCount": 20,
+        "threadCount": 40
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 제온 스케일러블 골드 6152 (스카이레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA3647",
+        "coreCount": 22,
+        "threadCount": 44
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 제온 스케일러블 골드 6242 (캐스케이드레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA3647",
+        "coreCount": 16,
+        "threadCount": 32
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 제온 스케일러블 골드 6242R (캐스케이드레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA3647",
+        "coreCount": 20,
+        "threadCount": 40
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 제온 스케일러블 골드 6526Y (에메랄드 래피드)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA4677",
+        "coreCount": 16,
+        "threadCount": 32
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 제온 스케일러블 실버 4110 (스카이레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA3647",
+        "coreCount": 8,
+        "threadCount": 16
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 제온 스케일러블 실버 4114 (스카이레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA3647",
+        "coreCount": 10,
+        "threadCount": 20
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 제온 스케일러블 실버 4210R (캐스케이드레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA3647",
+        "coreCount": 10,
+        "threadCount": 20
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 제온 스케일러블 실버 4310 (아이스레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA4189",
+        "coreCount": 12,
+        "threadCount": 24
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 제온 스케일러블 플래티넘 8380HL (쿠퍼레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA4189",
+        "coreCount": 28,
+        "threadCount": 56
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 제온 스케일러블 플래티넘 8568Y+ (에메랄드 래피드)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA4677",
+        "coreCount": 48,
+        "threadCount": 96
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 제온 E 2224 (커피레이크-R)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1151V2",
+        "coreCount": 4,
+        "threadCount": 4
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 제온 E3-1220V5 (스카이레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1151",
+        "coreCount": 4,
+        "threadCount": 4
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 제온 E3-1225V6 (카비레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1151",
+        "coreCount": 4,
+        "threadCount": 4
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 제온 E3-1230V2 (아이비브릿지)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1155",
+        "coreCount": 4,
+        "threadCount": 8
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 제온 E3-1230V6 (카비레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1151",
+        "coreCount": 4,
+        "threadCount": 8
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 제온 E3-1231V3 (하스웰 리프레시)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1150",
+        "coreCount": 4,
+        "threadCount": 8
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 제온 E3-1240V6 (카비레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1151",
+        "coreCount": 4,
+        "threadCount": 8
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 제온 E3-1275V6 (카비레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1151",
+        "coreCount": 4,
+        "threadCount": 8
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 제온 E5-2630 v4 (브로드웰-EP)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "2011-V3",
+        "coreCount": 10,
+        "threadCount": 20
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 제온 E5-2680 v4 (브로드웰-EP)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "2011-V3",
+        "coreCount": 14,
+        "threadCount": 28
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 제온 E5-2696 v3 (하스웰-EP)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "2011-V3",
+        "coreCount": 18,
+        "threadCount": 36
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 제온 w5-2465X (사파이어 래피드)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA4677",
+        "coreCount": 16,
+        "threadCount": 32
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 제온 w5-3435X (사파이어 래피드)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA4677",
+        "coreCount": 16,
+        "threadCount": 32
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 제온 w7-3465X (사파이어 래피드)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA4677",
+        "coreCount": 28,
+        "threadCount": 56
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 제온 X5680 (웨스터미어)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1366",
+        "coreCount": 6,
+        "threadCount": 12
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 코어 울트라5 시리즈2 225 (애로우레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1851",
+        "coreCount": 10,
+        "threadCount": 10
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:core-ultra-5-225",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 코어 울트라5 시리즈2 225F (애로우레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1851",
+        "coreCount": 10,
+        "threadCount": 10
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:core-ultra-5-225f",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 코어 울트라5 시리즈2 235 (애로우레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1851",
+        "coreCount": 14,
+        "threadCount": 14
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:core-ultra-5-235",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 코어 울트라5 시리즈2 245 (애로우레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1851",
+        "coreCount": 14,
+        "threadCount": 14
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:core-ultra-5-245",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 코어 울트라5 시리즈2 245K (애로우레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1851",
+        "coreCount": 14,
+        "threadCount": 14
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:core-ultra-5-245k",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 코어 울트라5 시리즈2 245KF (애로우레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1851",
+        "coreCount": 14,
+        "threadCount": 14
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:core-ultra-5-245kf",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 코어 울트라7 시리즈2 265 (애로우레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1851",
+        "coreCount": 20,
+        "threadCount": 20
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:core-ultra-7-265",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 코어 울트라7 시리즈2 265F (애로우레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1851",
+        "coreCount": 20,
+        "threadCount": 20
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:core-ultra-7-265f",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 코어 울트라7 시리즈2 265K (애로우레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1851",
+        "coreCount": 20,
+        "threadCount": 20
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:core-ultra-7-265k",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 코어 울트라7 시리즈2 265KF (애로우레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1851",
+        "coreCount": 20,
+        "threadCount": 20
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:core-ultra-7-265kf",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 코어 울트라7 시리즈2 265T (애로우레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1851",
+        "coreCount": 20,
+        "threadCount": 20
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:core-ultra-7-265t",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 코어 울트라9 시리즈2 285 (애로우레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1851",
+        "coreCount": 24,
+        "threadCount": 24
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:core-ultra-9-285",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 코어 울트라9 시리즈2 285K (애로우레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1851",
+        "coreCount": 24,
+        "threadCount": 24
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:core-ultra-9-285k",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 코어 울트라9 시리즈2 285T (애로우레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1851",
+        "coreCount": 24,
+        "threadCount": 24
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:core-ultra-9-285t",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 코어2듀오 E7500 (울프데일)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "775",
+        "coreCount": 2,
+        "threadCount": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:core-2-duo-e7500",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 코어2듀오 E8400 (울프데일)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "775",
+        "coreCount": 2,
+        "threadCount": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:core-2-duo-e8400",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 코어2쿼드 Q6600 (켄츠필드)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "775",
+        "coreCount": 4,
+        "threadCount": 4
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:core-2-quad-q6600",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 코어2쿼드 Q9400 (요크필드)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "775",
+        "coreCount": 4,
+        "threadCount": 4
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:core-2-quad-q9400",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 코어2쿼드 Q9550 (요크필드)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "775",
+        "coreCount": 4,
+        "threadCount": 4
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:core-2-quad-q9550",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 코어i5-1세대 760 (린필드)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1156",
+        "coreCount": 4,
+        "threadCount": 4
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:core-i-5-760",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 코어i7-1세대 860 (린필드)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1156",
+        "coreCount": 4,
+        "threadCount": 8
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:core-i-7-860",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 코어i7-1세대 870 (린필드)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1156",
+        "coreCount": 4,
+        "threadCount": 8
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:core-i-7-870",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 코어X-시리즈 i7-9800X (스카이레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA2066",
+        "coreCount": 8,
+        "threadCount": 16
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 코어X-시리즈 i9-10900X (캐스케이드레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA2066",
+        "coreCount": 10,
+        "threadCount": 20
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 코어X-시리즈 i9-10940X (캐스케이드레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA2066",
+        "coreCount": 14,
+        "threadCount": 28
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 코어X-시리즈 i9-10980XE Extreme Edition (캐스케이드레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA2066",
+        "coreCount": 18,
+        "threadCount": 36
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 코어X-시리즈 i9-9940X (스카이레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA2066",
+        "coreCount": 14,
+        "threadCount": 28
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 펜티엄 골드 G5400 (커피레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1151V2",
+        "coreCount": 2,
+        "threadCount": 4
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:pentium-gold-g5400",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 펜티엄 골드 G5420 (커피레이크-R)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1151V2",
+        "coreCount": 2,
+        "threadCount": 4
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:pentium-gold-g5420",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 펜티엄 골드 G6400 (코멧레이크S)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1200",
+        "coreCount": 2,
+        "threadCount": 4
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:pentium-gold-g6400",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 펜티엄 골드 G6405 (코멧레이크S 리프레시)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1200",
+        "coreCount": 2,
+        "threadCount": 4
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:pentium-gold-g6405",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 펜티엄 골드 G7400 (엘더레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1700",
+        "coreCount": 2,
+        "threadCount": 4
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:pentium-gold-g7400",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 펜티엄 E5300 (울프데일)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "775",
+        "coreCount": 2,
+        "threadCount": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:pentium-e5300",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 펜티엄 G3220 (하스웰)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1150",
+        "coreCount": 2,
+        "threadCount": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:pentium-g3220",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 펜티엄 G3240 (하스웰 리프레시)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1150",
+        "coreCount": 2,
+        "threadCount": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:pentium-g3240",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 펜티엄 G3260 (하스웰 리프레시)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1150",
+        "coreCount": 2,
+        "threadCount": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:pentium-g3260",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 펜티엄 G3420 (하스웰)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1150",
+        "coreCount": 2,
+        "threadCount": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:pentium-g3420",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 펜티엄 G4400 (스카이레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1151",
+        "coreCount": 2,
+        "threadCount": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:pentium-g4400",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 펜티엄 G4500 (스카이레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1151",
+        "coreCount": 2,
+        "threadCount": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:pentium-g4500",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 펜티엄 G4560 (카비레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1151",
+        "coreCount": 2,
+        "threadCount": 4
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:pentium-g4560",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 펜티엄 G4600 (카비레이크)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1151",
+        "coreCount": 2,
+        "threadCount": 4
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:pentium-g4600",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 펜티엄 G630 (샌디브릿지)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1155",
+        "coreCount": 2,
+        "threadCount": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:pentium-g630",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "인텔 프로세서 300 (랩터레이크 리프레시)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "Intel",
+        "socket": "LGA1700",
+        "coreCount": 2,
+        "threadCount": 4
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:intel:processor-300",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "AMD 라이젠 스레드리퍼 PRO 3955WX (캐슬 픽-W)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "AMD",
+        "socket": "SWRX8",
+        "coreCount": 16,
+        "threadCount": 32
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": "cpu:amd:threadripper-pro-3955wx",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "AMD 라이젠 스레드리퍼 PRO 3975WX (캐슬 픽-W)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "AMD",
+        "socket": "SWRX8",
+        "coreCount": 32,
+        "threadCount": 64
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": "cpu:amd:threadripper-pro-3975wx",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "AMD 라이젠 스레드리퍼 PRO 3995WX (캐슬 픽-W)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "AMD",
+        "socket": "SWRX8",
+        "coreCount": 64,
+        "threadCount": 128
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": "cpu:amd:threadripper-pro-3995wx",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "AMD 라이젠 스레드리퍼 PRO 5955WX (샤갈 프로)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "AMD",
+        "socket": "SWRX8",
+        "coreCount": 16,
+        "threadCount": 32
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": "cpu:amd:threadripper-pro-5955wx",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "AMD 라이젠 스레드리퍼 PRO 5965WX (샤갈 프로)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "AMD",
+        "socket": "SWRX8",
+        "coreCount": 24,
+        "threadCount": 48
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": "cpu:amd:threadripper-pro-5965wx",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "AMD 라이젠 스레드리퍼 PRO 5975WX (샤갈 프로)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "AMD",
+        "socket": "SWRX8",
+        "coreCount": 32,
+        "threadCount": 64
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": "cpu:amd:threadripper-pro-5975wx",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "AMD 라이젠 스레드리퍼 PRO 5995WX (샤갈 프로)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "AMD",
+        "socket": "SWRX8",
+        "coreCount": 64,
+        "threadCount": 128
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": "cpu:amd:threadripper-pro-5995wx",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "AMD 라이젠 스레드리퍼 PRO 7955WX (스톰 픽)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "AMD",
+        "socket": "STR5",
+        "coreCount": 16,
+        "threadCount": 32
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": "cpu:amd:threadripper-pro-7955wx",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "AMD 라이젠 스레드리퍼 PRO 7965WX (스톰 픽)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "AMD",
+        "socket": "STR5",
+        "coreCount": 24,
+        "threadCount": 48
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": "cpu:amd:threadripper-pro-7965wx",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "AMD 라이젠 스레드리퍼 PRO 7975WX (스톰 픽)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "AMD",
+        "socket": "STR5",
+        "coreCount": 32,
+        "threadCount": 64
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": "cpu:amd:threadripper-pro-7975wx",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "AMD 라이젠 스레드리퍼 PRO 7985WX (스톰 픽)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "AMD",
+        "socket": "STR5",
+        "coreCount": 64,
+        "threadCount": 128
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": "cpu:amd:threadripper-pro-7985wx",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "AMD 라이젠 스레드리퍼 PRO 7995WX (스톰 픽)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "AMD",
+        "socket": "STR5",
+        "coreCount": 96,
+        "threadCount": 192
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": "cpu:amd:threadripper-pro-7995wx",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "AMD 라이젠 스레드리퍼 PRO 9955WX (시마다 픽)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "AMD",
+        "socket": "STR5",
+        "coreCount": 16,
+        "threadCount": 32
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": "cpu:amd:threadripper-pro-9955wx",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "AMD 라이젠 스레드리퍼 PRO 9965WX (시마다 픽)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "AMD",
+        "socket": "STR5",
+        "coreCount": 24,
+        "threadCount": 48
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": "cpu:amd:threadripper-pro-9965wx",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "AMD 라이젠 스레드리퍼 PRO 9975WX (시마다 픽)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "AMD",
+        "socket": "STR5",
+        "coreCount": 32,
+        "threadCount": 64
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": "cpu:amd:threadripper-pro-9975wx",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "AMD 라이젠 스레드리퍼 PRO 9985WX (시마다 픽)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "AMD",
+        "socket": "STR5",
+        "coreCount": 64,
+        "threadCount": 128
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": "cpu:amd:threadripper-pro-9985wx",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "AMD 라이젠 스레드리퍼 PRO 9995WX (시마다 픽)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "AMD",
+        "socket": "STR5",
+        "coreCount": 96,
+        "threadCount": 192
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": "cpu:amd:threadripper-pro-9995wx",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "AMD 라이젠3 PRO 4350G (르누아르)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "AMD",
+        "socket": "AM4",
+        "coreCount": 4,
+        "threadCount": 8
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:amd:ryzen-3-pro-4350g",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "AMD 라이젠5 PRO 4650G (르누아르)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "AMD",
+        "socket": "AM4",
+        "coreCount": 6,
+        "threadCount": 12
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:amd:ryzen-5-pro-4650g",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "AMD 라이젠7 PRO 4750G (르누아르)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "AMD",
+        "socket": "AM4",
+        "coreCount": 8,
+        "threadCount": 16
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:amd:ryzen-7-pro-4750g",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "AMD 라이젠7 PRO 7745 (라파엘)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "AMD",
+        "socket": "AM5",
+        "coreCount": 8,
+        "threadCount": 16
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:amd:ryzen-7-pro-7745",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "AMD 라이젠9 PRO 7945 (라파엘)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "AMD",
+        "socket": "AM5",
+        "coreCount": 12,
+        "threadCount": 24
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:amd:ryzen-9-pro-7945",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "AMD 애슬론 200GE (레이븐 릿지)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "AMD",
+        "socket": "AM4",
+        "coreCount": 2,
+        "threadCount": 4
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:amd:athlon-200ge",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "AMD 애슬론 3000G (레이븐 릿지)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "AMD",
+        "socket": "AM4",
+        "coreCount": 2,
+        "threadCount": 4
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:amd:athlon-3000g",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "AMD 페넘II-X6 1055T (투반)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "AMD",
+        "socket": "AM3",
+        "coreCount": 6,
+        "threadCount": 6
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:amd:phenom-ii-x6-1055t",
+      "expectedReason": null
+    },
+    {
+      "slot": "cpu",
+      "name": "AMD EPYC 4584PX (라파엘)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "AMD",
+        "socket": "AM5",
+        "coreCount": 16,
+        "threadCount": 32
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "AMD EPYC 4585PX (그라도)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "AMD",
+        "socket": "AM5",
+        "coreCount": 16,
+        "threadCount": 32
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "AMD EPYC 7232P (롬)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "AMD",
+        "socket": "SP3",
+        "coreCount": 8,
+        "threadCount": 16
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "AMD EPYC 7302 (롬)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "AMD",
+        "socket": "SP3",
+        "coreCount": 16,
+        "threadCount": 32
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "AMD EPYC 7543 (밀라노)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "AMD",
+        "socket": "SP3",
+        "coreCount": 32,
+        "threadCount": 64
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "AMD EPYC 7742 (롬)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "AMD",
+        "socket": "SP3",
+        "coreCount": 64,
+        "threadCount": 128
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "AMD EPYC 7763 (밀라노)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "AMD",
+        "socket": "SP3",
+        "coreCount": 64,
+        "threadCount": 128
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-cpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "cpu",
+      "name": "AMD FX 8300 (비쉐라)",
+      "specs": "",
+      "specsData": {
+        "cpuBrand": "AMD",
+        "socket": "AM3+",
+        "coreCount": 8,
+        "threadCount": 8
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "cpu:amd:fx-8300",
+      "expectedReason": null
+    },
+    {
+      "slot": "vga",
+      "name": "갤럭시 갤라즈 GALAX 지포스 GT610 D3 2GB LP",
+      "specs": "월 2021년 11월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 600\nGPU 제조 공정 40nm NVIDIA 칩셋 GT610\n인터페이스 PCIe2.0x16 권장 파워용량 정격파워300W 이상\n가로(길이) 14\n 제조 공정 40nm NVIDIA 칩셋 GT610\n인터페이스 PCIe2.0x16 권장 파워용량 정격파워300W 이상\n가로(길이) 142mm\n칩셋 사양\n베이스클럭 600MHz 쿠다 프로세서 48개\n스트림 프로세서 48개\n 클럭 1000MHz\n메모리 용량 2GB 메모리 버스 64-bit\n그래픽 출력\nDVI 1개 HDMI 1개\n모니터 지원 최대 모니터 2개\n전력 관련\n사용전력 최대 29W\n냉각방식\n방열판 ○ 팬쿨러 ○\n제품 외형\n팬",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT610",
+        "vramGb": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "갤럭시 갤라즈 GALAX 지포스 GT710 D3 2GB LP 무소음",
+      "specs": "월 2022년 05월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 700\nNVIDIA 칩셋 GT710 인터페이스 PCIe2.0x8\n권장 파워용량 정격파워300W 이상 가로(길이) 148mm\n칩셋 사양\n베이스클럭 \n시리즈 지포스 700\nNVIDIA 칩셋 GT710 인터페이스 PCIe2.0x8\n권장 파워용량 정격파워300W 이상 가로(길이) 148mm\n칩셋 사양\n베이스클럭 954MHz 쿠다 프로세서 192개\n스트림 프로세서 192\n 클럭 1000MHz\n메모리 용량 2GB 메모리 버스 64-bit\n그래픽 출력\nDVI 1개 HDMI 1개\n모니터 지원 최대 모니터 3개\n지원정보\n4K 지원 ○\n전력 관련\n사용전력 최대 19W\n냉각방식\n방열판 ○\n",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT710",
+        "vramGb": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "갤럭시 BOY 지포스 GT1030 EXOC WHITE D5 2GB LP",
+      "specs": "월 2020년 07월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 10\nNVIDIA 칩셋 GT1030 인터페이스 PCIe3.0x16(at x4)\n권장 파워용량 정격파워300W 이상 가로(길이) 162mm\n칩셋 사\n 시리즈 지포스 10\nNVIDIA 칩셋 GT1030 인터페이스 PCIe3.0x16(at x4)\n권장 파워용량 정격파워300W 이상 가로(길이) 162mm\n칩셋 사양\n베이스클럭 1252MHz 부스트클럭 1506MHz\n쿠\n 클럭 6000MHz\n메모리 용량 2GB 메모리 버스 64-bit\n그래픽 출력\nHDMI 1개 DVI 1개\n모니터 지원 최대 모니터 2개\n지원정보\n4K 지원 ○\n전력 관련\n사용전력 최대 30W\n냉각방식\n방열판 ○ ",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT1030",
+        "vramGb": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "갤럭시 BOY 지포스 GT710 D3 1GB LP 무소음",
+      "specs": "월 2019년 03월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 700\nGPU 제조 공정 28nm NVIDIA 칩셋 GT710\n인터페이스 PCIe2.0x8 권장 파워용량 정격파워300W 이상\n가로(길이) 165\n 제조 공정 28nm NVIDIA 칩셋 GT710\n인터페이스 PCIe2.0x8 권장 파워용량 정격파워300W 이상\n가로(길이) 165mm\n칩셋 사양\n베이스클럭 954MHz 쿠다 프로세서 192개\n스트림 프로세서 192\n 클럭 1600MHz\n메모리 용량 1GB 메모리 버스 64-bit\n그래픽 출력\nHDMI 1개 DVI 1개\n지원정보\n4K 지원 ○\n냉각방식\n방열판 ○\n제품 외형\n두께 34mm\nKC인증\n적합성평가인증 MSIP-REM",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT710",
+        "vramGb": 1
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "갤럭시 BOY 지포스 GT710 D3 2GB LP 무소음",
+      "specs": "월 2024년 08월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 700\nNVIDIA 칩셋 GT710 인터페이스 PCIe2.0x8\n권장 파워용량 정격파워300W 이상 가로(길이) 148mm\n칩셋 사양\n베이스클럭 \n시리즈 지포스 700\nNVIDIA 칩셋 GT710 인터페이스 PCIe2.0x8\n권장 파워용량 정격파워300W 이상 가로(길이) 148mm\n칩셋 사양\n베이스클럭 954MHz 쿠다 프로세서 192개\n스트림 프로세서 192\n 클럭 1000MHz\n메모리 용량 2GB 메모리 버스 64-bit\n그래픽 출력\nDVI 1개 HDMI 1개\n모니터 지원 최대 모니터 3개\n지원정보\n4K 지원 ○\n전력 관련\n사용전력 최대 19W\n냉각방식\n방열판 ○\n",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT710",
+        "vramGb": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "갤럭시 GALAX 지포스 GT1030 강아지 EXOC D5 2GB LP",
+      "specs": "월 2017년 05월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 10\nGPU 제조 공정 14nm NVIDIA 칩셋 GT1030\n인터페이스 PCIe3.0x16(at x4) 권장 파워용량 정격파워300W 이상\n가로\n 제조 공정 14nm NVIDIA 칩셋 GT1030\n인터페이스 PCIe3.0x16(at x4) 권장 파워용량 정격파워300W 이상\n가로(길이) 162mm\n칩셋 사양\n베이스클럭 1252MHz 부스트클럭 1506MHz\n쿠\n 클럭 6000MHz\n메모리 용량 2GB 메모리 버스 64-bit\n그래픽 출력\nHDMI 1개 DVI 1개\n지원정보\n4K 지원 ○\n전력 관련\n사용전력 최대 30W 전원부 2페이즈\n제품 외형\n팬 개수 1팬 두께 22",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT1030",
+        "vramGb": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "갤럭시 GALAX 지포스 GT1030 D5 2GB",
+      "specs": "월 2017년 05월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 10\nGPU 제조 공정 14nm NVIDIA 칩셋 GT1030\n인터페이스 PCIe3.0x16(at x4) 권장 파워용량 정격파워300W 이상\n가로\n 제조 공정 14nm NVIDIA 칩셋 GT1030\n인터페이스 PCIe3.0x16(at x4) 권장 파워용량 정격파워300W 이상\n가로(길이) 180mm\n칩셋 사양\n베이스클럭 1227MHz 부스트클럭 1468MHz\n쿠\n 클럭 6000MHz\n메모리 용량 2GB 메모리 버스 64-bit\n그래픽 출력\nHDMI 1개 DVI 1개\n전력 관련\n사용전력 최대 30W 전원부 2페이즈\n제품 외형\n팬 개수 1팬 두께 41mm\nKC인증\n적합성평가",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT1030",
+        "vramGb": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "갤럭시 GALAX 지포스 GT710 D3 1GB LP",
+      "specs": "월 2016년 02월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 700\nNVIDIA 칩셋 GT710 인터페이스 PCIe2.0x8\n권장 파워용량 정격파워300W 이상 가로(길이) 158mm\n칩셋 사양\n베이스클럭 \n시리즈 지포스 700\nNVIDIA 칩셋 GT710 인터페이스 PCIe2.0x8\n권장 파워용량 정격파워300W 이상 가로(길이) 158mm\n칩셋 사양\n베이스클럭 954MHz 쿠다 프로세서 192개\n스트림 프로세서 192\n 클럭 1600MHz\n메모리 용량 1GB 메모리 버스 64-bit\n그래픽 출력\nHDMI 1개 DVI 1개\n모니터 지원 최대 모니터 3개\n냉각방식\n방열판 ○ 팬쿨러 ○\n제품 외형\n팬 개수 1팬 두께 18mm\nKC인",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT710",
+        "vramGb": 1
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "갤럭시 GALAX 지포스 GT710 D3 1GB LP 무소음",
+      "specs": "월 2016년 02월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 700\nNVIDIA 칩셋 GT710 인터페이스 PCIe2.0x8\n권장 파워용량 정격파워300W 이상 가로(길이) 148mm\n칩셋 사양\n베이스클럭 \n시리즈 지포스 700\nNVIDIA 칩셋 GT710 인터페이스 PCIe2.0x8\n권장 파워용량 정격파워300W 이상 가로(길이) 148mm\n칩셋 사양\n베이스클럭 954MHz 쿠다 프로세서 192개\n스트림 프로세서 192\n 클럭 1000MHz\n메모리 용량 1GB 메모리 버스 64-bit\n그래픽 출력\nHDMI 1개 DVI 1개\n모니터 지원 최대 모니터 3개\n지원정보\n4K 지원 ○\n냉각방식\n방열판 ○\n제품 외형\n두께 28mm\nKC인증",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT710",
+        "vramGb": 1
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "갤럭시 GALAX 지포스 GT730 D3 4GB LP",
+      "specs": "월 2022년 11월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 700\nNVIDIA 칩셋 GT730 인터페이스 PCIe2.0x8\n권장 파워용량 정격파워300W 이상 가로(길이) 148mm\n칩셋 사양\n베이스클럭 \n시리즈 지포스 700\nNVIDIA 칩셋 GT730 인터페이스 PCIe2.0x8\n권장 파워용량 정격파워300W 이상 가로(길이) 148mm\n칩셋 사양\n베이스클럭 700MHz 쿠다 프로세서 96개\n스트림 프로세서 96개\n\n 클럭 1334MHz\n메모리 용량 4GB 메모리 버스 128-bit\n그래픽 출력\nHDMI 1개 DVI 1개\n모니터 지원 최대 모니터 2개\n전력 관련\n사용전력 최대 50W\n냉각방식\n방열판 ○ 팬쿨러 ○\n제품 외형\n",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT730",
+        "vramGb": 4
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "갤럭시 GALAZ 지포스 GT710 D3 1GB LP 무소음",
+      "specs": "월 2025년 05월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 700\nGPU 제조 공정 28nm NVIDIA 칩셋 GT710\n인터페이스 PCIe2.0x16 권장 파워용량 정격파워300W 이상\n가로(길이) 16\n 제조 공정 28nm NVIDIA 칩셋 GT710\n인터페이스 PCIe2.0x16 권장 파워용량 정격파워300W 이상\n가로(길이) 165mm\n칩셋 사양\n베이스클럭 954MHz 쿠다 프로세서 192개\n스트림 프로세서 19\n 클럭 1600MHz\n메모리 용량 1GB 메모리 버스 64-bit\n그래픽 출력\nDVI 1개 HDMI 1개\n지원정보\n4K 지원 ○\n냉각방식\n방열판 ○\n제품 외형\n두께 34mm\n구성품\n일반브라켓 ○ LP브라켓 ○\nK",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT710",
+        "vramGb": 1
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "갤럭시 GALAZ 지포스 GT710 D3 2GB LP 무소음",
+      "specs": "월 2025년 05월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 700\nNVIDIA 칩셋 GT710 인터페이스 PCIe2.0x8\n권장 파워용량 정격파워300W 이상 가로(길이) 148mm\n칩셋 사양\n베이스클럭 \n시리즈 지포스 700\nNVIDIA 칩셋 GT710 인터페이스 PCIe2.0x8\n권장 파워용량 정격파워300W 이상 가로(길이) 148mm\n칩셋 사양\n베이스클럭 954MHz 쿠다 프로세서 192개\n스트림 프로세서 192\n 클럭 1000MHz\n메모리 용량 2GB 메모리 버스 64-bit\n그래픽 출력\nHDMI 1개 DVI 1개\n모니터 지원 최대 모니터 3개\n지원정보\n4K 지원 ○\n전력 관련\n사용전력 19W\n냉각방식\n방열판 ○\n제품 ",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT710",
+        "vramGb": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "갤럭시 GALAZ 지포스 GT730 D3 4GB LP",
+      "specs": "월 2025년 05월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 700\nNVIDIA 칩셋 GT730 인터페이스 PCIe2.0x8\n권장 파워용량 정격파워300W 이상 가로(길이) 148mm\n칩셋 사양\n베이스클럭 \n시리즈 지포스 700\nNVIDIA 칩셋 GT730 인터페이스 PCIe2.0x8\n권장 파워용량 정격파워300W 이상 가로(길이) 148mm\n칩셋 사양\n베이스클럭 700MHz 쿠다 프로세서 96개\n스트림 프로세서 96개\n\n 클럭 1334MHz\n메모리 용량 4GB 메모리 버스 128-bit\n그래픽 출력\nHDMI 1개 DVI 1개\n모니터 지원 최대 모니터 2개\n전력 관련\n사용전력 50W\n냉각방식\n방열판 ○ 팬쿨러 ○\n제품 외형\n팬 개",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT730",
+        "vramGb": 4
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "라데온 RX 570 D5 4GB (중고)",
+      "specs": "년 11월\n칩셋 사양\n칩셋 제조사 AMD(ATi) 제품 시리즈 라데온 RX 500\n인터페이스 PCIe3.0x16\n메모리 사양\n메모리 종류 GDDR5 메모리 용량 4GB\n메모리 버스 256-bit\n지원정보\n멀티VG\n모리 종류 GDDR5 메모리 용량 4GB\n메모리 버스 256-bit\n지원정보\n멀티VGA 지원 ○\nKC인증\n적합성평가인증 상세설명 / 판매 사이트 문의 인증번호 확인\n안전확인인증 상세설명 / 판매 사이트 문의 인증",
+      "specsData": {
+        "chipsetBrand": "AMD",
+        "vramGb": 4
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "라데온 RX 580 D5 4GB (중고)",
+      "specs": "년 11월\n칩셋 사양\n칩셋 제조사 AMD(ATi) 제품 시리즈 라데온 RX 500\n인터페이스 PCIe3.0x16\n메모리 사양\n메모리 종류 GDDR5 메모리 용량 4GB\n메모리 버스 256-bit\nKC인증\n적합성평\n모리 종류 GDDR5 메모리 용량 4GB\n메모리 버스 256-bit\nKC인증\n적합성평가인증 상세설명 / 판매 사이트 문의 인증번호 확인\n안전확인인증 상세설명 / 판매 사이트 문의 인증번호 확인",
+      "specsData": {
+        "chipsetBrand": "AMD",
+        "vramGb": 4
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "액슬 라데온 RX 580 2048SP D5 8GB R2 에즈윈",
+      "specs": "월 2023년 11월\n칩셋 제조사 AMD(ATi) 제품 시리즈 라데온 RX 500\nAMD 칩셋 RX 580 2048SP 인터페이스 PCIe3.0x16\n권장 파워용량 정격파워500W 이상 전원 포트 8핀 x1\n가로\n 라데온 RX 500\nAMD 칩셋 RX 580 2048SP 인터페이스 PCIe3.0x16\n권장 파워용량 정격파워500W 이상 전원 포트 8핀 x1\n가로(길이) 213mm\n칩셋 사양\n부스트클럭 1244MHz 스트림\n 클럭 7000MHz\n메모리 용량 8GB 메모리 버스 256-bit\n그래픽 출력\nDisplayPort 2개 HDMI 1개\n냉각방식\n방열판 ○ 히트파이프 ○\n팬쿨러 ○\n제품 외형\n팬 개수 2팬 두께 49mm\n부가기",
+      "specsData": {
+        "chipsetBrand": "AMD",
+        "gpuModel": "RX 580 2048SP",
+        "vramGb": 8
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "vga:amd:rx-580-2048sp:8gb",
+      "expectedReason": null
+    },
+    {
+      "slot": "vga",
+      "name": "액슬 지포스 G210 D3 1GB 에즈윈",
+      "specs": "월 2023년 10월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 200\nNVIDIA 칩셋 G210 인터페이스 PCIe2.0x16\n가로(길이) 150mm\n칩셋 사양\n베이스클럭 589MHz\n메모리 사양\n메모리 종류\n시리즈 지포스 200\nNVIDIA 칩셋 G210 인터페이스 PCIe2.0x16\n가로(길이) 150mm\n칩셋 사양\n베이스클럭 589MHz\n메모리 사양\n메모리 종류 GDDR3(DDR3) 메모리 클럭 1000MHz\n메모리 \n 클럭 1000MHz\n메모리 용량 1GB 메모리 버스 64-bit\n그래픽 출력\nHDMI 1개 DVI 1개\n냉각방식\n방열판 ○ 팬쿨러 ○\n제품 외형\n팬 개수 1팬 두께 18mm\n구성품\n일반브라켓 ○ LP브라켓 ○\n",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "G210",
+        "vramGb": 1
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "액슬 지포스 G210 D3 512MB 에즈윈",
+      "specs": "월 2024년 05월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 200\nGPU 제조 공정 40nm NVIDIA 칩셋 G210\n인터페이스 PCIe2.0x16 권장 파워용량 정격파워300W 이상\n가로(길이) 150\n 제조 공정 40nm NVIDIA 칩셋 G210\n인터페이스 PCIe2.0x16 권장 파워용량 정격파워300W 이상\n가로(길이) 150mm\n칩셋 사양\n베이스클럭 589MHz 쿠다 프로세서 16개\n스트림 프로세서 16개\n\n리 클럭 500MHz\n메모리 용량 512MB 메모리 버스 64-bit\n그래픽 출력\nHDMI 1개 DVI 1개\n전력 관련\n사용전력 최대 30.5W\n냉각방식\n방열판 ○ 팬쿨러 ○\n제품 외형\n팬 개수 1팬 두께 18m",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "G210"
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "vram-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "액슬 지포스 GT1030 D5 2GB 에즈윈",
+      "specs": "월 2023년 10월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 10\nGPU 제조 공정 14nm NVIDIA 칩셋 GT1030\n인터페이스 PCIe3.0x16 가로(길이) 162mm\n칩셋 사양\n베이스클럭 1228\n 제조 공정 14nm NVIDIA 칩셋 GT1030\n인터페이스 PCIe3.0x16 가로(길이) 162mm\n칩셋 사양\n베이스클럭 1228MHz 쿠다 프로세서 384개\n스트림 프로세서 384개\n메모리 사양\n메모리 종류 G\n 클럭 6000MHz\n메모리 용량 2GB 메모리 버스 64-bit\n그래픽 출력\nHDMI 1개 DVI 1개\n모니터 지원 최대 모니터 2개\n지원정보\nHDCP 지원 ○\n냉각방식\n방열판 ○ 팬쿨러 ○\n제품 외형\n팬 개수",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT1030",
+        "vramGb": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "액슬 지포스 GT730 클래식 D3 1GB 에즈윈",
+      "specs": "월 2024년 05월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 700\nGPU 제조 공정 28nm NVIDIA 칩셋 GT730\n인터페이스 PCIe2.0x16 권장 파워용량 정격파워300W 이상\n가로(길이) 14\n 제조 공정 28nm NVIDIA 칩셋 GT730\n인터페이스 PCIe2.0x16 권장 파워용량 정격파워300W 이상\n가로(길이) 145mm\n칩셋 사양\n베이스클럭 700MHz 쿠다 프로세서 96개\n스트림 프로세서 96개\n리 클럭 667MHz\n메모리 용량 1GB 메모리 버스 128-bit\n그래픽 출력\nHDMI 1개 DVI 1개\n모니터 지원 최대 모니터 2개\n전력 관련\n사용전력 최대 23W\n냉각방식\n방열판 ○ 팬쿨러 ○\n제품 외형\n",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT730",
+        "vramGb": 1
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "액슬 지포스 GT730 클래식 D3 2GB 에즈윈",
+      "specs": "월 2023년 10월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 700\nGPU 제조 공정 28nm NVIDIA 칩셋 GT730\n인터페이스 PCIe2.0x16 권장 파워용량 정격파워300W 이상\n가로(길이) 15\n 제조 공정 28nm NVIDIA 칩셋 GT730\n인터페이스 PCIe2.0x16 권장 파워용량 정격파워300W 이상\n가로(길이) 156mm\n칩셋 사양\n부스트클럭 700MHz 쿠다 프로세서 96개\n스트림 프로세서 96개\n 클럭 1333MHz\n메모리 용량 2GB 메모리 버스 128-bit\n그래픽 출력\nHDMI 1개 DVI 1개\n모니터 지원 최대 모니터 2개\n냉각방식\n방열판 ○ 팬쿨러 ○\n제품 외형\n팬 개수 1팬 두께 20mm\n구성",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT730",
+        "vramGb": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "액슬 지포스 GT730 클래식 D3 4GB 에즈윈",
+      "specs": "월 2025년 04월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 700\nGPU 제조 공정 28nm NVIDIA 칩셋 GT730\n인터페이스 PCIe2.0x16 권장 파워용량 정격파워300W 이상\n가로(길이) 14\n 제조 공정 28nm NVIDIA 칩셋 GT730\n인터페이스 PCIe2.0x16 권장 파워용량 정격파워300W 이상\n가로(길이) 146mm\n칩셋 사양\n부스트클럭 993MHz 쿠다 프로세서 192개\n스트림 프로세서 19\n 클럭 1400MHz\n메모리 용량 4GB 메모리 버스 128-bit\n그래픽 출력\nDVI 1개 HDMI 1개\n모니터 지원 최대 모니터 2개\n지원정보\nHDCP 지원 ○\n냉각방식\n방열판 ○ 팬쿨러 ○\n제품 외형\n팬 개",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT730",
+        "vramGb": 4
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "이도디스플레이 라데온 RX 580 2048SP RAGE-X D5 8GB 화이트",
+      "specs": "월 2025년 07월\n칩셋 제조사 AMD(ATi) 제품 시리즈 라데온 RX 500\nAMD 칩셋 RX 580 2048SP 인터페이스 PCIe3.0x16\n권장 파워용량 정격파워450W 이상 전원 포트 8핀 x1\n가로\n 라데온 RX 500\nAMD 칩셋 RX 580 2048SP 인터페이스 PCIe3.0x16\n권장 파워용량 정격파워450W 이상 전원 포트 8핀 x1\n가로(길이) 210mm\n칩셋 사양\n베이스클럭 1206MHz 스트림\n모리 종류 GDDR5 메모리 용량 8GB\n메모리 버스 256-bit\n그래픽 출력\nDVI 1개 HDMI 1개\nDisplayPort 1개\n지원정보\n8K 지원 ○\n냉각방식\n방열판 ○ 히트파이프 ○\n팬쿨러 ○\n제품 외형",
+      "specsData": {
+        "chipsetBrand": "AMD",
+        "gpuModel": "RX 580 2048SP",
+        "vramGb": 8
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "vga:amd:rx-580-2048sp:8gb",
+      "expectedReason": null
+    },
+    {
+      "slot": "vga",
+      "name": "인텔 Arc A750 Limited Edition D6 8GB (해외구매)",
+      "specs": "년 10월\n칩셋 사양\n칩셋 제조사 Intel 제품 시리즈 Arc A\n인텔 칩셋 ARC A750 베이스클럭 2050MHz\n인터페이스 PCIe4.0x16\n메모리 사양\n메모리 종류 GDDR6 메모리 클럭 16000MH\n품 시리즈 Arc A\n인텔 칩셋 ARC A750 베이스클럭 2050MHz\n인터페이스 PCIe4.0x16\n메모리 사양\n메모리 종류 GDDR6 메모리 클럭 16000MHz\n메모리 용량 8GB 메모리 버스 256-b\n클럭 16000MHz\n메모리 용량 8GB 메모리 버스 256-bit\n그래픽 출력\nDisplayPort 3개 모니터 지원 최대 모니터 4개\n지원정보\n8K 지원 ○ HDR 지원 ○\n전력 관련\n사용전력 최대 225W\n",
+      "specsData": {
+        "chipsetBrand": "Intel",
+        "vramGb": 8
+      },
+      "specsOverrides": {},
+      "expectedScope": "intel-gpu-out-of-scope",
+      "expectedKey": "vga:intel:arc-a750:8gb",
+      "expectedReason": null
+    },
+    {
+      "slot": "vga",
+      "name": "인텔 Arc A770 Limited Edition D6 16GB",
+      "specs": "년 10월\n칩셋 사양\n칩셋 제조사 Intel 제품 시리즈 Arc A\n전체 칩셋 Arc A770 인텔 칩셋 ARC A770\n인터페이스 PCIe4.0x16\n가로(길이) 270mm 베이스클럭 2100MHz\n메모리 사양\n칩셋 Arc A770 인텔 칩셋 ARC A770\n인터페이스 PCIe4.0x16\n가로(길이) 270mm 베이스클럭 2100MHz\n메모리 사양\n메모리 종류 GDDR6 메모리 클럭 17500MHz\n메모리 용량 16G\n클럭 17500MHz\n메모리 용량 16GB 메모리 버스 256-bit\n출력단자\nHDMI2.1 ○ DP1.4 ○\n그래픽 출력\nHDMI 1개 DisplayPort 3개\n모니터 지원 최대 모니터 4개\n지원정보\n8K 지",
+      "specsData": {
+        "chipsetBrand": "Intel",
+        "vramGb": 16
+      },
+      "specsOverrides": {},
+      "expectedScope": "intel-gpu-out-of-scope",
+      "expectedKey": "vga:intel:arc-a770:16gb",
+      "expectedReason": null
+    },
+    {
+      "slot": "vga",
+      "name": "지포스 GTX 1650 SUPER D6 4GB (중고)",
+      "specs": "년 08월\n칩셋 사양\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 16\n인터페이스 PCIe3.0x16\n메모리 사양\n메모리 종류 GDDR6 메모리 용량 4GB\n메모리 버스 128-bit\nKC인증\n적합성평가인증 상세\n모리 종류 GDDR6 메모리 용량 4GB\n메모리 버스 128-bit\nKC인증\n적합성평가인증 상세설명 / 판매 사이트 문의 인증번호 확인\n안전확인인증 상세설명 / 판매 사이트 문의 인증번호 확인",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "vramGb": 4
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "지포스 GTX1050 D5 2GB (중고)",
+      "specs": "년 11월\n칩셋 사양\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 10\n인터페이스 PCIe3.0x16\n메모리 사양\n메모리 종류 GDDR5 메모리 용량 2GB\n메모리 버스 128-bit\nKC인증\n적합성평가인증 상세\n모리 종류 GDDR5 메모리 용량 2GB\n메모리 버스 128-bit\nKC인증\n적합성평가인증 상세설명 / 판매 사이트 문의 인증번호 확인\n안전확인인증 상세설명 / 판매 사이트 문의 인증번호 확인",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "vramGb": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "지포스 GTX1070 D5 8GB (중고)",
+      "specs": "년 11월\n칩셋 사양\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 10\n인터페이스 PCIe3.0x16\n메모리 사양\n메모리 종류 GDDR5 메모리 용량 8GB\n메모리 버스 256-bit\nKC인증\n적합성평가인증 상세\n모리 종류 GDDR5 메모리 용량 8GB\n메모리 버스 256-bit\nKC인증\n적합성평가인증 상세설명 / 판매 사이트 문의 인증번호 확인\n안전확인인증 상세설명 / 판매 사이트 문의 인증번호 확인",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "vramGb": 8
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "지포스 GTX660 D5 2GB (중고)",
+      "specs": "년 11월\n칩셋 사양\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 600\n인터페이스 PCIe3.0x16\n메모리 사양\n메모리 종류 GDDR5 메모리 용량 2GB\n메모리 버스 192-bit\nKC인증\n적합성평가인증 상\n모리 종류 GDDR5 메모리 용량 2GB\n메모리 버스 192-bit\nKC인증\n적합성평가인증 상세설명 / 판매 사이트 문의 인증번호 확인\n안전확인인증 상세설명 / 판매 사이트 문의 인증번호 확인",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "vramGb": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "지포스 GTX970 D5 4GB (중고)",
+      "specs": "년 09월\n칩셋 사양\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 900\n인터페이스 PCIe3.0x16\n메모리 사양\n메모리 종류 GDDR5 메모리 용량 4GB\n메모리 버스 256-bit\nKC인증\n적합성평가인증 상\n모리 종류 GDDR5 메모리 용량 4GB\n메모리 버스 256-bit\nKC인증\n적합성평가인증 상세설명 / 판매 사이트 문의 인증번호 확인\n안전확인인증 상세설명 / 판매 사이트 문의 인증번호 확인",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "vramGb": 4
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "지포스 RTX 2060 SUPER D6 8GB (중고)",
+      "specs": "년 08월\n칩셋 사양\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 RTX 20\n인터페이스 PCIe3.0x16\n메모리 사양\n메모리 종류 GDDR6 메모리 용량 8GB\n메모리 버스 256-bit\nKC인증\n적합성평가인\n모리 종류 GDDR6 메모리 용량 8GB\n메모리 버스 256-bit\nKC인증\n적합성평가인증 상세설명 / 판매 사이트 문의 인증번호 확인\n안전확인인증 상세설명 / 판매 사이트 문의 인증번호 확인",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "vramGb": 8
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "지포스 RTX 2070 D6 8GB (중고)",
+      "specs": "년 08월\n칩셋 사양\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 RTX 20\n인터페이스 PCIe3.0x16\n메모리 사양\n메모리 종류 GDDR6 메모리 용량 8GB\n메모리 버스 256-bit\nKC인증\n적합성평가인\n모리 종류 GDDR6 메모리 용량 8GB\n메모리 버스 256-bit\nKC인증\n적합성평가인증 상세설명 / 판매 사이트 문의 인증번호 확인\n안전확인인증 상세설명 / 판매 사이트 문의 인증번호 확인",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "vramGb": 8
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "지포스 RTX 2080 SUPER D6 8GB (중고)",
+      "specs": "년 08월\n칩셋 사양\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 RTX 20\n인터페이스 PCIe3.0x16\n메모리 사양\n메모리 종류 GDDR6 메모리 용량 8GB\n메모리 버스 256-bit\nKC인증\n적합성평가인\n모리 종류 GDDR6 메모리 용량 8GB\n메모리 버스 256-bit\nKC인증\n적합성평가인증 상세설명 / 판매 사이트 문의 인증번호 확인\n안전확인인증 상세설명 / 판매 사이트 문의 인증번호 확인",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "vramGb": 8
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "지포스 RTX 2080 Ti D6 11GB (중고)",
+      "specs": "년 08월\n칩셋 사양\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 RTX 20\n인터페이스 PCIe3.0x16\n메모리 사양\n메모리 종류 GDDR6 메모리 용량 11GB\n메모리 버스 352-bit\nKC인증\n적합성평가\n모리 종류 GDDR6 메모리 용량 11GB\n메모리 버스 352-bit\nKC인증\n적합성평가인증 상세설명 / 판매 사이트 문의 인증번호 확인\n안전확인인증 상세설명 / 판매 사이트 문의 인증번호 확인",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "vramGb": 11
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "지포스 RTX 3080 D6X 10GB (완제품 탈거상품 중고)",
+      "specs": "년 02월\n칩셋 사양\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 RTX 30\n인터페이스 PCIe4.0x16\n메모리 사양\n메모리 종류 GDDR6X 메모리 클럭 19000MHz\n메모리 용량 10GB 메모리 버스 3\n클럭 19000MHz\n메모리 용량 10GB 메모리 버스 320-bit\nKC인증\n적합성평가인증 상세설명 / 판매 사이트 문의 인증번호 확인\n안전확인인증 상세설명 / 판매 사이트 문의 인증번호 확인",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "vramGb": 10
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "지포스 RTX 3080 Ti D6X 12GB (중고)",
+      "specs": "년 03월\n칩셋 사양\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 RTX 30\n인터페이스 PCIe4.0x16\n메모리 사양\n메모리 종류 GDDR6X 메모리 클럭 19000MHz\n메모리 용량 12GB 메모리 버스 3\n클럭 19000MHz\n메모리 용량 12GB 메모리 버스 384-bit\nKC인증\n적합성평가인증 상세설명 / 판매 사이트 문의 인증번호 확인\n안전확인인증 상세설명 / 판매 사이트 문의 인증번호 확인",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "vramGb": 12
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "지포스 RTX 4070 Ti D6X 12GB (중고)",
+      "specs": "년 01월\n칩셋 사양\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 RTX 40\n베이스클럭 2310MHz 부스트클럭 2610MHz\n최대 AI TOPS 641(sparsity) FP32(float) 40TFLOPS\n\n클럭 21000MHz\n메모리 용량 12GB 메모리 버스 192-bit\nKC인증\n적합성평가인증 상세설명 / 판매 사이트 문의 인증번호 확인\n안전확인인증 상세설명 / 판매 사이트 문의 인증번호 확인",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "vramGb": 12
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "AFOX 라데온 RX 580 2048SP D5 8GB 대원씨티에스",
+      "specs": "월 2024년 02월\n칩셋 제조사 AMD(ATi) 제품 시리즈 라데온 RX 500\nAMD 칩셋 RX 580 2048SP 인터페이스 PCIe3.0x16\n칩셋 사양\n부스트클럭 1244MHz 스트림 프로세서 2048개\n 라데온 RX 500\nAMD 칩셋 RX 580 2048SP 인터페이스 PCIe3.0x16\n칩셋 사양\n부스트클럭 1244MHz 스트림 프로세서 2048개\n메모리 사양\n메모리 종류 GDDR5 메모리 클럭 7000MH\n 클럭 7000MHz\n메모리 용량 8GB 메모리 버스 256-bit\n그래픽 출력\nHDMI 1개 DisplayPort 2개\n모니터 지원 최대 모니터 3개\n냉각방식\n방열판 ○ 히트파이프 ○\n팬쿨러 ○\n제품 외형\n팬 ",
+      "specsData": {
+        "chipsetBrand": "AMD",
+        "gpuModel": "RX 580 2048SP",
+        "vramGb": 8
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "vga:amd:rx-580-2048sp:8gb",
+      "expectedReason": null
+    },
+    {
+      "slot": "vga",
+      "name": "AFOX 라데온 RX 580 2048SP D5 8GB 디앤디컴",
+      "specs": "월 2025년 03월\n칩셋 제조사 AMD(ATi) 제품 시리즈 라데온 RX 500\nAMD 칩셋 RX 580 2048SP 인터페이스 PCIe3.0x16\n권장 파워용량 정격파워400W 이상 전원 포트 8핀 x1\n칩셋\n 라데온 RX 500\nAMD 칩셋 RX 580 2048SP 인터페이스 PCIe3.0x16\n권장 파워용량 정격파워400W 이상 전원 포트 8핀 x1\n칩셋 사양\n부스트클럭 1244MHz 스트림 프로세서 2048개\n메\n 클럭 7000MHz\n메모리 용량 8GB 메모리 버스 256-bit\n그래픽 출력\nHDMI 1개 DisplayPort 2개\n모니터 지원 최대 모니터 3개\n냉각방식\n방열판 ○ 히트파이프 ○\n팬쿨러 ○\n제품 외형\n팬 ",
+      "specsData": {
+        "chipsetBrand": "AMD",
+        "gpuModel": "RX 580 2048SP",
+        "vramGb": 8
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "vga:amd:rx-580-2048sp:8gb",
+      "expectedReason": null
+    },
+    {
+      "slot": "vga",
+      "name": "AFOX 지포스 GT1030 L5 D5 2GB LP 디앤디컴",
+      "specs": "월 2023년 10월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 10\nNVIDIA 칩셋 GT1030 인터페이스 PCIe3.0x16\n권장 파워용량 정격파워300W 이상 가로(길이) 168mm\n칩셋 사양\n베이스클럭\n 시리즈 지포스 10\nNVIDIA 칩셋 GT1030 인터페이스 PCIe3.0x16\n권장 파워용량 정격파워300W 이상 가로(길이) 168mm\n칩셋 사양\n베이스클럭 1227MHz 부스트클럭 1468MHz\n쿠다 프로세서 \n 클럭 6000MHz\n메모리 용량 2GB 메모리 버스 64-bit\n그래픽 출력\nDisplayPort 1개 HDMI 1개\n모니터 지원 최대 모니터 2개\n지원정보\nHDCP 지원 ○\n전력 관련\n사용전력 최대 30W\n냉",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT1030",
+        "vramGb": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "AFOX 지포스 GT710 L5 D3 1GB LP 디앤디컴",
+      "specs": "월 2018년 07월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 700\nGPU 제조 공정 28nm NVIDIA 칩셋 GT710\n인터페이스 PCIe2.0x16 권장 파워용량 정격파워300W 이상\n가로(길이) 14\n 제조 공정 28nm NVIDIA 칩셋 GT710\n인터페이스 PCIe2.0x16 권장 파워용량 정격파워300W 이상\n가로(길이) 145mm\n칩셋 사양\n베이스클럭 954MHz 쿠다 프로세서 192개\n스트림 프로세서 19\n리 클럭 900MHz\n메모리 용량 1GB 메모리 버스 64-bit\n그래픽 출력\nHDMI 1개 DVI 1개\n모니터 지원 최대 모니터 2개\n전력 관련\n사용전력 최대 19W\n냉각방식\n방열판 ○\n제품 외형\n두께 35mm",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT710",
+        "vramGb": 1
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "AFOX 지포스 GT730 D3 2GB LP 무소음 디앤디컴",
+      "specs": "월 2021년 05월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 700\nGPU 제조 공정 28nm NVIDIA 칩셋 GT730\n인터페이스 PCIe2.0x16 가로(길이) 145mm\n칩셋 사양\n부스트클럭 902M\n 제조 공정 28nm NVIDIA 칩셋 GT730\n인터페이스 PCIe2.0x16 가로(길이) 145mm\n칩셋 사양\n부스트클럭 902MHz 쿠다 프로세서 384개\n스트림 프로세서 384개\n메모리 사양\n메모리 종류 GDD\n 클럭 1600MHz\n메모리 용량 2GB 메모리 버스 64-bit\n그래픽 출력\nHDMI 1개 DVI 1개\n모니터 지원 최대 모니터 3개\n지원정보\n4K 지원 ○\n냉각방식\n방열판 ○\n제품 외형\n두께 35mm\nKC인증",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT730",
+        "vramGb": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "AKiTiO 노드 타이탄 eGPU BOX (해외구매)",
+      "specs": "",
+      "specsData": {},
+      "specsOverrides": {},
+      "expectedScope": "non-desktop-gpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "ASUS 지포스 GT710 SL EVO D3 2GB",
+      "specs": "월 2022년 12월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 700\nNVIDIA 칩셋 GT710 인터페이스 PCIe2.0x8\n권장 파워용량 정격파워300W 이상 가로(길이) 170mm\n칩셋 사양\n쿠다 프로세\n시리즈 지포스 700\nNVIDIA 칩셋 GT710 인터페이스 PCIe2.0x8\n권장 파워용량 정격파워300W 이상 가로(길이) 170mm\n칩셋 사양\n쿠다 프로세서 192개 스트림 프로세서 192개\n메모리 사양\n메모리 \n리 클럭 900MHz\n메모리 용량 2GB 메모리 버스 64-bit\n그래픽 출력\nHDMI 1개 DVI 1개\n모니터 지원 최대 모니터 3개\n냉각방식\n방열판 ○\n제품 외형\n팬 개수 무팬 두께 39mm\nKC인증\n적합성평",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT710",
+        "vramGb": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "ASUS 지포스 GT710 SL EVO D5 2GB",
+      "specs": "월 2024년 07월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 700\nGPU 제조 공정 28nm NVIDIA 칩셋 GT710\n인터페이스 PCIe2.0x8 권장 파워용량 정격파워300W 이상\n전원 포트 없음 가\n 제조 공정 28nm NVIDIA 칩셋 GT710\n인터페이스 PCIe2.0x8 권장 파워용량 정격파워300W 이상\n전원 포트 없음 가로(길이) 170mm\n칩셋 사양\n베이스클럭 954MHz 쿠다 프로세서 192개\n스트림\n 클럭 5012MHz\n메모리 용량 2GB 메모리 버스 64-bit\n그래픽 출력\nDVI 1개 HDMI 1개\n모니터 지원 최대 모니터 3개\n지원정보\n4K 지원 ○\n냉각방식\n방열판 ○\n제품 외형\n두께 39mm\nKC인증",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT710",
+        "vramGb": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "ASUS 지포스 GT730 4H SL D5 2GB",
+      "specs": "월 2023년 08월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 700\nNVIDIA 칩셋 GT730 권장 파워용량 정격파워300W 이상\n가로(길이) 148mm\n칩셋 사양\n부스트클럭 927MHz 쿠다 프로세서 3\n시리즈 지포스 700\nNVIDIA 칩셋 GT730 권장 파워용량 정격파워300W 이상\n가로(길이) 148mm\n칩셋 사양\n부스트클럭 927MHz 쿠다 프로세서 384개\n스트림 프로세서 384개\n메모리 사양\n메모리 종류 \n 클럭 5010MHz\n메모리 용량 2GB 메모리 버스 64-bit\n그래픽 출력\nHDMI 4개 모니터 지원 최대 모니터 4개\n지원정보\n4K 지원 ○ HDCP 지원 ○\n냉각방식\n방열판 ○\n제품 외형\n팬 개수 무팬 두",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT730",
+        "vramGb": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "COLORFUL 지포스 GT1030 REVENGE D4 4GB",
+      "specs": "월 2021년 12월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 10\nGPU 제조 공정 14nm NVIDIA 칩셋 GT1030\n인터페이스 PCIe3.0x16 가로(길이) 162mm\n칩셋 사양\n부스트클럭 1152\n 제조 공정 14nm NVIDIA 칩셋 GT1030\n인터페이스 PCIe3.0x16 가로(길이) 162mm\n칩셋 사양\n부스트클럭 1152MHz 쿠다 프로세서 384개\n스트림 프로세서 384개\n메모리 사양\n메모리 종류 G\n 클럭 1502MHz\n메모리 용량 4GB 메모리 버스 64-bit\n그래픽 출력\nDVI 1개 모니터 지원 최대 모니터 2개\n지원정보\n4K 지원 ○\n전력 관련\n사용전력 최대 30W 전원부 2페이즈\n냉각방식\n방열판 ○",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT1030",
+        "vramGb": 4
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "COLORFUL 지포스 GT1030 REVENGE V3 D5 2GB",
+      "specs": "월 2018년 06월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 10\nGPU 제조 공정 14nm NVIDIA 칩셋 GT1030\n인터페이스 PCIe3.0x16(at x4) 가로(길이) 162mm\n칩셋 사양\n베이스\n 제조 공정 14nm NVIDIA 칩셋 GT1030\n인터페이스 PCIe3.0x16(at x4) 가로(길이) 162mm\n칩셋 사양\n베이스클럭 1228MHz 부스트클럭 1468MHz\n쿠다 프로세서 384개 스트림 프로세서\n 클럭 6000MHz\n메모리 용량 2GB 메모리 버스 64-bit\n그래픽 출력\nHDMI 1개 모니터 지원 최대 모니터 2개\n지원정보\n4K 지원 ○\n전력 관련\n사용전력 최대 30W 전원부 1+1페이즈\n냉각방식\n방열",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT1030",
+        "vramGb": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "COLORFUL 지포스 GT1030 REVENGE V4 D4 2GB",
+      "specs": "월 2021년 04월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 10\nGPU 제조 공정 14nm NVIDIA 칩셋 GT1030\n인터페이스 PCIe3.0x16(at x4) 가로(길이) 162mm\n칩셋 사양\n베이스\n 제조 공정 14nm NVIDIA 칩셋 GT1030\n인터페이스 PCIe3.0x16(at x4) 가로(길이) 162mm\n칩셋 사양\n베이스클럭 1152MHz 부스트클럭 1380MHz\n쿠다 프로세서 384개 스트림 프로세서\n 클럭 1050MHz\n메모리 용량 2GB 메모리 버스 64-bit\n그래픽 출력\nHDMI 1개 모니터 지원 최대 모니터 2개\n지원정보\n4K 지원 ○\n전력 관련\n사용전력 최대 35W 전원부 1+1페이즈\n냉각방식\n방열",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT1030",
+        "vramGb": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "FuriosaAI 퓨리오사 워보이 D4X 16GB",
+      "specs": "년 05월\n칩셋 사양\n칩셋 제조사 FuriosaAI 제품 시리즈 워보이\n전체 칩셋 워보이 인터페이스 PCIe4.0x16(at x8)\n부스트클럭 2000MHz\n메모리 사양\n메모리 종류 LPDDR4X(DDR4X) 메\n 클럭 4266MHz\n메모리 용량 16GB\n전력 관련\n사용전력 60W\n제품 외형\n카드 크기 일반\nKC인증\n적합성평가인증 상세설명 / 판매 사이트 문의 인증번호 확인\n안전확인인증 상세설명 / 판매 사이트 문의 인증",
+      "specsData": {
+        "vramGb": 16
+      },
+      "specsOverrides": {},
+      "expectedScope": "non-desktop-gpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "GIGABYTE 라데온 AI PRO R9700 AI TOP D6 32GB 피씨디렉트",
+      "specs": "월 2025년 10월\n칩셋 제조사 AMD(ATi) 제품 시리즈 라데온 AI PRO\nAMD 칩셋 R9700 인터페이스 PCIe5.0x16\n권장 파워용량 정격파워750W 이상 전원 포트 16핀(12V2x6) x1\n가\n 라데온 AI PRO\nAMD 칩셋 R9700 인터페이스 PCIe5.0x16\n권장 파워용량 정격파워750W 이상 전원 포트 16핀(12V2x6) x1\n가로(길이) 267mm\n칩셋 사양\n부스트클럭 2920MHz 스트\n클럭 20000MHz\n메모리 용량 32GB 메모리 버스 256-bit\n그래픽 출력\nDisplayPort 3개 HDMI 1개\n모니터 지원 최대 모니터 4개\n지원정보\n8K 지원 ○ HDCP 지원 ○\n냉각방식\n방열판 ",
+      "specsData": {
+        "chipsetBrand": "AMD",
+        "gpuModel": "R9700",
+        "vramGb": 32
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-gpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "GIGABYTE 지포스 GT1030 UD2 D4 2GB 미니미 피씨디렉트",
+      "specs": "월 2021년 05월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 10\nGPU 제조 공정 14nm NVIDIA 칩셋 GT1030\n인터페이스 PCIe3.0x16(at x4) 권장 파워용량 정격파워300W 이상\n가로\n 제조 공정 14nm NVIDIA 칩셋 GT1030\n인터페이스 PCIe3.0x16(at x4) 권장 파워용량 정격파워300W 이상\n가로(길이) 150mm\n칩셋 사양\n베이스클럭 1177MHz 부스트클럭 1417MHz\n쿠\n 클럭 2100MHz\n메모리 용량 2GB 메모리 버스 64-bit\n그래픽 출력\nHDMI 1개 DVI 1개\n모니터 지원 최대 모니터 2개\n지원정보\n4K 지원 ○\n냉각방식\n방열판 ○ 팬쿨러 ○\n제품 외형\n팬 개수 1",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT1030",
+        "vramGb": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "GIGABYTE 지포스 GT1030 UD2 D5 2GB 미니미 제이씨현",
+      "specs": "월 2017년 05월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 10\nGPU 제조 공정 14nm NVIDIA 칩셋 GT1030\n인터페이스 PCIe3.0x16(at x4) 권장 파워용량 정격파워300W 이상\n가로\n 제조 공정 14nm NVIDIA 칩셋 GT1030\n인터페이스 PCIe3.0x16(at x4) 권장 파워용량 정격파워300W 이상\n가로(길이) 150mm\n칩셋 사양\n베이스클럭 1227MHz 부스트클럭 1468MHz\n쿠\n 클럭 6008MHz\n메모리 용량 2GB 메모리 버스 64-bit\n그래픽 출력\nDVI 1개 HDMI 1개\n모니터 지원 최대 모니터 2개\n지원정보\n4K 지원 ○\n전력 관련\n전원부 3페이즈\n제품 외형\n팬 개수 1팬 ",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT1030",
+        "vramGb": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "GIGABYTE 지포스 GT1030 UD2 D5 2GB 미니미 피씨디렉트",
+      "specs": "월 2020년 10월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 10\nGPU 제조 공정 14nm NVIDIA 칩셋 GT1030\n인터페이스 PCIe3.0x16(at x4) 권장 파워용량 정격파워300W 이상\n가로\n 제조 공정 14nm NVIDIA 칩셋 GT1030\n인터페이스 PCIe3.0x16(at x4) 권장 파워용량 정격파워300W 이상\n가로(길이) 150mm\n칩셋 사양\n베이스클럭 1227MHz 부스트클럭 1468MHz\n쿠\n 클럭 6008MHz\n메모리 용량 2GB 메모리 버스 64-bit\n그래픽 출력\nDVI 1개 HDMI 1개\n모니터 지원 최대 모니터 2개\n지원정보\n4K 지원 ○\n제품 외형\n팬 개수 1팬 두께 15mm\nKC인증\n적합",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT1030",
+        "vramGb": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "GIGABYTE AORUS 지포스 RTX 5090 AI BOX 제이씨현",
+      "specs": "년 10월\n칩셋 사양\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 RTX 40\n전체 칩셋 RTX 5090 인터페이스 썬더볼트5\n권장 파워용량 정격파워850W 이상 가로(길이) 302mm\n부스트클럭 2520MHz \n클럭 21000MHz\n메모리 용량 24GB 메모리 버스 384-bit\n출력단자\nHDMI2.1 ○ DP1.4 ○\n썬더볼트5 ○ USB3.x 5Gbps ○\n기가비트LAN ○\nUSB C타입 1개\n그래픽 출력\nHDMI ",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "vramGb": 24
+      },
+      "specsOverrides": {},
+      "expectedScope": "non-desktop-gpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "GIGABYTE AORUS 지포스 RTX 5090 AI BOX 피씨디렉트",
+      "specs": "년 09월\n칩셋 사양\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 RTX 40\n전체 칩셋 RTX 5090 인터페이스 썬더볼트5\n권장 파워용량 정격파워850W 이상 가로(길이) 302mm\n부스트클럭 2520MHz \n클럭 21000MHz\n메모리 용량 24GB 메모리 버스 384-bit\n출력단자\nHDMI2.1 ○ DP1.4 ○\n썬더볼트5 ○ USB3.x 5Gbps ○\n기가비트LAN ○\nUSB C타입 1개\n그래픽 출력\nHDMI ",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "vramGb": 24
+      },
+      "specsOverrides": {},
+      "expectedScope": "non-desktop-gpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "GIGABYTE AORUS SLI HB 브릿지 L",
+      "specs": "",
+      "specsData": {},
+      "specsOverrides": {},
+      "expectedScope": "non-desktop-gpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "GPD G1 라데온 RX 7600M XT D6 8GB (해외구매)",
+      "specs": "년 07월\n칩셋 사양\n칩셋 제조사 AMD(ATi) 제품 시리즈 라데온 RX 7000\n전체 칩셋 RX 7600M XT 인터페이스 OCulink(SFF-8612)\n가로(길이) 225mm 베이스클럭 1500MHz\n부스\n클럭 18000MHz\n메모리 용량 8GB\n출력단자\nHDMI2.1 ○ DP1.4 ○\nUSB3.x 5Gbps ○\n그래픽 출력\nHDMI 1개 DisplayPort 2개\n제품 외형\n두께 30mm\nKC인증\n적합성평가인증 ",
+      "specsData": {
+        "chipsetBrand": "AMD",
+        "vramGb": 8
+      },
+      "specsOverrides": {},
+      "expectedScope": "non-desktop-gpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "INNO3D 지포스 GT710 D3 1GB (중고)",
+      "specs": "월 2016년 01월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 700\nGPU 제조 공정 28nm NVIDIA 칩셋 GT710\n인터페이스 PCIe2.0x8 권장 파워용량 정격파워300W 이상\n가로(길이) 140\n 제조 공정 28nm NVIDIA 칩셋 GT710\n인터페이스 PCIe2.0x8 권장 파워용량 정격파워300W 이상\n가로(길이) 140mm\n칩셋 사양\n베이스클럭 954MHz 쿠다 프로세서 192개\n스트림 프로세서 192\n 클럭 1600MHz\n메모리 용량 1GB 메모리 버스 64-bit\n그래픽 출력\nDVI 1개 HDMI 1개\n모니터 지원 최대 모니터 3개\n전력 관련\n사용전력 최대 19W\n냉각방식\n방열판 ○\n제품 외형\n두께 36mm",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT710",
+        "vramGb": 1
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "MAXSUN 라데온 RX 580 2048SP 빅맥 화이트 D5 8GB",
+      "specs": "월 2024년 02월\n칩셋 제조사 AMD(ATi) 제품 시리즈 라데온 RX 500\nAMD 칩셋 RX 580 2048SP 인터페이스 PCIe3.0x16\n권장 파워용량 정격파워400W 이상 전원 포트 6핀 x1\n가로\n 라데온 RX 500\nAMD 칩셋 RX 580 2048SP 인터페이스 PCIe3.0x16\n권장 파워용량 정격파워400W 이상 전원 포트 6핀 x1\n가로(길이) 190mm\n칩셋 사양\n베이스클럭 1206MHz 스트림\n 클럭 6000MHz\n메모리 용량 8GB 메모리 버스 256-bit\n그래픽 출력\nDVI 1개 HDMI 1개\nDisplayPort 1개\n냉각방식\n방열판 ○ 팬쿨러 ○\n제품 외형\n팬 개수 2팬 두께 38mm\nKC인증",
+      "specsData": {
+        "chipsetBrand": "AMD",
+        "gpuModel": "RX 580 2048SP",
+        "vramGb": 8
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "vga:amd:rx-580-2048sp:8gb",
+      "expectedReason": null
+    },
+    {
+      "slot": "vga",
+      "name": "MAXSUN Arc B580 iCraft D6 12GB",
+      "specs": "년 01월\n칩셋 사양\n칩셋 제조사 Intel 제품 시리즈 Arc B\n전체 칩셋 Arc B580 인텔 칩셋 ARC B580\n인터페이스 PCIe4.0x16(at x8)\n가로(길이) 312mm 베이스클럭 2670MHz\n칩셋 Arc B580 인텔 칩셋 ARC B580\n인터페이스 PCIe4.0x16(at x8)\n가로(길이) 312mm 베이스클럭 2670MHz\n부스트클럭 2850MHz\n메모리 사양\n메모리 종류 GDDR6 메모리 클\n클럭 20000MHz\n메모리 용량 12GB 메모리 버스 192-bit\n출력단자\nHDMI2.1 ○ DP2.1 ○\n그래픽 출력\nHDMI 1개 DisplayPort 3개\n지원정보\n8K 지원 ○ HDR 지원 ○\n전력 관",
+      "specsData": {
+        "chipsetBrand": "Intel",
+        "vramGb": 12
+      },
+      "specsOverrides": {},
+      "expectedScope": "intel-gpu-out-of-scope",
+      "expectedKey": "vga:intel:arc-b580:12gb",
+      "expectedReason": null
+    },
+    {
+      "slot": "vga",
+      "name": "MAXSUN Arc B580 iCraft D6 12GB 코잇",
+      "specs": "년 01월\n칩셋 사양\n칩셋 제조사 Intel 제품 시리즈 Arc B\n전체 칩셋 Arc B580 인텔 칩셋 ARC B580\n인터페이스 PCIe4.0x16(at x8)\n가로(길이) 312mm 베이스클럭 2670MHz\n칩셋 Arc B580 인텔 칩셋 ARC B580\n인터페이스 PCIe4.0x16(at x8)\n가로(길이) 312mm 베이스클럭 2670MHz\n부스트클럭 2850MHz 최대 AI TOPS 233\n메모리 사양\n메모리\n클럭 20000MHz\n메모리 용량 12GB 메모리 버스 192-bit\n출력단자\nHDMI2.1 ○ DP2.1 ○\n그래픽 출력\nHDMI 1개 DisplayPort 3개\n지원정보\n8K 지원 ○ HDR 지원 ○\n전력 관",
+      "specsData": {
+        "chipsetBrand": "Intel",
+        "vramGb": 12
+      },
+      "specsOverrides": {},
+      "expectedScope": "intel-gpu-out-of-scope",
+      "expectedKey": "vga:intel:arc-b580:12gb",
+      "expectedReason": null
+    },
+    {
+      "slot": "vga",
+      "name": "MAXSUN Arc B580 Milestone D6 12GB",
+      "specs": "년 01월\n칩셋 사양\n칩셋 제조사 Intel 제품 시리즈 Arc B\n전체 칩셋 Arc B580 인텔 칩셋 ARC B580\n인터페이스 PCIe4.0x16(at x8)\n가로(길이) 241mm 베이스클럭 2670MHz\n칩셋 Arc B580 인텔 칩셋 ARC B580\n인터페이스 PCIe4.0x16(at x8)\n가로(길이) 241mm 베이스클럭 2670MHz\n부스트클럭 2850MHz\n메모리 사양\n메모리 종류 GDDR6 메모리 클\n클럭 20000MHz\n메모리 용량 12GB 메모리 버스 192-bit\n출력단자\nHDMI2.1 ○ DP2.1 ○\n그래픽 출력\nHDMI 1개 DisplayPort 3개\n지원정보\n8K 지원 ○ HDR 지원 ○\n전력 관",
+      "specsData": {
+        "chipsetBrand": "Intel",
+        "vramGb": 12
+      },
+      "specsOverrides": {},
+      "expectedScope": "intel-gpu-out-of-scope",
+      "expectedKey": "vga:intel:arc-b580:12gb",
+      "expectedReason": null
+    },
+    {
+      "slot": "vga",
+      "name": "MAXSUN Arc B580 Milestone D6 12GB 코잇",
+      "specs": "년 01월\n칩셋 사양\n칩셋 제조사 Intel 제품 시리즈 Arc B\n전체 칩셋 Arc B580 인텔 칩셋 ARC B580\n인터페이스 PCIe4.0x16(at x8)\n가로(길이) 241mm 베이스클럭 2670MHz\n칩셋 Arc B580 인텔 칩셋 ARC B580\n인터페이스 PCIe4.0x16(at x8)\n가로(길이) 241mm 베이스클럭 2670MHz\n부스트클럭 2850MHz 최대 AI TOPS 233\n메모리 사양\n메모리\n클럭 20000MHz\n메모리 용량 12GB 메모리 버스 192-bit\n출력단자\nHDMI2.1 ○ DP2.1 ○\n그래픽 출력\nHDMI 1개 DisplayPort 3개\n지원정보\n8K 지원 ○ HDR 지원 ○\n전력 관",
+      "specsData": {
+        "chipsetBrand": "Intel",
+        "vramGb": 12
+      },
+      "specsOverrides": {},
+      "expectedScope": "intel-gpu-out-of-scope",
+      "expectedKey": "vga:intel:arc-b580:12gb",
+      "expectedReason": null
+    },
+    {
+      "slot": "vga",
+      "name": "MSI 지포스 GT1030 에어로 ITX OC D4 2GB",
+      "specs": "월 2018년 04월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 10\nNVIDIA 칩셋 GT1030 인터페이스 PCIe3.0x16\n권장 파워용량 정격파워300W 이상 가로(길이) 147mm\n칩셋 사양\n베이스클럭\n 시리즈 지포스 10\nNVIDIA 칩셋 GT1030 인터페이스 PCIe3.0x16\n권장 파워용량 정격파워300W 이상 가로(길이) 147mm\n칩셋 사양\n베이스클럭 1189MHz 부스트클럭 1430MHz\n쿠다 프로세서 \n 클럭 2100MHz\n메모리 용량 2GB 메모리 버스 64-bit\n그래픽 출력\nHDMI 1개 DVI 1개\n모니터 지원 최대 모니터 2개\n지원정보\n4K 지원 ○ HDCP 지원 ○\n전력 관련\n사용전력 최대 20W\n냉",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT1030",
+        "vramGb": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "MSI 지포스 GT710 D3 1GB LP 무소음 V2",
+      "specs": "월 2023년 01월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 700\nGPU 제조 공정 28nm NVIDIA 칩셋 GT710\n인터페이스 PCIe2.0x8 권장 파워용량 정격파워300W 이상\n가로(길이) 146\n 제조 공정 28nm NVIDIA 칩셋 GT710\n인터페이스 PCIe2.0x8 권장 파워용량 정격파워300W 이상\n가로(길이) 146mm\n칩셋 사양\n베이스클럭 954MHz 쿠다 프로세서 192개\n스트림 프로세서 192\n 클럭 1600MHz\n메모리 용량 1GB 메모리 버스 64-bit\n그래픽 출력\nDVI 1개 HDMI 1개\n모니터 지원 최대 모니터 2개\n지원정보\n4K 지원 ○ HDCP 지원 ○\n전력 관련\n사용전력 최대 19W\n냉",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT710",
+        "vramGb": 1
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "MSI 지포스 GT710 D3 2GB LP 무소음",
+      "specs": "월 2016년 01월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 700\nGPU 제조 공정 28nm NVIDIA 칩셋 GT710\n인터페이스 PCIe2.0x8 권장 파워용량 정격파워300W 이상\n가로(길이) 146\n 제조 공정 28nm NVIDIA 칩셋 GT710\n인터페이스 PCIe2.0x8 권장 파워용량 정격파워300W 이상\n가로(길이) 146mm\n칩셋 사양\n베이스클럭 954MHz 쿠다 프로세서 192개\n스트림 프로세서 192\n 클럭 1600MHz\n메모리 용량 2GB 메모리 버스 64-bit\n그래픽 출력\nHDMI 1개 DVI 1개\n모니터 지원 최대 모니터 2개\n전력 관련\n사용전력 최대 19W\n냉각방식\n방열판 ○\n제품 외형\n두께 19mm",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT710",
+        "vramGb": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "MSI 지포스 GTX 1660 SUPER D6 6GB (무상보증표기 중고)",
+      "specs": "년 10월\n칩셋 사양\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 16\n인터페이스 PCIe3.0x16\n메모리 사양\n메모리 종류 GDDR6 메모리 용량 6GB\n메모리 버스 192-bit\nKC인증\n적합성평가인증 상세\n모리 종류 GDDR6 메모리 용량 6GB\n메모리 버스 192-bit\nKC인증\n적합성평가인증 상세설명 / 판매 사이트 문의 인증번호 확인\n안전확인인증 상세설명 / 판매 사이트 문의 인증번호 확인",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "vramGb": 6
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "MSI 지포스 RTX 3070 게이밍 X 트리오 D6 8GB 트라이프로져2 (해외구매)",
+      "specs": "년 10월\n칩셋 사양\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 RTX 30\n부스트클럭 1830MHz FP32(float) 20TFLOPS\n인터페이스 PCIe4.0x16\n메모리 사양\n메모리 종류 GDDR6 메모\n클럭 14000MHz\n메모리 용량 8GB 메모리 버스 256-bit\n그래픽 출력\nDisplayPort 3개\n지원정보\n8K 지원 ○ HDR 지원 ○\nHDCP 2.3 ○ HDCP 지원 ○\n전력 관련\n사용전력 최대 2",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "vramGb": 8
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "NVIDIA 쿼드로 P620 D5 2GB",
+      "specs": "월 2018년 04월\n칩셋 제조사 NVIDIA 제품 시리즈 쿼드로\nNVIDIA 칩셋 P620 인터페이스 PCIe3.0x16\n가로(길이) 145mm\n칩셋 사양\n쿠다 프로세서 512개 스트림 프로세서 512개\n메모리\n 제품 시리즈 쿼드로\nNVIDIA 칩셋 P620 인터페이스 PCIe3.0x16\n가로(길이) 145mm\n칩셋 사양\n쿠다 프로세서 512개 스트림 프로세서 512개\n메모리 사양\n메모리 종류 GDDR5 메모리 용량 2GB\n\n모리 종류 GDDR5 메모리 용량 2GB\n메모리 버스 128-bit\n그래픽 출력\nDisplayPort 4개 모니터 지원 최대 모니터 4개\n지원정보\n4K 지원 ○\n전력 관련\n사용전력 최대 40W\n냉각방식\n방열판 ○",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "P620",
+        "vramGb": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-gpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "NVIDIA A100 HBM2 40GB PCIe",
+      "specs": "월 2024년 03월\n칩셋 제조사 NVIDIA 제품 시리즈 테슬라\nNVIDIA 칩셋 A100 인터페이스 PCIe4.0\n칩셋 사양\n스트림 프로세서 6912개\n메모리 사양\n메모리 종류 HBM2 메모리 용량 40GB\n\n 제품 시리즈 테슬라\nNVIDIA 칩셋 A100 인터페이스 PCIe4.0\n칩셋 사양\n스트림 프로세서 6912개\n메모리 사양\n메모리 종류 HBM2 메모리 용량 40GB\n지원정보\n멀티VGA 지원 ○\n전력 관련\n사용전력 2\n메모리 종류 HBM2 메모리 용량 40GB\n지원정보\n멀티VGA 지원 ○\n전력 관련\n사용전력 250W\nKC인증\n적합성평가인증 상세설명 / 판매 사이트 문의 인증번호 확인\n안전확인인증 상세설명 / 판매 사이트 문의 ",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "A100",
+        "vramGb": 40
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-gpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "NVIDIA A2 D6 16GB",
+      "specs": "월 2024년 05월\n칩셋 제조사 NVIDIA 제품 시리즈 테슬라\nNVIDIA 칩셋 A2 인터페이스 PCIe4.0x16(at x8)\n메모리 사양\n메모리 종류 GDDR6 메모리 용량 16GB\n전력 관련\n사용전력 6\n 제품 시리즈 테슬라\nNVIDIA 칩셋 A2 인터페이스 PCIe4.0x16(at x8)\n메모리 사양\n메모리 종류 GDDR6 메모리 용량 16GB\n전력 관련\n사용전력 60W\n냉각방식\n방열판 ○\nKC인증\n적합성평가인증 상\n모리 종류 GDDR6 메모리 용량 16GB\n전력 관련\n사용전력 60W\n냉각방식\n방열판 ○\nKC인증\n적합성평가인증 상세설명 / 판매 사이트 문의 인증번호 확인\n안전확인인증 상세설명 / 판매 사이트 문의 인증번호 확",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "A2",
+        "vramGb": 16
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-gpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "NVIDIA A30 HBM2 24GB (병행수입)",
+      "specs": "년 04월\n칩셋 사양\n칩셋 제조사 NVIDIA 제품 시리즈 테슬라\n인터페이스 PCIe4.0x16\n메모리 사양\n메모리 종류 HBM2 메모리 용량 24GB\n메모리 버스 384-bit\n그래픽 출력\nDisplayPort\n메모리 종류 HBM2 메모리 용량 24GB\n메모리 버스 384-bit\n그래픽 출력\nDisplayPort 3개 모니터 지원 최대 모니터 3개\n지원정보\n멀티VGA 지원 ○\n전력 관련\n사용전력 165W\n냉각방식\n방열판",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "vramGb": 24
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-gpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "NVIDIA NV링크 브릿지 2-Slot",
+      "specs": "",
+      "specsData": {},
+      "specsOverrides": {},
+      "expectedScope": "non-desktop-gpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "NVIDIA NV링크 브릿지 3-Slot",
+      "specs": "",
+      "specsData": {},
+      "specsOverrides": {},
+      "expectedScope": "non-desktop-gpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "NVIDIA RTX 2000 Ada Generation D6 16GB 서린",
+      "specs": "월 2025년 04월\n칩셋 제조사 NVIDIA 제품 시리즈 RTX\nNVIDIA 칩셋 RTX 2000 Ada 인터페이스 PCIe4.0x16(at x8)\n전원 포트 없음 가로(길이) 167.6mm\n칩셋 사양\n쿠다 프\n 제품 시리즈 RTX\nNVIDIA 칩셋 RTX 2000 Ada 인터페이스 PCIe4.0x16(at x8)\n전원 포트 없음 가로(길이) 167.6mm\n칩셋 사양\n쿠다 프로세서 2816개 스트림 프로세서 2816개\n메모리\n류 GDDR6 ECC 메모리 용량 16GB\n메모리 버스 128-bit\n그래픽 출력\nDisplayPort 4개 모니터 지원 최대 모니터 4개\n지원정보\n8K 지원 ○\n전력 관련\n사용전력 70W\n냉각방식\n방열판 ○ 팬",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "RTX 2000 Ada",
+        "vramGb": 16
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-gpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "NVIDIA RTX 4000 Ada Generation D6 20GB (병행수입)",
+      "specs": "년 04월\n칩셋 사양\n칩셋 제조사 NVIDIA 제품 시리즈 RTX\nFP32(float) 26.7TFLOPS 인터페이스 PCIe4.0x16\n메모리 사양\n메모리 종류 GDDR6 ECC 메모리 용량 20GB\n메모리 버\n류 GDDR6 ECC 메모리 용량 20GB\n메모리 버스 160-bit\n그래픽 출력\nDisplayPort 4개 모니터 지원 최대 모니터 4개\n지원정보\n8K 지원 ○\n전력 관련\n사용전력 130W\n냉각방식\n방열판 ○ ",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "vramGb": 20
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-gpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "NVIDIA RTX 4500 Ada Generation D6 24GB (병행수입)",
+      "specs": "년 01월\n칩셋 사양\n칩셋 제조사 NVIDIA 제품 시리즈 RTX\n인터페이스 PCIe4.0x16\n메모리 사양\n메모리 종류 GDDR6 ECC 메모리 용량 24GB\n메모리 버스 192-bit\n그래픽 출력\nDispla\n류 GDDR6 ECC 메모리 용량 24GB\n메모리 버스 192-bit\n그래픽 출력\nDisplayPort 4개 모니터 지원 최대 모니터 4개\n지원정보\n8K 지원 ○ HDCP 지원 ○\n전력 관련\n사용전력 210W\n냉",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "vramGb": 24
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-gpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "NVIDIA RTX A1000 D6 8GB (병행수입)",
+      "specs": "년 09월\n칩셋 사양\n칩셋 제조사 NVIDIA 제품 시리즈 RTX A\n인터페이스 PCIe4.0x8\n메모리 사양\n메모리 종류 GDDR6 메모리 용량 8GB\n메모리 버스 128-bit\n그래픽 출력\nDisplayPor\n모리 종류 GDDR6 메모리 용량 8GB\n메모리 버스 128-bit\n그래픽 출력\nDisplayPort miniDP 4개\n지원정보\n8K 지원 ○\n전력 관련\n사용전력 50W\n제품 외형\n팬 개수 블로워팬\nKC인증\n적합",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "vramGb": 8
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-gpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "NVIDIA RTX A400 D6 4GB",
+      "specs": "월 2024년 11월\n칩셋 제조사 NVIDIA 제품 시리즈 RTX A\nNVIDIA 칩셋 RTX A400 인터페이스 PCIe4.0x16(at x8)\n칩셋 사양\n쿠다 프로세서 768개 스트림 프로세서 768개\n메모리\n품 시리즈 RTX A\nNVIDIA 칩셋 RTX A400 인터페이스 PCIe4.0x16(at x8)\n칩셋 사양\n쿠다 프로세서 768개 스트림 프로세서 768개\n메모리 사양\n메모리 종류 GDDR6 메모리 용량 4GB\n메모\n모리 종류 GDDR6 메모리 용량 4GB\n메모리 버스 64-bit\n그래픽 출력\nDisplayPort miniDP 4개\n지원정보\n8K 지원 ○\n전력 관련\n사용전력 50W\n제품 외형\n팬 개수 블로워팬\n구성품\n일반브라",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "RTX A400",
+        "vramGb": 4
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-gpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "NVIDIA RTX A4000 D6 16GB",
+      "specs": "월 2021년 08월\n칩셋 제조사 NVIDIA 제품 시리즈 RTX A\nGPU 제조 공정 8nm NVIDIA 칩셋 RTX A4000\n인터페이스 PCIe4.0x16 전원 포트 6핀 x1\n가로(길이) 240mm\n칩셋 \nU 제조 공정 8nm NVIDIA 칩셋 RTX A4000\n인터페이스 PCIe4.0x16 전원 포트 6핀 x1\n가로(길이) 240mm\n칩셋 사양\n쿠다 프로세서 6144개 스트림 프로세서 6144개\n메모리 사양\n메모리 종\n클럭 16000MHz\n메모리 용량 16GB 메모리 버스 256-bit\n그래픽 출력\nDisplayPort 4개 모니터 지원 최대 모니터 4개\n지원정보\n멀티VGA 지원 ○ 8K 지원 ○\n전력 관련\n사용전력 최대 14",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "RTX A4000",
+        "vramGb": 16
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-gpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "NVIDIA RTX A4500 D6 20GB",
+      "specs": "월 2022년 02월\n칩셋 제조사 NVIDIA 제품 시리즈 RTX A\nGPU 제조 공정 8nm NVIDIA 칩셋 RTX A4500\n인터페이스 PCIe4.0x16 전원 포트 8핀 x1\n가로(길이) 260mm\n칩셋 \nU 제조 공정 8nm NVIDIA 칩셋 RTX A4500\n인터페이스 PCIe4.0x16 전원 포트 8핀 x1\n가로(길이) 260mm\n칩셋 사양\n쿠다 프로세서 7168개 스트림 프로세서 7168개\n메모리 사양\n메모리 종\n모리 종류 GDDR6 메모리 용량 20GB\n메모리 버스 320-bit\n그래픽 출력\nDisplayPort 4개 모니터 지원 최대 모니터 4개\n지원정보\n멀티VGA 지원 ○ 8K 지원 ○\n전력 관련\n사용전력 최대 20",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "RTX A4500",
+        "vramGb": 20
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-gpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "NVIDIA RTX A5000 D6 24GB (중고)",
+      "specs": "년 07월\n칩셋 사양\n칩셋 제조사 NVIDIA 제품 시리즈 RTX A\nFP32(float) 27.8TFLOPS 인터페이스 PCIe4.0x16\n메모리 사양\n메모리 종류 GDDR6 메모리 클럭 16000MHz\n메모리\n클럭 16000MHz\n메모리 용량 24GB 메모리 버스 384-bit\n그래픽 출력\nDisplayPort 4개\n지원정보\n멀티VGA 지원 ○ 8K 지원 ○\n전력 관련\n사용전력 최대 230W\n냉각방식\n방열판 ○ 팬쿨러",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "vramGb": 24
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-gpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "NVIDIA RTX A5500 D6 24GB",
+      "specs": "월 2022년 07월\n칩셋 제조사 NVIDIA 제품 시리즈 RTX A\nGPU 제조 공정 8nm NVIDIA 칩셋 RTX A5500\n인터페이스 PCIe4.0x16 전원 포트 8핀 x1\n가로(길이) 260mm\n칩셋 \nU 제조 공정 8nm NVIDIA 칩셋 RTX A5500\n인터페이스 PCIe4.0x16 전원 포트 8핀 x1\n가로(길이) 260mm\n칩셋 사양\n쿠다 프로세서 10240개 스트림 프로세서 10240개\n메모리 사양\n메모리\n모리 종류 GDDR6 메모리 용량 24GB\n메모리 버스 384-bit\n그래픽 출력\nDisplayPort 4개\n지원정보\n멀티VGA 지원 ○ 8K 지원 ○\n전력 관련\n사용전력 최대 230W\n냉각방식\n방열판 ○ 팬쿨러",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "RTX A5500",
+        "vramGb": 24
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-gpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "NVIDIA RTX PRO 2000 Blackwell D7 16GB 서린 (벌크)",
+      "specs": "U 제조 공정 4nm\nNVIDIA 칩셋 RTX PRO 2000 Blackwell 인터페이스 PCIe5.0x16(at x8)\n가로(길이) 168mm\n칩셋 사양\n쿠다 프로세서 4352개 스트림 프로세서 4352개\n최대 A\n류 GDDR7 ECC 메모리 용량 16GB\n메모리 버스 128-bit\n그래픽 출력\nDisplayPort 4개 모니터 지원 최대 모니터 4개\n지원정보\n4K 지원 ○\n전력 관련\n사용전력 70W\n냉각방식\n방열판 ○ 팬",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "RTX PRO 2000 Blackwell",
+        "vramGb": 16
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-gpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "NVIDIA RTX PRO 4000 Blackwell D7 24GB 서린",
+      "specs": "U 제조 공정 4nm\nNVIDIA 칩셋 RTX PRO 4000 Blackwell 인터페이스 PCIe5.0x16\n전원 포트 16핀(12V2x6) x1 가로(길이) 241.3mm\n칩셋 사양\n쿠다 프로세서 8960개 스트림\n류 GDDR7 ECC 메모리 용량 24GB\n메모리 버스 192-bit\n그래픽 출력\nDisplayPort 4개 모니터 지원 최대 모니터 4개\n지원정보\n4K 지원 ○\n전력 관련\n사용전력 140W\n냉각방식\n방열판 ○ ",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "RTX PRO 4000 Blackwell",
+        "vramGb": 24
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-gpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "NVIDIA RTX PRO 4000 Blackwell D7 24GB 서린 (벌크)",
+      "specs": "U 제조 공정 4nm\nNVIDIA 칩셋 RTX PRO 4000 Blackwell 인터페이스 PCIe5.0x16\n전원 포트 16핀(12V2x6) x1 가로(길이) 241.3mm\n칩셋 사양\n쿠다 프로세서 8960개 스트림\n류 GDDR7 ECC 메모리 용량 24GB\n메모리 버스 192-bit\n그래픽 출력\nDisplayPort 4개 모니터 지원 최대 모니터 4개\n지원정보\n4K 지원 ○\n전력 관련\n사용전력 140W\n냉각방식\n방열판 ○ ",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "RTX PRO 4000 Blackwell",
+        "vramGb": 24
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-gpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "NVIDIA RTX PRO 5000 Blackwell D7 48GB",
+      "specs": "U 제조 공정 4nm\nNVIDIA 칩셋 RTX PRO 5000 Blackwell 인터페이스 PCIe5.0x16\n전원 포트 16핀(12V2x6) x1 가로(길이) 267mm\n칩셋 사양\n쿠다 프로세서 14080개 스트림 \n류 GDDR7 ECC 메모리 용량 48GB\n메모리 버스 384-bit\n그래픽 출력\nDisplayPort 4개 모니터 지원 최대 모니터 4개\n지원정보\n8K 지원 ○\n전력 관련\n사용전력 300W\n냉각방식\n방열판 ○ ",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "RTX PRO 5000 Blackwell",
+        "vramGb": 48
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-gpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "NVIDIA RTX PRO 5000 Blackwell D7 48GB (병행수입)",
+      "specs": "U 제조 공정 4nm\nNVIDIA 칩셋 RTX PRO 5000 Blackwell 인터페이스 PCIe5.0x16\n칩셋 사양\n쿠다 프로세서 14080개 스트림 프로세서 14080개\n최대 AI TOPS 2064(FP4, s\n류 GDDR7 ECC 메모리 용량 48GB\n메모리 버스 384-bit\n그래픽 출력\nDisplayPort 4개 모니터 지원 최대 모니터 4개\n지원정보\n8K 지원 ○\n전력 관련\n사용전력 300W\n냉각방식\n방열판 ○ ",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "RTX PRO 5000 Blackwell",
+        "vramGb": 48
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-gpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "NVIDIA RTX PRO 6000 Blackwell 워크스테이션 에디션 D7 96GB 서린",
+      "specs": "U 제조 공정 4nm\nNVIDIA 칩셋 RTX PRO 6000 Blackwell 인터페이스 PCIe5.0x16\n전원 포트 16핀(12V2x6) x1 가로(길이) 304.8mm\n칩셋 사양\n쿠다 프로세서 24064개 스트\n류 GDDR7 ECC 메모리 용량 96GB\n메모리 버스 512-bit\n그래픽 출력\nDisplayPort 4개 모니터 지원 최대 모니터 4개\n지원정보\n8K 지원 ○\n전력 관련\n사용전력 600W\n냉각방식\n방열판 ○ ",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "RTX PRO 6000 Blackwell",
+        "vramGb": 96
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-gpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "NVIDIA RTX PRO 6000 Blackwell 워크스테이션 에디션 D7 96GB 서린 (벌크)",
+      "specs": "U 제조 공정 4nm\nNVIDIA 칩셋 RTX PRO 6000 Blackwell 인터페이스 PCIe5.0x16\n전원 포트 16핀(12V2x6) x1 가로(길이) 304.8mm\n칩셋 사양\n쿠다 프로세서 24064개 스트\n류 GDDR7 ECC 메모리 용량 96GB\n메모리 버스 512-bit\n그래픽 출력\nDisplayPort 4개 모니터 지원 최대 모니터 4개\n지원정보\n8K 지원 ○\n전력 관련\n사용전력 600W\n냉각방식\n방열판 ○ ",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "RTX PRO 6000 Blackwell",
+        "vramGb": 96
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-gpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "NVIDIA RTX PRO 6000 Blackwell MAX-Q 워크스테이션 에디션 D7 96GB",
+      "specs": "U 제조 공정 4nm\nNVIDIA 칩셋 RTX PRO 6000 Blackwell 인터페이스 PCIe5.0x16\n전원 포트 16핀(12V2x6) x1 가로(길이) 266.7mm\n칩셋 사양\n쿠다 프로세서 24064개 스트\n류 GDDR7 ECC 메모리 용량 96GB\n메모리 버스 512-bit\n그래픽 출력\nDisplayPort 4개 모니터 지원 최대 모니터 4개\n지원정보\n8K 지원 ○\n전력 관련\n사용전력 300W\n냉각방식\n방열판 ○ ",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "RTX PRO 6000 Blackwell",
+        "vramGb": 96
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-gpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "NVIDIA RTX PRO 6000 Blackwell MAX-Q 워크스테이션 에디션 D7 96GB (병행수입)",
+      "specs": "U 제조 공정 4nm\nNVIDIA 칩셋 RTX PRO 6000 Blackwell 인터페이스 PCIe5.0x16\n가로(길이) 266.7mm\n칩셋 사양\n쿠다 프로세서 24064개 스트림 프로세서 24064개\n최대 AI T\n류 GDDR7 ECC 메모리 용량 96GB\n메모리 버스 512-bit\n그래픽 출력\nDisplayPort 4개 모니터 지원 최대 모니터 4개\n지원정보\n8K 지원 ○\n전력 관련\n사용전력 300W\n냉각방식\n방열판 ○ ",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "RTX PRO 6000 Blackwell",
+        "vramGb": 96
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-gpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "NVIDIA T1000 D6 4GB (병행수입)",
+      "specs": "년 07월\n칩셋 사양\n칩셋 제조사 NVIDIA 제품 시리즈 쿼드로\n인터페이스 PCIe3.0x16\n메모리 사양\n메모리 종류 GDDR6 메모리 용량 4GB\n메모리 버스 128-bit\n그래픽 출력\nDisplayPort\n모리 종류 GDDR6 메모리 용량 4GB\n메모리 버스 128-bit\n그래픽 출력\nDisplayPort Mini DP 4개\n지원정보\n8K 지원 ○\n전력 관련\n사용전력 최대 50W\n냉각방식\n방열판 ○ 팬쿨러 ○\n제품",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "vramGb": 4
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-gpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "NVIDIA T400 D6 4GB (병행수입)",
+      "specs": "년 05월\n칩셋 사양\n칩셋 제조사 NVIDIA 제품 시리즈 쿼드로\n인터페이스 PCIe3.0x16\n메모리 사양\n메모리 종류 GDDR6 메모리 용량 4GB\n메모리 버스 64-bit\n그래픽 출력\nDisplayPort \n모리 종류 GDDR6 메모리 용량 4GB\n메모리 버스 64-bit\n그래픽 출력\nDisplayPort miniDP 3개 모니터 지원 최대 모니터 3개\n지원정보\n4K 지원 ○\n전력 관련\n사용전력 최대 30W\n냉각방식",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "vramGb": 4
+      },
+      "specsOverrides": {},
+      "expectedScope": "specialist-gpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "NVIDIA Tesla V100 HBM2 16GB SXM2",
+      "specs": "월 2017년 12월\n칩셋 제조사 NVIDIA 제품 시리즈 테슬라\nGPU 제조 공정 12nm NVIDIA 칩셋 Tesla V100\n칩셋 사양\n부스트클럭 1455MHz 쿠다 프로세서 5120개\n메모리 사양\n메모리 \n 제조 공정 12nm NVIDIA 칩셋 Tesla V100\n칩셋 사양\n부스트클럭 1455MHz 쿠다 프로세서 5120개\n메모리 사양\n메모리 종류 HBM2 메모리 용량 16GB\n메모리 버스 4096-bit\n전력 관련\n사\n메모리 종류 HBM2 메모리 용량 16GB\n메모리 버스 4096-bit\n전력 관련\n사용전력 최대 300W\nKC인증\n적합성평가인증 상세설명 / 판매 사이트 문의 인증번호 확인\n안전확인인증 상세설명 / 판매 사이트 ",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "Tesla V100",
+        "vramGb": 16
+      },
+      "specsOverrides": {},
+      "expectedScope": "non-desktop-gpu",
+      "expectedKey": null,
+      "expectedReason": "model-missing-or-unsupported"
+    },
+    {
+      "slot": "vga",
+      "name": "SPARKLE Arc A310 ECO D6 4GB",
+      "specs": "년 04월\n칩셋 사양\n칩셋 제조사 Intel 제품 시리즈 Arc A\n전체 칩셋 Arc A310 인텔 칩셋 ARC A310\n인터페이스 PCIe4.0x16(at x8)\n가로(길이) 156mm 부스트클럭 1000MHz\n칩셋 Arc A310 인텔 칩셋 ARC A310\n인터페이스 PCIe4.0x16(at x8)\n가로(길이) 156mm 부스트클럭 1000MHz\n메모리 사양\n메모리 종류 GDDR6 메모리 클럭 15500MHz\n메모리\n클럭 15500MHz\n메모리 용량 4GB 메모리 버스 64-bit\n출력단자\nHDMI2.0 ○ mini DP ○\n그래픽 출력\nHDMI 1개 DisplayPort 2개\n모니터 지원 최대 모니터 3개\n지원정보\n8K 지",
+      "specsData": {
+        "chipsetBrand": "Intel",
+        "vramGb": 4
+      },
+      "specsOverrides": {},
+      "expectedScope": "intel-gpu-out-of-scope",
+      "expectedKey": "vga:intel:arc-a310:4gb",
+      "expectedReason": null
+    },
+    {
+      "slot": "vga",
+      "name": "SPARKLE Arc A310 ELF D6 4GB",
+      "specs": "년 01월\n칩셋 사양\n칩셋 제조사 Intel 제품 시리즈 Arc A\n전체 칩셋 Arc A310 인텔 칩셋 ARC A310\n인터페이스 PCIe4.0x16(at x8)\n가로(길이) 152.6mm 부스트클럭 2000M\n칩셋 Arc A310 인텔 칩셋 ARC A310\n인터페이스 PCIe4.0x16(at x8)\n가로(길이) 152.6mm 부스트클럭 2000MHz\n메모리 사양\n메모리 종류 GDDR6 메모리 클럭 15500MHz\n메\n클럭 15500MHz\n메모리 용량 4GB 메모리 버스 64-bit\n출력단자\nHDMI2.0 ○ DP2.0 ○\n그래픽 출력\nHDMI 1개 DisplayPort 3개\n모니터 지원 최대 모니터 4개\n지원정보\n8K 지원 ",
+      "specsData": {
+        "chipsetBrand": "Intel",
+        "vramGb": 4
+      },
+      "specsOverrides": {},
+      "expectedScope": "intel-gpu-out-of-scope",
+      "expectedKey": "vga:intel:arc-a310:4gb",
+      "expectedReason": null
+    },
+    {
+      "slot": "vga",
+      "name": "SPARKLE Arc A380 ELF D6 6GB",
+      "specs": "년 09월\n칩셋 사양\n칩셋 제조사 Intel 제품 시리즈 Arc A\n전체 칩셋 Arc A380 인텔 칩셋 ARC A380\n인터페이스 PCIe4.0x16(at x8)\n권장 파워용량 정격파워450W 이상 가로(길이)\n칩셋 Arc A380 인텔 칩셋 ARC A380\n인터페이스 PCIe4.0x16(at x8)\n권장 파워용량 정격파워450W 이상 가로(길이) 152.6mm\n부스트클럭 2000MHz\n메모리 사양\n메모리 종류 GDD\n클럭 15500MHz\n메모리 용량 6GB 메모리 버스 96-bit\n출력단자\nHDMI2.0 ○ DP2.0 ○\n그래픽 출력\nHDMI 1개 DisplayPort 3개\n모니터 지원 최대 모니터 4개\n지원정보\n8K 지원 ",
+      "specsData": {
+        "chipsetBrand": "Intel",
+        "vramGb": 6
+      },
+      "specsOverrides": {},
+      "expectedScope": "intel-gpu-out-of-scope",
+      "expectedKey": "vga:intel:arc-a380:6gb",
+      "expectedReason": null
+    },
+    {
+      "slot": "vga",
+      "name": "SPARKLE Arc A380 GENIE D6 6GB",
+      "specs": "년 04월\n칩셋 사양\n칩셋 제조사 Intel 제품 시리즈 Arc A\n전체 칩셋 Arc A380 인텔 칩셋 ARC A380\n인터페이스 PCIe4.0x16(at x8)\n가로(길이) 145mm 부스트클럭 2000MHz\n칩셋 Arc A380 인텔 칩셋 ARC A380\n인터페이스 PCIe4.0x16(at x8)\n가로(길이) 145mm 부스트클럭 2000MHz\n메모리 사양\n메모리 종류 GDDR6 메모리 클럭 15500MHz\n메모리\n클럭 15500MHz\n메모리 용량 6GB 메모리 버스 96-bit\n출력단자\nHDMI2.0 ○ mini DP ○\n그래픽 출력\nHDMI 1개 DisplayPort 2개\n모니터 지원 최대 모니터 3개\n지원정보\n8K 지",
+      "specsData": {
+        "chipsetBrand": "Intel",
+        "vramGb": 6
+      },
+      "specsOverrides": {},
+      "expectedScope": "intel-gpu-out-of-scope",
+      "expectedKey": "vga:intel:arc-a380:6gb",
+      "expectedReason": null
+    },
+    {
+      "slot": "vga",
+      "name": "SPARKLE Arc B580 GUARDAIN OC D6 12GB",
+      "specs": "년 06월\n칩셋 사양\n칩셋 제조사 Intel 제품 시리즈 Arc B\n전체 칩셋 Arc B580 인텔 칩셋 ARC B580\n인터페이스 PCIe4.0x16(at x8)\n가로(길이) 242mm 부스트클럭 2670MHz\n칩셋 Arc B580 인텔 칩셋 ARC B580\n인터페이스 PCIe4.0x16(at x8)\n가로(길이) 242mm 부스트클럭 2670MHz\n메모리 사양\n메모리 종류 GDDR6 메모리 클럭 20000MHz\n메모리\n클럭 20000MHz\n메모리 용량 12GB 메모리 버스 192-bit\n출력단자\nHDMI2.1 ○ DP2.1 ○\n그래픽 출력\nHDMI 1개 DisplayPort 3개\n지원정보\n8K 지원 ○ HDR 지원 ○\n전력 관",
+      "specsData": {
+        "chipsetBrand": "Intel",
+        "vramGb": 12
+      },
+      "specsOverrides": {},
+      "expectedScope": "intel-gpu-out-of-scope",
+      "expectedKey": "vga:intel:arc-b580:12gb",
+      "expectedReason": null
+    },
+    {
+      "slot": "vga",
+      "name": "SPARKLE Arc B580 TITAN LUNA OC D6 12GB",
+      "specs": "년 03월\n칩셋 사양\n칩셋 제조사 Intel 제품 시리즈 Arc B\n전체 칩셋 Arc B580 인텔 칩셋 ARC B580\n인터페이스 PCIe4.0x16(at x8)\n가로(길이) 315mm 부스트클럭 2740MHz\n칩셋 Arc B580 인텔 칩셋 ARC B580\n인터페이스 PCIe4.0x16(at x8)\n가로(길이) 315mm 부스트클럭 2740MHz\n최대 AI TOPS 233\n메모리 사양\n메모리 종류 GDDR6 메모리 \n클럭 20000MHz\n메모리 용량 12GB 메모리 버스 192-bit\n출력단자\nHDMI2.1 ○ DP2.1 ○\n그래픽 출력\nHDMI 1개 DisplayPort 3개\n모니터 지원 최대 모니터 4개\n지원정보\n8K 지",
+      "specsData": {
+        "chipsetBrand": "Intel",
+        "vramGb": 12
+      },
+      "specsOverrides": {},
+      "expectedScope": "intel-gpu-out-of-scope",
+      "expectedKey": "vga:intel:arc-b580:12gb",
+      "expectedReason": null
+    },
+    {
+      "slot": "vga",
+      "name": "SPARKLE Arc B580 TITAN OC D6 12GB",
+      "specs": "년 12월\n칩셋 사양\n칩셋 제조사 Intel 제품 시리즈 Arc B\n전체 칩셋 Arc B580 인텔 칩셋 ARC B580\n인터페이스 PCIe4.0x16(at x8)\n권장 파워용량 정격파워600W 이상 가로(길이)\n칩셋 Arc B580 인텔 칩셋 ARC B580\n인터페이스 PCIe4.0x16(at x8)\n권장 파워용량 정격파워600W 이상 가로(길이) 315mm\n부스트클럭 2740MHz 최대 AI TOPS 233\n메모리 \n클럭 20000MHz\n메모리 용량 12GB 메모리 버스 192-bit\n출력단자\nHDMI2.1 ○ DP2.1 ○\n그래픽 출력\nHDMI 1개 DisplayPort 3개\n지원정보\n8K 지원 ○ HDR 지원 ○\n전력 관",
+      "specsData": {
+        "chipsetBrand": "Intel",
+        "vramGb": 12
+      },
+      "specsOverrides": {},
+      "expectedScope": "intel-gpu-out-of-scope",
+      "expectedKey": "vga:intel:arc-b580:12gb",
+      "expectedReason": null
+    },
+    {
+      "slot": "vga",
+      "name": "STCOM 라데온 RX 580 2048SP Gaming D5 8GB",
+      "specs": "월 2023년 10월\n칩셋 제조사 AMD(ATi) 제품 시리즈 라데온 RX 500 2048SP\nGPU 제조 공정 14nm AMD 칩셋 RX 580 2048SP\n인터페이스 PCIe3.0x16 권장 파워용량 정격파워\n 제조 공정 14nm AMD 칩셋 RX 580 2048SP\n인터페이스 PCIe3.0x16 권장 파워용량 정격파워500W 이상\n전원 포트 8핀 x1 가로(길이) 212mm\n칩셋 사양\n부스트클럭 1244MHz 스트림\n 클럭 1750MHz\n메모리 용량 8GB 메모리 버스 256-bit\n그래픽 출력\nHDMI 1개 DisplayPort 2개\n모니터 지원 최대 모니터 3개\n지원정보\n4K 지원 ○\n냉각방식\n방열판 ○ 히트파이프 ○\n팬",
+      "specsData": {
+        "chipsetBrand": "AMD",
+        "gpuModel": "RX 580 2048SP",
+        "vramGb": 8
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": "vga:amd:rx-580-2048sp:8gb",
+      "expectedReason": null
+    },
+    {
+      "slot": "vga",
+      "name": "TAGER 지포스 G210 D3 512MB LP",
+      "specs": "월 2020년 06월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 200\nGPU 제조 공정 40nm NVIDIA 칩셋 G210\n인터페이스 PCIe2.0x16 권장 파워용량 정격파워300W 이상\n가로(길이) 150\n 제조 공정 40nm NVIDIA 칩셋 G210\n인터페이스 PCIe2.0x16 권장 파워용량 정격파워300W 이상\n가로(길이) 150mm\n칩셋 사양\n베이스클럭 589MHz 쿠다 프로세서 16개\n스트림 프로세서 16개\n\n 클럭 1000MHz\n메모리 용량 512MB 메모리 버스 64-bit\n그래픽 출력\nDVI 1개 HDMI 1개\n모니터 지원 최대 모니터 2개\n전력 관련\n사용전력 최대 31W\n냉각방식\n방열판 ○ 팬쿨러 ○\n제품 외형",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "G210"
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "vram-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "TAGER 지포스 GT1030 D5 2GB",
+      "specs": "월 2020년 06월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 10\nGPU 제조 공정 16nm NVIDIA 칩셋 GT1030\n인터페이스 PCIe3.0x16 권장 파워용량 정격파워300W 이상\n가로(길이) 17\n 제조 공정 16nm NVIDIA 칩셋 GT1030\n인터페이스 PCIe3.0x16 권장 파워용량 정격파워300W 이상\n가로(길이) 170mm\n칩셋 사양\n베이스클럭 1228MHz 쿠다 프로세서 384개\n스트림 프로세서 \n 클럭 6008MHz\n메모리 용량 2GB 메모리 버스 64-bit\n그래픽 출력\nDVI 1개 HDMI 1개\n모니터 지원 최대 모니터 2개\n지원정보\nHDCP 지원 ○\n전력 관련\n전원부 1+1페이즈\n냉각방식\n방열판 ○",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT1030",
+        "vramGb": 2
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    },
+    {
+      "slot": "vga",
+      "name": "TAGER 지포스 GT730 D3 1GB LP V2",
+      "specs": "월 2022년 11월\n칩셋 제조사 NVIDIA 제품 시리즈 지포스 700\nGPU 제조 공정 16nm NVIDIA 칩셋 GT730\n인터페이스 PCIe3.0x16 권장 파워용량 정격파워300W 이상\n전원 포트 6핀 \n 제조 공정 16nm NVIDIA 칩셋 GT730\n인터페이스 PCIe3.0x16 권장 파워용량 정격파워300W 이상\n전원 포트 6핀 x1 가로(길이) 168mm\n칩셋 사양\n베이스클럭 901MHz 부스트클럭 993MHz\n리 클럭 667MHz\n메모리 용량 1GB 메모리 버스 128-bit\n그래픽 출력\nDVI 1개 HDMI 1개\n모니터 지원 최대 모니터 2개\n지원정보\nHDCP 지원 ○\n전력 관련\n사용전력 최대 35W\n냉각방식\n방열판",
+      "specsData": {
+        "chipsetBrand": "NVIDIA",
+        "gpuModel": "GT730",
+        "vramGb": 1
+      },
+      "specsOverrides": {},
+      "expectedScope": null,
+      "expectedKey": null,
+      "expectedReason": "variant-missing-or-conflict"
+    }
+  ]
+}
