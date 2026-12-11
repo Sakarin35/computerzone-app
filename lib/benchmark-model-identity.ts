@@ -3,6 +3,7 @@
 import {readRecommendationEvidence,type EvidencePart} from './recommendation-spec-evidence'
 export type BenchmarkSlot='cpu'|'vga'
 export type ModelIdentity={slot:'cpu';brand:'amd'|'intel';model:string;key:string}|{slot:'vga';brand:'amd'|'nvidia'|'intel';model:string;vramGb:number;key:string}
+export const BENCHMARK_MODEL_IDENTITY_VERSION='step5e-identity-v3' as const
 export type IdentityResult={ok:true;identity:ModelIdentity}|{ok:false;reason:'model-missing-or-unsupported'|'model-conflict'|'mobile-or-sample'|'brand-missing-or-conflict'|'vram-missing-or-conflict'|'variant-missing-or-conflict'}
 const text=(v:unknown)=>typeof v==='string'?v.normalize('NFKC').toLowerCase().replace(/[‐‑‒–—−]/g,'-').replace(/_/g,' ').trim():''
 const unsupported=/\b(?:laptop|mobile|notebook|engineering\s+sample|es|qs)\b|노트북|모바일|엔지니어링\s*샘플/i
@@ -76,6 +77,15 @@ function legacyVariant(model:string,name:string,raw:string):string|null{
  if(model==='gt-730'&&!((cores[0]==='96'&&bus[0]==='128')||(cores[0]==='384'&&bus[0]==='64')))return null
  return `${t}:c${cores[0]}:b${bus[0]}`
 }
+// Known materially different memory variants. Require explicit raw memory type;
+// title abbreviations cross-check it but are not a substitute for missing specs.
+function modernMemoryVariant(model:string,name:string,raw:string):string|null{
+ const types=uniqueMatches(raw,/메모리\s*종류\s*[:：]?\s*(gddr[56]x?)(?![a-z0-9])/gi)
+ if(types.length!==1)return null
+ const t=types[0],title=uniqueMatches(name,/(?:^|[^a-z0-9])(gddr[56]x?|d[56]x?)(?=\s|$|[()])/gi).map(x=>x.startsWith('gddr')?x:'gddr'+x.slice(1))
+ if(title.some(x=>x!==t))return null
+ return (model==='gtx-1650'?['gddr5','gddr6']:['gddr6','gddr6x']).includes(t)?t:null
+}
 export function identifyBenchmarkModel(slot:BenchmarkSlot,part:EvidencePart):IdentityResult{
  const name=text(part.name)
  if(unsupported.test(name))return {ok:false,reason:'mobile-or-sample'}
@@ -98,17 +108,22 @@ export function identifyBenchmarkModel(slot:BenchmarkSlot,part:EvidencePart):Ide
  const titleV=[...name.matchAll(/(?:^|[^a-z0-9])([1-9]\d{0,2})\s*gb\b/gi)].map(x=>Number(x[1]))
  if(typeof v!=='number'||!Number.isInteger(v)||v<=0||v>256||titleV.some(x=>x!==v))return {ok:false,reason:'vram-missing-or-conflict'}
  const legacy=/^(?:gt|g)-/.test(m.model)
- const variant=legacy?legacyVariant(m.model,name,text(part.specs)):null
- if(legacy&&!variant)return {ok:false,reason:'variant-missing-or-conflict'}
+ const modern=['gtx-1650','rtx-3060-ti'].includes(m.model)
+ const variant=legacy?legacyVariant(m.model,name,text(part.specs)):modern?modernMemoryVariant(m.model,name,text(part.specs)):null
+ if(modern&&v!==(m.model==='gtx-1650'?4:8))return {ok:false,reason:'vram-missing-or-conflict'}
+ if((legacy||modern)&&!variant)return {ok:false,reason:'variant-missing-or-conflict'}
  return {ok:true,identity:{slot,brand:m.brand,model:m.model,vramGb:v,key:`vga:${m.brand}:${m.model}:${v}gb${variant?':'+variant:''}`}}
 }
 /** Canonical dataset keys must also obey the model grammar; no arbitrary fuzzy aliases. */
 export function validBenchmarkModelKey(key:unknown,slot:BenchmarkSlot):key is string{
  if(typeof key!=='string')return false
  if(slot==='cpu')return /^cpu:(?:amd:ryzen-[3579]-\d{4}(?:x3d|xt|gt|ge|x|g|f|t|pro)?|amd:threadripper-(?:pro-)?\d{4}(?:wx|x)|amd:ryzen-[3579]-pro-\d{4}(?:ge|g|x|f)?|amd:athlon-\d{3,4}(?:ge|g)|amd:phenom-ii-x[246]-\d{3,4}t?|amd:fx-\d{4}|intel:celeron-g\d{3,4}|intel:pentium-(?:gold-)?[ge]\d{3,4}|intel:processor-\d{3}t?|intel:core-2-(?:duo|quad)-[eq]\d{4}|intel:core-i-[3579]-\d{3,5}(?:ks|kf|k|f|t|s)?|intel:core-ultra-[3579]-\d{3}(?:kf|k|f|t)?(?:-plus)?)$/.test(key)
- const m=key.match(/^vga:(nvidia|amd|intel):([a-z0-9-]+):([1-9]\d{0,2})gb(?::(gddr[345]|ddr[2345])(?::c([1-9]\d*):b([1-9]\d*))?)?$/)
+ const m=key.match(/^vga:(nvidia|amd|intel):([a-z0-9-]+):([1-9]\d{0,2})gb(?::(gddr[3456]x?|ddr[2345])(?::c([1-9]\d*):b([1-9]\d*))?)?$/)
  if(!m||Number(m[3])>256)return false
  const model=gpuLabel(m[2].replace(/-/g,' '));if(!model||model.brand!==m[1]||model.model!==m[2])return false
+ if(model.model==='gtx-1650')return m[3]==='4'&&['gddr5','gddr6'].includes(m[4])&&!m[5]
+ if(model.model==='rtx-3060-ti')return m[3]==='8'&&['gddr6','gddr6x'].includes(m[4])&&!m[5]
+ if(m[4]&&!/^(?:gddr[345]|ddr[2345])$/.test(m[4]))return false
  if(model.model==='gt-1030')return !!m[4]&&['ddr4','gddr5'].includes(m[4])&&!m[5]
  if(model.model==='gt-730')return !!m[4]&&((m[5]==='96'&&m[6]==='128')||(m[5]==='384'&&m[6]==='64'))
  if(/^(?:gt|g)-/.test(model.model))return !!m[4]&&!!m[5]&&!!m[6]

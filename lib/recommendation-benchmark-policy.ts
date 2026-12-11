@@ -2,7 +2,7 @@
  * Not FPS prediction or a cross-benchmark weighted score. */
 import {getWorkloadPolicy,type Workload} from './workload-policy'
 import type {BenchmarkSlot} from './benchmark-model-identity'
-export const BENCHMARK_POLICY_VERSION='step5e-benchmark-v1' as const
+export const BENCHMARK_POLICY_VERSION='step5e-benchmark-v2' as const
 const cpu=(unit:'points'|'samples/min'='points')=>({slot:'cpu' as const,unit})
 const gpu=(unit:'points'|'samples/min'|'fps'='points')=>({slot:'vga' as const,unit})
 export const BENCHMARK_METRICS={
@@ -10,6 +10,7 @@ export const BENCHMARK_METRICS={
  'time-spy-cpu':cpu(),'time-spy-extreme-cpu':cpu(),'fire-strike-physics':cpu(),'fire-strike-extreme-physics':cpu(),'fire-strike-ultra-physics':cpu(),
  'time-spy-graphics':gpu(),'time-spy-extreme-graphics':gpu(),'fire-strike-graphics':gpu(),'fire-strike-extreme-graphics':gpu(),'fire-strike-ultra-graphics':gpu(),
  'steel-nomad-graphics':gpu(),'steel-nomad-light-graphics':gpu(),'speed-way-graphics':gpu(),'port-royal-graphics':gpu(),'night-raid-graphics':gpu(),'dxr-fps':gpu('fps'),
+ 'passmark-cpu-mark':cpu(),'passmark-single-thread':cpu(),'passmark-g3d-mark':gpu(),'passmark-g2d-mark':gpu(),
  'blender-cpu':cpu('samples/min'),'blender-gpu':gpu('samples/min'),
  // Controlled component comparison ONLY, never a public whole-system score assigned to one component.
  'photoshop-cpu-controlled':cpu(),'photoshop-gpu-controlled':gpu(),'premiere-cpu-controlled':cpu(),'premiere-gpu-controlled':gpu(),'viewport-gpu-controlled':gpu(),
@@ -38,5 +39,5 @@ export function isMetricId(v:unknown):v is MetricId{return typeof v==='string'&&
 export function benchmarkPolicy(purpose:unknown,workload:unknown,slot:BenchmarkSlot):MetricPolicy{
  if(!getWorkloadPolicy(purpose,workload))throw Error('invalid workload')
  const p=rows[workload as Workload][slot];if(!p)throw Error('invalid benchmark slot')
- return {...p,secondary:[...p.secondary]}
+ return {...p,secondary:[...p.secondary,...(slot==='cpu'?['passmark-cpu-mark','passmark-single-thread'] as const:['passmark-g3d-mark','passmark-g2d-mark'] as const)]}
 }
