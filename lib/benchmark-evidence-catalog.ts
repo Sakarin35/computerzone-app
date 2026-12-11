@@ -61,3 +61,9 @@ export function compareBenchmarkEvidence(a:BenchmarkEvidence,b:BenchmarkEvidence
  if(a.datasetVersion!==b.datasetVersion||x.id!==y.id||x.metric!==y.metric||x.testVersion!==y.testVersion||x.configuration!==y.configuration||x.cohort!==y.cohort||x.statistic!==y.statistic||x.unit!==y.unit||x.method!==y.method||x.scope!==y.scope||x.publisher!==y.publisher||x.sourceUrl!==y.sourceUrl||x.collectedAt!==y.collectedAt||a.observation.seriesId!==x.id||b.observation.seriesId!==y.id||a.observation.modelKey!==a.modelKey||b.observation.modelKey!==b.modelKey||!Number.isFinite(a.observation.score)||!Number.isFinite(b.observation.score)||a.observation.score<=0||b.observation.score<=0)return null
  return Math.sign(a.observation.score-b.observation.score)
 }
+
+/** Support-only core slots carry no score; two support slots are equal in performance ordering. */
+export function compareCorePrimary(a:BenchmarkEvidence|null,b:BenchmarkEvidence|null):number|null{
+ if(!a&&!b)return 0
+ return a&&b?compareBenchmarkEvidence(a,b):null
+}

@@ -4,10 +4,10 @@ import {BUILD_SLOTS,type BuildSlot} from './component-categories'
 import {parseRecommendationPlan,baseRequirementsFor,type RecommendationPlan} from './recommendation-plan'
 import {allowsIntegratedGpu} from './recommendation-requirements'
 import {parseBenchmarkDataset,createBenchmarkCatalog,type BenchmarkCatalog,type BenchmarkDataset} from './benchmark-evidence-catalog'
-import {benchmarkPolicy} from './recommendation-benchmark-policy'
+import {benchmarkPolicyForDataset} from './recommendation-benchmark-policy'
 import {selectRecommendationBuild,type SelectionTransport} from './recommendation-ai-selection'
-import {searchRecommendationBudgetAlternative,type BuildCandidate} from './recommendation-build-search'
-import {assessBenchmarkPlanBuild,assessBenchmarkBudgetAlternative} from './recommendation-benchmark-eligibility'
+import {searchRecommendationBudgetAlternative,type BuildCandidate,type BuildSearchOptions} from './recommendation-build-search'
+import {assessBenchmarkPlanBuild,assessBenchmarkBudgetAlternative,isSupportOnly,pilotGpuRequired} from './recommendation-benchmark-eligibility'
 import {calculateSystemPower} from './system-power'
 import {assessSupportSelection} from './recommendation-support-policy'
 import {projectRecommendationResult,projectBudgetAlternative,resultStatusMessage,type ResultView,type AlternativeView,type BuildView} from './recommendation-result-view'
@@ -28,7 +28,7 @@ export type V2Response=
  | ReplacementResponse
  | {kind:'error';code:string;message:string}
 export type V2HttpResult={status:number;body:V2Response}
-export type V2Dependencies={loadDataset:()=>unknown;openReader:()=>Promise<CatalogReader>;transport?:SelectionTransport;allowReviewedEvidenceTransfer?:boolean;issueTicket?:(record:HandoffRecord)=>Promise<string>;handleAction?:(body:unknown)=>Promise<V2HttpResult>}
+export type V2Dependencies={loadDataset:()=>unknown;openReader:()=>Promise<CatalogReader>;transport?:SelectionTransport;searchStrategy?:BuildSearchOptions['strategy'];allowReviewedEvidenceTransfer?:boolean;issueTicket?:(record:HandoffRecord)=>Promise<string>;handleAction?:(body:unknown)=>Promise<V2HttpResult>}
 /** Only server adapters can raise these sanitized access errors. */
 export class V2AccessError extends Error{constructor(public readonly code:'disabled'|'unauthenticated'|'forbidden'|'busy'){super(code)}}
 const error=(status:number,code:string,message:string):V2HttpResult=>({status,body:{kind:'error',code,message}})
@@ -44,8 +44,8 @@ export function parseV2Request(body:unknown){
 }
 /** The fixed dataset is validated before any Firestore/auth/provider work. */
 function readiness(dataset:ReturnType<typeof parseBenchmarkDataset>,p:RecommendationPlan){
- const has=(slot:'cpu'|'vga')=>{const id=dataset.activeSeries[benchmarkPolicy(p.purpose,p.workload,slot).primary];return !!id&&dataset.observations.some(o=>o.seriesId===id)}
- return has('cpu')&&(allowsIntegratedGpu(baseRequirementsFor(p))||has('vga'))
+ const has=(slot:'cpu'|'vga')=>{if(isSupportOnly(p,slot,dataset))return true;const id=dataset.activeSeries[benchmarkPolicyForDataset(p.purpose,p.workload,slot,dataset.datasetVersion).primary];return !!id&&dataset.observations.some(o=>o.seriesId===id)}
+ return has('cpu')&&((allowsIntegratedGpu(baseRequirementsFor(p))&&!pilotGpuRequired(p,dataset))||has('vga'))
 }
 export async function reverifyCanonical(candidate:BuildCandidate,plan:RecommendationPlan,benchmarks:BenchmarkCatalog,reader:CatalogReader,original?:RecommendationPlan):Promise<CanonicalVerification|null>{
  const required=BUILD_SLOTS.filter(s=>candidate.branch==='discrete'||s!=='vga'),ids:SelectedIds={}
@@ -75,7 +75,7 @@ export async function runRecommendationV2(body:unknown,deps:V2Dependencies):Prom
  try{
   const reader=await deps.openReader(),catalog=checkedSnapshot(await reader.readCatalog())
   meta.catalogCount=BUILD_SLOTS.reduce((n,s)=>n+catalog[s].length,0)
-  const result=await selectRecommendationBuild(catalog,plan,benchmarks,{transport:deps.transport,allowReviewedEvidenceTransfer:deps.allowReviewedEvidenceTransfer===true})
+  const result=await selectRecommendationBuild(catalog,plan,benchmarks,{transport:deps.transport,strategy:deps.searchStrategy,allowReviewedEvidenceTransfer:deps.allowReviewedEvidenceTransfer===true})
   if(result.ok===false)return error(503,'selection-invalid','추천 입력 또는 내부 결과 검증 실패')
   meta.providerCalls=result.providerCalls;meta.searchNodes=result.search.search.nodes
   if(result.status==='selected'&&result.selection){
@@ -91,7 +91,7 @@ export async function runRecommendationV2(body:unknown,deps:V2Dependencies):Prom
   if(result.search.search.limited||!result.search.search.exhaustive)return empty(result.status)
   if(plan.allocation.mode!=='custom')return empty(result.status)
   if(!['no-feasible-in-eligible-snapshot','missing-eligible-pool'].includes(result.status))return empty(result.status)
-  const alternative=searchRecommendationBudgetAlternative(catalog,plan,benchmarks)
+  const alternative=searchRecommendationBudgetAlternative(catalog,plan,benchmarks,{strategy:deps.searchStrategy})
   if(alternative.ok===false)throw Error('invalid alternative')
   meta.searchNodes+=alternative.normal.search.nodes+('attempts'in alternative?(alternative.attempts??[]).reduce((n,a)=>n+a.nodes,0):0)
   if(alternative.status!=='proposal-found'||!alternative.proposal)return empty(alternative.status)

@@ -2,8 +2,8 @@
  * Input must be the complete canonical server snapshot, not client products.
  * Bounds are necessary costs, never a proof of a feasible complete build. */
 import {BUILD_SLOTS,isBuildSlot,type BuildSlot} from './component-categories'
-import {prepareBenchmarkRecommendation,type CoreBenchmarkResult} from './recommendation-benchmark-eligibility'
-import {compareBenchmarkEvidence,type BenchmarkCatalog} from './benchmark-evidence-catalog'
+import {prepareBenchmarkRecommendation,isBlenderPilot,pilotGpuRequired,type CoreBenchmarkResult} from './recommendation-benchmark-eligibility'
+import {compareCorePrimary,type BenchmarkCatalog} from './benchmark-evidence-catalog'
 import {calculateBudgetUsage,SLOT_GROUP,BUDGET_GROUPS,type GroupBudget} from './recommendation-budget'
 import {baseRequirementsFor} from './recommendation-plan'
 import {allowsIntegratedGpu,engineeringOptionsFor} from './recommendation-requirements'
@@ -31,10 +31,10 @@ export function createCandidateSearch(catalog:Partial<Record<BuildSlot,readonly 
  const core=(slot:BuildSlot,p:SurveyCandidate):CoreEvidence|null=>slot==='cpu'||slot==='vga'?pre.coreEvidence[slot].get(p.id)??null:null
  const required=(branch:GraphicsBranch)=>BUILD_SLOTS.filter(s=>branch==='discrete'||s!=='vga')
  const pool=(slot:BuildSlot,branch:GraphicsBranch)=>slot==='vga'&&branch==='integrated'?[]:slot==='cpu'&&branch==='integrated'?pre.candidates.cpu.filter(p=>resolveEffectiveSpecs(p).hasIntegratedGpu===true):pre.candidates[slot]
- const branches:GraphicsBranch[]=allowsIntegratedGpu(requirements)?['discrete','integrated']:['discrete']
+ const branches:GraphicsBranch[]=allowsIntegratedGpu(requirements)&&!pilotGpuRequired(plan,benchmarks)?['discrete','integrated']:['discrete']
  // A zero GPU allocation means explicit absence in the manual plan; don't try to buy one.
- if(plan.allocation.mode==='custom'&&plan.allocation.limits.gpu===0)branches.splice(branches.indexOf('discrete'),1)
- const branchOrder=pre.policy.preset.graphicsPreference==='integrated-first'||plan.graphicsMode==='prefer-integrated'?['integrated','discrete']:['discrete','integrated']
+ if(plan.allocation.mode==='custom'&&plan.allocation.limits.gpu===0&&!pilotGpuRequired(plan,benchmarks)){const i=branches.indexOf('discrete');if(i>=0)branches.splice(i,1)}
+ const branchOrder=(isBlenderPilot(benchmarks)&&plan.workload==='cpu-rendering')||pre.policy.preset.graphicsPreference==='integrated-first'||plan.graphicsMode==='prefer-integrated'?['integrated','discrete']:['discrete','integrated']
  branches.sort((a,b)=>branchOrder.indexOf(a)-branchOrder.indexOf(b))
  function getPart(slot:BuildSlot,id:string){const p=maps[slot]?.get(id);return p?copy(p):null}
  function partialChecks(parts:SurveyBuild,branch:GraphicsBranch){
@@ -76,7 +76,7 @@ export function createCandidateSearch(catalog:Partial<Record<BuildSlot,readonly 
   }
   // Only same active series are comparable; no cross-test sum or missing-score fallback.
   eligible.sort((a,b)=>{
-   if(a.evidence&&b.evidence){const v=compareBenchmarkEvidence(a.evidence.primary,b.evidence.primary);if(v===null)throw Error('incomparable primary evidence');if(v)return -v}
+   if(a.evidence&&b.evidence){const v=compareCorePrimary(a.evidence.primary,b.evidence.primary);if(v===null)throw Error('incomparable primary evidence');if(v)return -v}
    return a.part.price-b.part.price||cmp(a.part.id,b.part.id)
   })
   const groups=new Map<string,typeof eligible>()
@@ -98,7 +98,7 @@ export function createCandidateSearch(catalog:Partial<Record<BuildSlot,readonly 
   const result=Object.fromEntries(BUILD_SLOTS.map(slot=>{
    const entries=pool(slot,branch).map(part=>({part,evidence:core(slot,part)}))
    entries.sort((a,b)=>{
-    if(a.evidence&&b.evidence){const v=compareBenchmarkEvidence(a.evidence.primary,b.evidence.primary);if(v===null)throw Error('incomparable primary evidence');if(v)return -v}
+    if(a.evidence&&b.evidence){const v=compareCorePrimary(a.evidence.primary,b.evidence.primary);if(v===null)throw Error('incomparable primary evidence');if(v)return -v}
     return a.part.price-b.part.price||cmp(a.part.id,b.part.id)
    })
    return [slot,entries]

@@ -1,0 +1,5733 @@
+{
+  "format": "computerzone-blender-cohort-review-v1",
+  "activationAllowed": false,
+  "archiveSha256": "6a7dcb26f7f8cc30bb05bf665f103f22c18dbf8913bc1736e9613b82095132ef",
+  "selection": {
+    "version": "4.5.0",
+    "os": "Windows",
+    "minimumSamples": 5
+  },
+  "cohorts": {
+    "CPU": {
+      "id": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+      "version": "4.5.0",
+      "os": "Windows",
+      "backend": "CPU",
+      "blenderChecksum": "2ee75e9466d293a784fdf020f60fe1309c1e0610ecf73c64f1fc09b01e5eec56",
+      "scriptChecksum": "5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "timeLimit": 30,
+      "bitness": "64bit",
+      "sceneChecksums": {
+        "classroom": "936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d",
+        "junkshop": "f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce",
+        "monster": "8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce"
+      }
+    },
+    "OPTIX": {
+      "id": "6ce55bebf20aff265fc3e93a3745881161883434aea09dd263b42f4758d82c38",
+      "version": "4.5.0",
+      "os": "Windows",
+      "backend": "OPTIX",
+      "blenderChecksum": "2ee75e9466d293a784fdf020f60fe1309c1e0610ecf73c64f1fc09b01e5eec56",
+      "scriptChecksum": "5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "timeLimit": 30,
+      "bitness": "64bit",
+      "sceneChecksums": {
+        "classroom": "936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d",
+        "junkshop": "f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce",
+        "monster": "8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce"
+      }
+    },
+    "HIP": {
+      "id": "f8e5a14f9bb3152be6e78ec750e3d9532d290344cb4a1b3385d24cf97676aeb3",
+      "version": "4.5.0",
+      "os": "Windows",
+      "backend": "HIP",
+      "blenderChecksum": "2ee75e9466d293a784fdf020f60fe1309c1e0610ecf73c64f1fc09b01e5eec56",
+      "scriptChecksum": "5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "timeLimit": 30,
+      "bitness": "64bit",
+      "sceneChecksums": {
+        "classroom": "936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d",
+        "junkshop": "f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce",
+        "monster": "8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce"
+      }
+    }
+  },
+  "coverage": {
+    "cpu": {
+      "allModels": 292,
+      "eligibleModels": 267,
+      "eligibleListings": 271,
+      "byStatus": {
+        "no-label": {
+          "models": 43,
+          "eligibleListings": 43
+        },
+        "insufficient-in-selected-cohort": {
+          "models": 64,
+          "eligibleListings": 66
+        },
+        "no-eligible-listing": {
+          "models": 25,
+          "eligibleListings": 0
+        },
+        "cpu-exact-review-ready": {
+          "models": 160,
+          "eligibleListings": 162
+        }
+      }
+    },
+    "vga": {
+      "allModels": 60,
+      "eligibleModels": 43,
+      "eligibleListings": 578,
+      "byStatus": {
+        "no-eligible-listing": {
+          "models": 17,
+          "eligibleListings": 0
+        },
+        "no-label": {
+          "models": 1,
+          "eligibleListings": 4
+        },
+        "gpu-reference-conditional": {
+          "models": 24,
+          "eligibleListings": 374
+        },
+        "gpu-alias-cohorts-unmerged": {
+          "models": 1,
+          "eligibleListings": 4
+        },
+        "gpu-variant-ambiguous": {
+          "models": 15,
+          "eligibleListings": 191
+        },
+        "insufficient-in-selected-cohort": {
+          "models": 2,
+          "eligibleListings": 5
+        }
+      }
+    }
+  },
+  "rows": [
+    {
+      "modelKey": "cpu:amd:athlon-200ge",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:athlon-3000g",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:fx-8300",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:phenom-ii-x6-1055t",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-3-1300x",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-3-2200g",
+      "slot": "cpu",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-3-3100",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-3-3200g",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 3 3200G with Radeon Vega Graphics",
+        "cpuThreads": 4,
+        "median": 45.1038123961778,
+        "sampleCount": 5,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-3-3300x",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-3-4100",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-3-5300g",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-3-pro-4350g",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-5-1400",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-5-1500x",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-5-1600",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 5 1600 Six-Core Processor",
+        "cpuThreads": 12,
+        "median": 96.53872023376987,
+        "sampleCount": 9,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-5-2600",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 5 2600 Six-Core Processor",
+        "cpuThreads": 12,
+        "median": 102.15727951472417,
+        "sampleCount": 40,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-5-2600x",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 5 2600X Six-Core Processor",
+        "cpuThreads": 12,
+        "median": 105.65682161035218,
+        "sampleCount": 8,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-5-3400g",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 5 3400G with Radeon Vega Graphics",
+        "cpuThreads": 8,
+        "median": 67.7637509770904,
+        "sampleCount": 10,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-5-3500",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-5-3500x",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 5 3500X 6-Core Processor",
+        "cpuThreads": 6,
+        "median": 84.66357064198893,
+        "sampleCount": 5,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-5-3600",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 5 3600 6-Core Processor",
+        "cpuThreads": 12,
+        "median": 125.38208949814623,
+        "sampleCount": 122,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-5-3600x",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 5 3600X 6-Core Processor",
+        "cpuThreads": 12,
+        "median": 137.91753421204496,
+        "sampleCount": 20,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-5-3600xt",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-5-4500",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 5 4500 6-Core Processor",
+        "cpuThreads": 12,
+        "median": 122.6599473757987,
+        "sampleCount": 18,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-5-4600g",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-5-5500",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 5 5500",
+        "cpuThreads": 12,
+        "median": 137.48459032590367,
+        "sampleCount": 67,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-5-5500gt",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 5 5500GT with Radeon Graphics",
+        "cpuThreads": 12,
+        "median": 140.64883473236227,
+        "sampleCount": 5,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-5-5600",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 5 5600 6-Core Processor",
+        "cpuThreads": 12,
+        "median": 148.5680864047796,
+        "sampleCount": 99,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-5-5600g",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 5 5600G with Radeon Graphics",
+        "cpuThreads": 12,
+        "median": 145.11264219421318,
+        "sampleCount": 150,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-5-5600gt",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 5 5600GT with Radeon Graphics",
+        "cpuThreads": 12,
+        "median": 137.42264218730213,
+        "sampleCount": 10,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-5-5600t",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-5-5600x",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 5 5600X 6-Core Processor",
+        "cpuThreads": 12,
+        "median": 144.97904122535147,
+        "sampleCount": 165,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-5-5600xt",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 5 5600XT 6-Core Processor",
+        "cpuThreads": 12,
+        "median": 150.67630317546764,
+        "sampleCount": 5,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-5-7400",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-5-7400f",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-5-7500f",
+      "slot": "cpu",
+      "eligibleListingCount": 2,
+      "listingCount": 2,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 5 7500F 6-Core Processor",
+        "cpuThreads": 12,
+        "median": 193.72331704715208,
+        "sampleCount": 77,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-5-7500x3d",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 5 7500X3D 6-Core Processor",
+        "cpuThreads": 12,
+        "median": 192.65056941368266,
+        "sampleCount": 5,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-5-7600",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 5 7600 6-Core Processor",
+        "cpuThreads": 12,
+        "median": 196.45734845641644,
+        "sampleCount": 54,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-5-7600x",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 5 7600X 6-Core Processor",
+        "cpuThreads": 12,
+        "median": 202.69314326959628,
+        "sampleCount": 95,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-5-8400f",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 5 8400F 6-Core Processor",
+        "cpuThreads": 12,
+        "median": 185.96616621459916,
+        "sampleCount": 15,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-5-8500g",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 5 8500G w/ Radeon 740M Graphics",
+        "cpuThreads": 12,
+        "median": 152.5445478497902,
+        "sampleCount": 12,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-5-8600g",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 5 8600G w/ Radeon 760M Graphics",
+        "cpuThreads": 12,
+        "median": 177.96499807721528,
+        "sampleCount": 18,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-5-9500f",
+      "slot": "cpu",
+      "eligibleListingCount": 2,
+      "listingCount": 2,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-5-9600",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-5-9600x",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 5 9600X 6-Core Processor",
+        "cpuThreads": 12,
+        "median": 232.09247049244925,
+        "sampleCount": 131,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-5-pro-4650g",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 5 PRO 4650G with Radeon Graphics",
+        "cpuThreads": 12,
+        "median": 123.46146433510117,
+        "sampleCount": 7,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-7-1700",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 7 1700 Eight-Core Processor",
+        "cpuThreads": 16,
+        "median": 116.56309291287809,
+        "sampleCount": 9,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-7-1800x",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 7 1800X Eight-Core Processor",
+        "cpuThreads": 16,
+        "median": 140.2088154730335,
+        "sampleCount": 16,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-7-2700",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 7 2700 Eight-Core Processor",
+        "cpuThreads": 16,
+        "median": 122.44011587052886,
+        "sampleCount": 7,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-7-2700x",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 7 2700X Eight-Core Processor",
+        "cpuThreads": 16,
+        "median": 141.53657029295692,
+        "sampleCount": 31,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-7-3700x",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 7 3700X 8-Core Processor",
+        "cpuThreads": 16,
+        "median": 169.74664041904197,
+        "sampleCount": 81,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-7-3800x",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 7 3800X 8-Core Processor",
+        "cpuThreads": 16,
+        "median": 169.38809764354238,
+        "sampleCount": 15,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-7-3800xt",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 7 3800XT 8-Core Processor",
+        "cpuThreads": 16,
+        "median": 191.32104278614776,
+        "sampleCount": 12,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-7-5700",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 7 5700",
+        "cpuThreads": 16,
+        "median": 186.96793978412904,
+        "sampleCount": 12,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-7-5700g",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 7 5700G with Radeon Graphics",
+        "cpuThreads": 16,
+        "median": 186.84602397900647,
+        "sampleCount": 42,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-7-5700x",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 7 5700X 8-Core Processor",
+        "cpuThreads": 16,
+        "median": 190.3372800557886,
+        "sampleCount": 215,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-7-5700x3d",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 7 5700X3D 8-Core Processor",
+        "cpuThreads": 16,
+        "median": 185.50538857208187,
+        "sampleCount": 54,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-7-5800x",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 7 5800X 8-Core Processor",
+        "cpuThreads": 16,
+        "median": 203.85161410612392,
+        "sampleCount": 237,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-7-5800x3d",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 7 5800X3D 8-Core Processor",
+        "cpuThreads": 16,
+        "median": 209.33154600805116,
+        "sampleCount": 105,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-7-5800xt",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 7 5800XT 8-Core Processor",
+        "cpuThreads": 16,
+        "median": 208.79415068225887,
+        "sampleCount": 73,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-7-7700",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 7 7700 8-Core Processor",
+        "cpuThreads": 16,
+        "median": 261.7250907660199,
+        "sampleCount": 116,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-7-7700x",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 7 7700X 8-Core Processor",
+        "cpuThreads": 16,
+        "median": 272.00974344142605,
+        "sampleCount": 89,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-7-7800x3d",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 7 7800X3D 8-Core Processor",
+        "cpuThreads": 16,
+        "median": 264.58042180157213,
+        "sampleCount": 254,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-7-8700f",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 7 8700F 8-Core Processor",
+        "cpuThreads": 16,
+        "median": 239.55647613844414,
+        "sampleCount": 16,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-7-8700g",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 7 8700G w/ Radeon 780M Graphics",
+        "cpuThreads": 16,
+        "median": 237.17604921185278,
+        "sampleCount": 20,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-7-9700x",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 7 9700X 8-Core Processor",
+        "cpuThreads": 16,
+        "median": 308.6913667644946,
+        "sampleCount": 363,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-7-9800x3d",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 7 9800X3D 8-Core Processor",
+        "cpuThreads": 16,
+        "median": 334.4366938936015,
+        "sampleCount": 839,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-7-pro-4750g",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-7-pro-7745",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-9-3900x",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 9 3900X 12-Core Processor",
+        "cpuThreads": 24,
+        "median": 261.46096972588987,
+        "sampleCount": 96,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-9-3900xt",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 9 3900XT 12-Core Processor",
+        "cpuThreads": 24,
+        "median": 270.99358935801075,
+        "sampleCount": 6,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-9-3950x",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 9 3950X 16-Core Processor",
+        "cpuThreads": 32,
+        "median": 349.5987492506637,
+        "sampleCount": 42,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-9-5900x",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 9 5900X 12-Core Processor",
+        "cpuThreads": 24,
+        "median": 299.00728579965596,
+        "sampleCount": 216,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-9-5900xt",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 9 5900XT 16-Core Processor",
+        "cpuThreads": 32,
+        "median": 355.58847816185596,
+        "sampleCount": 61,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-9-5950x",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 9 5950X 16-Core Processor",
+        "cpuThreads": 32,
+        "median": 377.99548555111363,
+        "sampleCount": 356,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-9-7900",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 9 7900 12-Core Processor",
+        "cpuThreads": 24,
+        "median": 370.5020527547775,
+        "sampleCount": 72,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-9-7900x",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 9 7900X 12-Core Processor",
+        "cpuThreads": 24,
+        "median": 406.81605184890833,
+        "sampleCount": 125,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-9-7900x3d",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 9 7900X3D 12-Core Processor",
+        "cpuThreads": 24,
+        "median": 395.91092726544593,
+        "sampleCount": 23,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-9-7950x",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 9 7950X 16-Core Processor",
+        "cpuThreads": 32,
+        "median": 540.3561238569746,
+        "sampleCount": 181,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-9-7950x3d",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 9 7950X3D 16-Core Processor",
+        "cpuThreads": 32,
+        "median": 533.4540589551265,
+        "sampleCount": 143,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-9-9900x",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 9 9900X 12-Core Processor",
+        "cpuThreads": 24,
+        "median": 479.4275051514857,
+        "sampleCount": 292,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-9-9900x3d",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 9 9900X3D 12-Core Processor",
+        "cpuThreads": 24,
+        "median": 476.67165438888895,
+        "sampleCount": 23,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-9-9950x",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 9 9950X 16-Core Processor",
+        "cpuThreads": 32,
+        "median": 613.824757833944,
+        "sampleCount": 455,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-9-9950x3d",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "AMD Ryzen 9 9950X3D 16-Core Processor",
+        "cpuThreads": 32,
+        "median": 639.2252719468456,
+        "sampleCount": 776,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:amd:ryzen-9-pro-7945",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:celeron-g1840",
+      "slot": "cpu",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:celeron-g1850",
+      "slot": "cpu",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:celeron-g3900",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:celeron-g3930",
+      "slot": "cpu",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:celeron-g4900",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:celeron-g4930",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:celeron-g530",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:celeron-g540",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:celeron-g5900",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:celeron-g5905",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:celeron-g5925",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:celeron-g6900",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-2-duo-e7500",
+      "slot": "cpu",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-2-duo-e8400",
+      "slot": "cpu",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-2-quad-q6600",
+      "slot": "cpu",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-2-quad-q9400",
+      "slot": "cpu",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-2-quad-q9550",
+      "slot": "cpu",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-3-10100",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i3-10100 CPU @ 3.60GHz",
+        "cpuThreads": 8,
+        "median": 74.05092738707553,
+        "sampleCount": 8,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-3-10100f",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-3-10105",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-3-10105f",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-3-12100",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "12th Gen Intel Core i3-12100",
+        "cpuThreads": 8,
+        "median": 91.99314218473882,
+        "sampleCount": 5,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-3-12100f",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "12th Gen Intel Core i3-12100F",
+        "cpuThreads": 8,
+        "median": 105.41760258350365,
+        "sampleCount": 10,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-3-13100",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-3-13100f",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-3-14100",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-3-14100f",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-3-2100",
+      "slot": "cpu",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-3-2120",
+      "slot": "cpu",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-3-3220",
+      "slot": "cpu",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-3-3240",
+      "slot": "cpu",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-3-4130",
+      "slot": "cpu",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-3-4150",
+      "slot": "cpu",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-3-4160",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-3-4170",
+      "slot": "cpu",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-3-6100",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-3-6300",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-3-6320",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-3-7100",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-3-7320",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-3-7350k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-3-8100",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-3-8300",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-3-8350k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-3-9100",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-3-9100f",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i3-9100F CPU @ 3.60GHz",
+        "cpuThreads": 4,
+        "median": 52.4384638715431,
+        "sampleCount": 6,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-10400",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i5-10400 CPU @ 2.90GHz",
+        "cpuThreads": 12,
+        "median": 116.93303095622977,
+        "sampleCount": 16,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-10400f",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i5-10400F CPU @ 2.90GHz",
+        "cpuThreads": 12,
+        "median": 113.73662749650529,
+        "sampleCount": 30,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-10500",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-10600k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i5-10600K CPU @ 4.10GHz",
+        "cpuThreads": 12,
+        "median": 121.19366797978574,
+        "sampleCount": 5,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-10600kf",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i5-10600KF CPU @ 4.10GHz",
+        "cpuThreads": 12,
+        "median": 121.40504518853287,
+        "sampleCount": 5,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-11400",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "11th Gen Intel Core i5-11400 @ 2.60GHz",
+        "cpuThreads": 12,
+        "median": 126.79682807531225,
+        "sampleCount": 8,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-11400f",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "11th Gen Intel Core i5-11400F @ 2.60GHz",
+        "cpuThreads": 12,
+        "median": 122.58996552068567,
+        "sampleCount": 23,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-11500",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "11th Gen Intel Core i5-11500 @ 2.70GHz",
+        "cpuThreads": 12,
+        "median": 141.48622993012188,
+        "sampleCount": 6,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-11600k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "11th Gen Intel Core i5-11600K @ 3.90GHz",
+        "cpuThreads": 12,
+        "median": 141.06645430103418,
+        "sampleCount": 6,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-11600kf",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-12400",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "12th Gen Intel Core i5-12400",
+        "cpuThreads": 12,
+        "median": 154.34742009969358,
+        "sampleCount": 27,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-12400f",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "12th Gen Intel Core i5-12400F",
+        "cpuThreads": 12,
+        "median": 154.20738776610773,
+        "sampleCount": 84,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-12500",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "12th Gen Intel Core i5-12500",
+        "cpuThreads": 12,
+        "median": 152.9726535006775,
+        "sampleCount": 5,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-12600k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "12th Gen Intel Core i5-12600K",
+        "cpuThreads": 16,
+        "median": 215.30294732922547,
+        "sampleCount": 35,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-12600kf",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "12th Gen Intel Core i5-12600KF",
+        "cpuThreads": 16,
+        "median": 212.359266562237,
+        "sampleCount": 18,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-13400",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "13th Gen Intel Core i5-13400",
+        "cpuThreads": 16,
+        "median": 187.2093937334971,
+        "sampleCount": 7,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-13400f",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "13th Gen Intel Core i5-13400F",
+        "cpuThreads": 16,
+        "median": 197.2341234261031,
+        "sampleCount": 69,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-13500",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "13th Gen Intel Core i5-13500",
+        "cpuThreads": 20,
+        "median": 264.2650914091613,
+        "sampleCount": 19,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-13600",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-13600k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "13th Gen Intel Core i5-13600K",
+        "cpuThreads": 20,
+        "median": 299.5084970292968,
+        "sampleCount": 27,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-13600kf",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "13th Gen Intel Core i5-13600KF",
+        "cpuThreads": 20,
+        "median": 293.8023884422866,
+        "sampleCount": 35,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-14400",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i5-14400",
+        "cpuThreads": 16,
+        "median": 198.80753297539195,
+        "sampleCount": 10,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-14400f",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i5-14400F",
+        "cpuThreads": 16,
+        "median": 195.67667234232755,
+        "sampleCount": 37,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-14500",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i5-14500",
+        "cpuThreads": 20,
+        "median": 208.35245487488805,
+        "sampleCount": 6,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-14600",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-14600k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i5-14600K",
+        "cpuThreads": 20,
+        "median": 301.4646435225568,
+        "sampleCount": 92,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-14600kf",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i5-14600KF",
+        "cpuThreads": 20,
+        "median": 307.9292941955407,
+        "sampleCount": 70,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-2400",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-2500",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-2500k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-3330",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-3470",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i5-3470 CPU @ 3.20GHz",
+        "cpuThreads": 4,
+        "median": 31.31620503702841,
+        "sampleCount": 10,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-3550",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-3570",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-3570k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i5-3570K CPU @ 3.40GHz",
+        "cpuThreads": 4,
+        "median": 36.14673083057514,
+        "sampleCount": 5,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-4430",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-4440",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-4460",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-4570",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-4590",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-4670",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-4690",
+      "slot": "cpu",
+      "eligibleListingCount": 2,
+      "listingCount": 2,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-6400",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-6500",
+      "slot": "cpu",
+      "eligibleListingCount": 2,
+      "listingCount": 2,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i5-6500 CPU @ 3.20GHz",
+        "cpuThreads": 4,
+        "median": 44.675755601802415,
+        "sampleCount": 10,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-6600",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-6600k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-7400",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i5-7400 CPU @ 3.00GHz",
+        "cpuThreads": 4,
+        "median": 43.23170732761608,
+        "sampleCount": 10,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-7500",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-760",
+      "slot": "cpu",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-7600",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-7600k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i5-7600K CPU @ 3.80GHz",
+        "cpuThreads": 4,
+        "median": 67.32154453707761,
+        "sampleCount": 18,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-8400",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i5-8400 CPU @ 2.80GHz",
+        "cpuThreads": 6,
+        "median": 77.39411359175172,
+        "sampleCount": 14,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-8500",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i5-8500 CPU @ 3.00GHz",
+        "cpuThreads": 6,
+        "median": 78.01238550623759,
+        "sampleCount": 9,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-8600",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-8600k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-9400",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i5-9400 CPU @ 2.90GHz",
+        "cpuThreads": 6,
+        "median": 83.90333016327784,
+        "sampleCount": 5,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-9400f",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i5-9400F CPU @ 2.90GHz",
+        "cpuThreads": 6,
+        "median": 77.90966241838957,
+        "sampleCount": 23,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-9500",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-9500f",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-9600",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-9600k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i5-9600K CPU @ 3.70GHz",
+        "cpuThreads": 6,
+        "median": 101.21721860596136,
+        "sampleCount": 25,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-5-9600kf",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i5-9600KF CPU @ 3.70GHz",
+        "cpuThreads": 6,
+        "median": 84.72347714995931,
+        "sampleCount": 6,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-10700",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i7-10700 CPU @ 2.90GHz",
+        "cpuThreads": 16,
+        "median": 157.59281611136038,
+        "sampleCount": 42,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-10700f",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i7-10700F CPU @ 2.90GHz",
+        "cpuThreads": 16,
+        "median": 159.4143733845512,
+        "sampleCount": 9,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-10700k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i7-10700K CPU @ 3.80GHz",
+        "cpuThreads": 16,
+        "median": 179.11486856684348,
+        "sampleCount": 31,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-10700kf",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-11700",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "11th Gen Intel Core i7-11700 @ 2.50GHz",
+        "cpuThreads": 16,
+        "median": 127.67280188848983,
+        "sampleCount": 13,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-11700f",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "11th Gen Intel Core i7-11700F @ 2.50GHz",
+        "cpuThreads": 16,
+        "median": 165.44406613423146,
+        "sampleCount": 7,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-11700k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "11th Gen Intel Core i7-11700K @ 3.60GHz",
+        "cpuThreads": 16,
+        "median": 198.45762374015135,
+        "sampleCount": 18,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-11700kf",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-12700",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "12th Gen Intel Core i7-12700",
+        "cpuThreads": 20,
+        "median": 224.38685019144464,
+        "sampleCount": 24,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-12700f",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "12th Gen Intel Core i7-12700F",
+        "cpuThreads": 20,
+        "median": 228.87723953500833,
+        "sampleCount": 22,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-12700k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "12th Gen Intel Core i7-12700K",
+        "cpuThreads": 20,
+        "median": 284.4563533282426,
+        "sampleCount": 107,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-12700kf",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "12th Gen Intel Core i7-12700KF",
+        "cpuThreads": 20,
+        "median": 289.7701221985951,
+        "sampleCount": 95,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-13700",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "13th Gen Intel Core i7-13700",
+        "cpuThreads": 24,
+        "median": 362.25028731777695,
+        "sampleCount": 9,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-13700f",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "13th Gen Intel Core i7-13700F",
+        "cpuThreads": 24,
+        "median": 274.4523355610387,
+        "sampleCount": 13,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-13700k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "13th Gen Intel Core i7-13700K",
+        "cpuThreads": 24,
+        "median": 382.9081511678335,
+        "sampleCount": 101,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-13700kf",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "13th Gen Intel Core i7-13700KF",
+        "cpuThreads": 24,
+        "median": 361.1845711932943,
+        "sampleCount": 76,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-14700",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i7-14700",
+        "cpuThreads": 28,
+        "median": 299.9184945289526,
+        "sampleCount": 38,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-14700f",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i7-14700F",
+        "cpuThreads": 28,
+        "median": 295.47378385221447,
+        "sampleCount": 45,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-14700k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i7-14700K",
+        "cpuThreads": 28,
+        "median": 437.971493672571,
+        "sampleCount": 82,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-14700kf",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i7-14700KF",
+        "cpuThreads": 28,
+        "median": 444.0975168034853,
+        "sampleCount": 110,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-2600",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i7-2600 CPU @ 3.40GHz",
+        "cpuThreads": 8,
+        "median": 42.34698961720286,
+        "sampleCount": 5,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-2600k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i7-2600K CPU @ 3.40GHz",
+        "cpuThreads": 8,
+        "median": 52.801039399208804,
+        "sampleCount": 6,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-3770",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i7-3770 CPU @ 3.40GHz",
+        "cpuThreads": 8,
+        "median": 47.690006288466236,
+        "sampleCount": 19,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-3770k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i7-3770K CPU @ 3.50GHz",
+        "cpuThreads": 8,
+        "median": 47.66264219891033,
+        "sampleCount": 8,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-4770",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i7-4770 CPU @ 3.40GHz",
+        "cpuThreads": 8,
+        "median": 56.0511071299981,
+        "sampleCount": 8,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-4770k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i7-4770K CPU @ 3.50GHz",
+        "cpuThreads": 8,
+        "median": 64.09143827559483,
+        "sampleCount": 5,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-4790",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i7-4790 CPU @ 3.60GHz",
+        "cpuThreads": 8,
+        "median": 64.8546319522494,
+        "sampleCount": 19,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-4790k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i7-4790K CPU @ 4.00GHz",
+        "cpuThreads": 8,
+        "median": 68.39555711843349,
+        "sampleCount": 16,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-6700",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i7-6700 CPU @ 3.40GHz",
+        "cpuThreads": 8,
+        "median": 67.34775094941982,
+        "sampleCount": 18,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-6700k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i7-6700K CPU @ 4.00GHz",
+        "cpuThreads": 8,
+        "median": 79.37936759808701,
+        "sampleCount": 18,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-7700",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i7-7700 CPU @ 3.60GHz",
+        "cpuThreads": 8,
+        "median": 71.80278997575876,
+        "sampleCount": 24,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-7700k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i7-7700K CPU @ 4.20GHz",
+        "cpuThreads": 8,
+        "median": 86.15660300338445,
+        "sampleCount": 26,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-860",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-870",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-8700",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i7-8700 CPU @ 3.20GHz",
+        "cpuThreads": 12,
+        "median": 114.77122339704152,
+        "sampleCount": 33,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-8700k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i7-8700K CPU @ 3.70GHz",
+        "cpuThreads": 12,
+        "median": 121.44571818640381,
+        "sampleCount": 35,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-9700",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i7-9700 CPU @ 3.00GHz",
+        "cpuThreads": 8,
+        "median": 107.11400567450028,
+        "sampleCount": 13,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-9700f",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i7-9700F CPU @ 3.00GHz",
+        "cpuThreads": 8,
+        "median": 118.47279326022183,
+        "sampleCount": 16,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-9700k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i7-9700K CPU @ 3.60GHz",
+        "cpuThreads": 8,
+        "median": 134.52823301892607,
+        "sampleCount": 34,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-7-9700kf",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-9-10850k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i9-10850K CPU @ 3.60GHz",
+        "cpuThreads": 20,
+        "median": 222.84048319358456,
+        "sampleCount": 25,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-9-10900",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-9-10900f",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i9-10900F CPU @ 2.80GHz",
+        "cpuThreads": 20,
+        "median": 167.34903725884726,
+        "sampleCount": 5,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-9-10900k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i9-10900K CPU @ 3.70GHz",
+        "cpuThreads": 20,
+        "median": 239.62809122333388,
+        "sampleCount": 27,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-9-10900kf",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i9-10900KF CPU @ 3.70GHz",
+        "cpuThreads": 20,
+        "median": 221.71272436741813,
+        "sampleCount": 8,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-9-11900",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-9-11900f",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-9-11900k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "11th Gen Intel Core i9-11900K @ 3.50GHz",
+        "cpuThreads": 16,
+        "median": 227.0925471277839,
+        "sampleCount": 16,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-9-11900kf",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "11th Gen Intel Core i9-11900KF @ 3.50GHz",
+        "cpuThreads": 16,
+        "median": 178.7984275941771,
+        "sampleCount": 6,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-9-12900",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-9-12900f",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-9-12900k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "12th Gen Intel Core i9-12900K",
+        "cpuThreads": 24,
+        "median": 347.8671389579895,
+        "sampleCount": 51,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-9-12900kf",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "12th Gen Intel Core i9-12900KF",
+        "cpuThreads": 24,
+        "median": 345.97185407749424,
+        "sampleCount": 27,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-9-12900ks",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "12th Gen Intel Core i9-12900KS",
+        "cpuThreads": 24,
+        "median": 371.1064940330849,
+        "sampleCount": 9,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-9-13900",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "13th Gen Intel Core i9-13900",
+        "cpuThreads": 32,
+        "median": 319.73307459831574,
+        "sampleCount": 5,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-9-13900f",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-9-13900k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "13th Gen Intel Core i9-13900K",
+        "cpuThreads": 32,
+        "median": 481.271614549137,
+        "sampleCount": 66,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-9-13900kf",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "13th Gen Intel Core i9-13900KF",
+        "cpuThreads": 32,
+        "median": 477.24856508286064,
+        "sampleCount": 46,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-9-13900ks",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "13th Gen Intel Core i9-13900KS",
+        "cpuThreads": 32,
+        "median": 505.2910009269848,
+        "sampleCount": 11,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-9-13900t",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-9-14900",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-9-14900f",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i9-14900F",
+        "cpuThreads": 32,
+        "median": 298.7270428000485,
+        "sampleCount": 5,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-9-14900k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i9-14900K",
+        "cpuThreads": 32,
+        "median": 504.5548609500439,
+        "sampleCount": 245,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-9-14900kf",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i9-14900KF",
+        "cpuThreads": 32,
+        "median": 494.70948100563817,
+        "sampleCount": 62,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-9-14900ks",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i9-14900KS",
+        "cpuThreads": 32,
+        "median": 518.7538504867929,
+        "sampleCount": 28,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-9-14900t",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-9-9900",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-9-9900k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core i9-9900K CPU @ 3.60GHz",
+        "cpuThreads": 16,
+        "median": 167.9350359187453,
+        "sampleCount": 51,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-i-9-9900kf",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-ultra-5-225",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-ultra-5-225f",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core Ultra 5 225F",
+        "cpuThreads": 10,
+        "median": 212.81555323655786,
+        "sampleCount": 10,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-ultra-5-235",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-ultra-5-245",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-ultra-5-245k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core Ultra 5 245K",
+        "cpuThreads": 14,
+        "median": 316.2286901977718,
+        "sampleCount": 23,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-ultra-5-245kf",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-ultra-7-265",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core Ultra 7 265",
+        "cpuThreads": 20,
+        "median": 375.6010400925236,
+        "sampleCount": 12,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-ultra-7-265f",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core Ultra 7 265F",
+        "cpuThreads": 20,
+        "median": 359.17427231658075,
+        "sampleCount": 12,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-ultra-7-265k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core Ultra 7 265K",
+        "cpuThreads": 20,
+        "median": 474.45209850294646,
+        "sampleCount": 244,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-ultra-7-265kf",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core Ultra 7 265KF",
+        "cpuThreads": 20,
+        "median": 472.52439717270806,
+        "sampleCount": 60,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-ultra-7-265t",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-ultra-9-285",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core Ultra 9 285",
+        "cpuThreads": 24,
+        "median": 444.2736528252248,
+        "sampleCount": 9,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-ultra-9-285k",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "cpu-exact-review-ready",
+      "chosen": {
+        "cohortId": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+        "deviceName": "Intel Core Ultra 9 285K",
+        "cpuThreads": 24,
+        "median": 560.5966498341006,
+        "sampleCount": 253,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:core-ultra-9-285t",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:pentium-e5300",
+      "slot": "cpu",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:pentium-g3220",
+      "slot": "cpu",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:pentium-g3240",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:pentium-g3260",
+      "slot": "cpu",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:pentium-g3420",
+      "slot": "cpu",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:pentium-g4400",
+      "slot": "cpu",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:pentium-g4500",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:pentium-g4560",
+      "slot": "cpu",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:pentium-g4600",
+      "slot": "cpu",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:pentium-g630",
+      "slot": "cpu",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:pentium-gold-g5400",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:pentium-gold-g5420",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:pentium-gold-g6400",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:pentium-gold-g6405",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:pentium-gold-g7400",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "cpu:intel:processor-300",
+      "slot": "cpu",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "CPU",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:amd:rx-550:4gb",
+      "slot": "vga",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "HIP",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:amd:rx-580-2048sp:8gb",
+      "slot": "vga",
+      "eligibleListingCount": 4,
+      "listingCount": 6,
+      "backend": "HIP",
+      "status": "no-label",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:amd:rx-6600-xt:8gb",
+      "slot": "vga",
+      "eligibleListingCount": 2,
+      "listingCount": 2,
+      "backend": "HIP",
+      "status": "gpu-reference-conditional",
+      "chosen": {
+        "cohortId": "f8e5a14f9bb3152be6e78ec750e3d9532d290344cb4a1b3385d24cf97676aeb3",
+        "deviceName": "AMD Radeon RX 6600 XT",
+        "cpuThreads": null,
+        "median": 1050.4669962271632,
+        "sampleCount": 32,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series.html"
+    },
+    {
+      "modelKey": "vga:amd:rx-6600:8gb",
+      "slot": "vga",
+      "eligibleListingCount": 3,
+      "listingCount": 3,
+      "backend": "HIP",
+      "status": "gpu-reference-conditional",
+      "chosen": {
+        "cohortId": "f8e5a14f9bb3152be6e78ec750e3d9532d290344cb4a1b3385d24cf97676aeb3",
+        "deviceName": "AMD Radeon RX 6600",
+        "cpuThreads": null,
+        "median": 929.7313837035688,
+        "sampleCount": 60,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series.html"
+    },
+    {
+      "modelKey": "vga:amd:rx-6650-xt:8gb",
+      "slot": "vga",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "HIP",
+      "status": "gpu-reference-conditional",
+      "chosen": {
+        "cohortId": "f8e5a14f9bb3152be6e78ec750e3d9532d290344cb4a1b3385d24cf97676aeb3",
+        "deviceName": "AMD Radeon RX 6650 XT",
+        "cpuThreads": null,
+        "median": 1059.2035204561805,
+        "sampleCount": 23,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series.html"
+    },
+    {
+      "modelKey": "vga:amd:rx-6700-xt:12gb",
+      "slot": "vga",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "HIP",
+      "status": "gpu-reference-conditional",
+      "chosen": {
+        "cohortId": "f8e5a14f9bb3152be6e78ec750e3d9532d290344cb4a1b3385d24cf97676aeb3",
+        "deviceName": "AMD Radeon RX 6700 XT",
+        "cpuThreads": null,
+        "median": 1472.2971158911826,
+        "sampleCount": 78,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series.html"
+    },
+    {
+      "modelKey": "vga:amd:rx-6800-xt:16gb",
+      "slot": "vga",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "HIP",
+      "status": "gpu-reference-conditional",
+      "chosen": {
+        "cohortId": "f8e5a14f9bb3152be6e78ec750e3d9532d290344cb4a1b3385d24cf97676aeb3",
+        "deviceName": "AMD Radeon RX 6800 XT",
+        "cpuThreads": null,
+        "median": 2413.974796200426,
+        "sampleCount": 37,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series.html"
+    },
+    {
+      "modelKey": "vga:amd:rx-6800:16gb",
+      "slot": "vga",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "HIP",
+      "status": "gpu-reference-conditional",
+      "chosen": {
+        "cohortId": "f8e5a14f9bb3152be6e78ec750e3d9532d290344cb4a1b3385d24cf97676aeb3",
+        "deviceName": "AMD Radeon RX 6800",
+        "cpuThreads": null,
+        "median": 1872.6234323557553,
+        "sampleCount": 33,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series.html"
+    },
+    {
+      "modelKey": "vga:amd:rx-7600:8gb",
+      "slot": "vga",
+      "eligibleListingCount": 7,
+      "listingCount": 7,
+      "backend": "HIP",
+      "status": "gpu-reference-conditional",
+      "chosen": {
+        "cohortId": "f8e5a14f9bb3152be6e78ec750e3d9532d290344cb4a1b3385d24cf97676aeb3",
+        "deviceName": "AMD Radeon RX 7600",
+        "cpuThreads": null,
+        "median": 1205.1803006172468,
+        "sampleCount": 47,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": "https://www.amd.com/en/products/graphics/gaming/vram.html"
+    },
+    {
+      "modelKey": "vga:amd:rx-7700-xt:12gb",
+      "slot": "vga",
+      "eligibleListingCount": 4,
+      "listingCount": 4,
+      "backend": "HIP",
+      "status": "gpu-reference-conditional",
+      "chosen": {
+        "cohortId": "f8e5a14f9bb3152be6e78ec750e3d9532d290344cb4a1b3385d24cf97676aeb3",
+        "deviceName": "AMD Radeon RX 7700 XT",
+        "cpuThreads": null,
+        "median": 2091.060822660831,
+        "sampleCount": 22,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": "https://www.amd.com/en/products/graphics/gaming/vram.html"
+    },
+    {
+      "modelKey": "vga:amd:rx-7800-xt:16gb",
+      "slot": "vga",
+      "eligibleListingCount": 4,
+      "listingCount": 4,
+      "backend": "HIP",
+      "status": "gpu-alias-cohorts-unmerged",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:amd:rx-7900-gre:16gb",
+      "slot": "vga",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "HIP",
+      "status": "gpu-reference-conditional",
+      "chosen": {
+        "cohortId": "f8e5a14f9bb3152be6e78ec750e3d9532d290344cb4a1b3385d24cf97676aeb3",
+        "deviceName": "AMD Radeon RX 7900 GRE",
+        "cpuThreads": null,
+        "median": 2889.6535289901212,
+        "sampleCount": 32,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": "https://www.amd.com/en/products/specifications/graphics.html"
+    },
+    {
+      "modelKey": "vga:amd:rx-7900-xtx:24gb",
+      "slot": "vga",
+      "eligibleListingCount": 4,
+      "listingCount": 4,
+      "backend": "HIP",
+      "status": "gpu-reference-conditional",
+      "chosen": {
+        "cohortId": "f8e5a14f9bb3152be6e78ec750e3d9532d290344cb4a1b3385d24cf97676aeb3",
+        "deviceName": "AMD Radeon RX 7900 XTX",
+        "cpuThreads": null,
+        "median": 4388.593600081222,
+        "sampleCount": 179,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": "https://www.amd.com/en/products/graphics/gaming/vram.html"
+    },
+    {
+      "modelKey": "vga:amd:rx-9060-xt:16gb",
+      "slot": "vga",
+      "eligibleListingCount": 17,
+      "listingCount": 17,
+      "backend": "HIP",
+      "status": "gpu-variant-ambiguous",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:amd:rx-9060-xt:8gb",
+      "slot": "vga",
+      "eligibleListingCount": 12,
+      "listingCount": 12,
+      "backend": "HIP",
+      "status": "gpu-variant-ambiguous",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:amd:rx-9060:8gb",
+      "slot": "vga",
+      "eligibleListingCount": 4,
+      "listingCount": 4,
+      "backend": "HIP",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:amd:rx-9070-xt:16gb",
+      "slot": "vga",
+      "eligibleListingCount": 27,
+      "listingCount": 27,
+      "backend": "HIP",
+      "status": "gpu-reference-conditional",
+      "chosen": {
+        "cohortId": "f8e5a14f9bb3152be6e78ec750e3d9532d290344cb4a1b3385d24cf97676aeb3",
+        "deviceName": "AMD Radeon RX 9070 XT",
+        "cpuThreads": null,
+        "median": 3244.9775185311464,
+        "sampleCount": 500,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": "https://www.amd.com/en/products/graphics/desktops/radeon.html"
+    },
+    {
+      "modelKey": "vga:amd:rx-9070:16gb",
+      "slot": "vga",
+      "eligibleListingCount": 11,
+      "listingCount": 11,
+      "backend": "HIP",
+      "status": "gpu-reference-conditional",
+      "chosen": {
+        "cohortId": "f8e5a14f9bb3152be6e78ec750e3d9532d290344cb4a1b3385d24cf97676aeb3",
+        "deviceName": "AMD Radeon RX 9070",
+        "cpuThreads": null,
+        "median": 2826.9739698792728,
+        "sampleCount": 69,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": "https://www.amd.com/en/products/graphics/desktops/radeon.html"
+    },
+    {
+      "modelKey": "vga:nvidia:gt-1030:2gb:ddr4",
+      "slot": "vga",
+      "eligibleListingCount": 0,
+      "listingCount": 2,
+      "backend": "OPTIX",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:nvidia:gt-1030:2gb:gddr5",
+      "slot": "vga",
+      "eligibleListingCount": 0,
+      "listingCount": 9,
+      "backend": "OPTIX",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:nvidia:gt-610:2gb:gddr3:c48:b64",
+      "slot": "vga",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "OPTIX",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:nvidia:gt-710:1gb:gddr3:c192:b64",
+      "slot": "vga",
+      "eligibleListingCount": 0,
+      "listingCount": 6,
+      "backend": "OPTIX",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:nvidia:gt-710:2gb:gddr3:c192:b64",
+      "slot": "vga",
+      "eligibleListingCount": 0,
+      "listingCount": 5,
+      "backend": "OPTIX",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:nvidia:gt-710:2gb:gddr5:c192:b64",
+      "slot": "vga",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "OPTIX",
+      "status": "insufficient-in-selected-cohort",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:nvidia:gt-730:1gb:gddr3:c96:b128",
+      "slot": "vga",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "OPTIX",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:nvidia:gt-730:2gb:gddr3:c384:b64",
+      "slot": "vga",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "OPTIX",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:nvidia:gt-730:2gb:gddr3:c96:b128",
+      "slot": "vga",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "OPTIX",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:nvidia:gt-730:2gb:gddr5:c384:b64",
+      "slot": "vga",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "OPTIX",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:nvidia:gt-730:4gb:gddr3:c96:b128",
+      "slot": "vga",
+      "eligibleListingCount": 0,
+      "listingCount": 2,
+      "backend": "OPTIX",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:nvidia:gtx-1050-ti:4gb",
+      "slot": "vga",
+      "eligibleListingCount": 0,
+      "listingCount": 4,
+      "backend": "OPTIX",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:nvidia:gtx-1650-super:4gb",
+      "slot": "vga",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "OPTIX",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:nvidia:gtx-1650:4gb:gddr5",
+      "slot": "vga",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "OPTIX",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:nvidia:gtx-1650:4gb:gddr6",
+      "slot": "vga",
+      "eligibleListingCount": 1,
+      "listingCount": 4,
+      "backend": "OPTIX",
+      "status": "gpu-variant-ambiguous",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:nvidia:gtx-1660-super:6gb",
+      "slot": "vga",
+      "eligibleListingCount": 12,
+      "listingCount": 13,
+      "backend": "OPTIX",
+      "status": "gpu-reference-conditional",
+      "chosen": {
+        "cohortId": "6ce55bebf20aff265fc3e93a3745881161883434aea09dd263b42f4758d82c38",
+        "deviceName": "NVIDIA GeForce GTX 1660 SUPER",
+        "cpuThreads": null,
+        "median": 745.4902290836189,
+        "sampleCount": 92,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+    },
+    {
+      "modelKey": "vga:nvidia:rtx-2060-super:8gb",
+      "slot": "vga",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "OPTIX",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:nvidia:rtx-3050:6gb",
+      "slot": "vga",
+      "eligibleListingCount": 18,
+      "listingCount": 30,
+      "backend": "OPTIX",
+      "status": "gpu-variant-ambiguous",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:nvidia:rtx-3050:8gb",
+      "slot": "vga",
+      "eligibleListingCount": 8,
+      "listingCount": 9,
+      "backend": "OPTIX",
+      "status": "gpu-variant-ambiguous",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:nvidia:rtx-3060-ti:8gb:gddr6",
+      "slot": "vga",
+      "eligibleListingCount": 4,
+      "listingCount": 5,
+      "backend": "OPTIX",
+      "status": "gpu-variant-ambiguous",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:nvidia:rtx-3060-ti:8gb:gddr6x",
+      "slot": "vga",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "OPTIX",
+      "status": "gpu-variant-ambiguous",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:nvidia:rtx-3060:12gb",
+      "slot": "vga",
+      "eligibleListingCount": 8,
+      "listingCount": 8,
+      "backend": "OPTIX",
+      "status": "gpu-variant-ambiguous",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:nvidia:rtx-3060:8gb",
+      "slot": "vga",
+      "eligibleListingCount": 2,
+      "listingCount": 2,
+      "backend": "OPTIX",
+      "status": "gpu-variant-ambiguous",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:nvidia:rtx-3070-ti:8gb",
+      "slot": "vga",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "OPTIX",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:nvidia:rtx-3070:8gb",
+      "slot": "vga",
+      "eligibleListingCount": 4,
+      "listingCount": 4,
+      "backend": "OPTIX",
+      "status": "gpu-reference-conditional",
+      "chosen": {
+        "cohortId": "6ce55bebf20aff265fc3e93a3745881161883434aea09dd263b42f4758d82c38",
+        "deviceName": "NVIDIA GeForce RTX 3070",
+        "cpuThreads": null,
+        "median": 3158.4675960918194,
+        "sampleCount": 228,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+    },
+    {
+      "modelKey": "vga:nvidia:rtx-3080:10gb",
+      "slot": "vga",
+      "eligibleListingCount": 3,
+      "listingCount": 3,
+      "backend": "OPTIX",
+      "status": "gpu-variant-ambiguous",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:nvidia:rtx-3090:24gb",
+      "slot": "vga",
+      "eligibleListingCount": 0,
+      "listingCount": 1,
+      "backend": "OPTIX",
+      "status": "no-eligible-listing",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:nvidia:rtx-4060-ti:16gb",
+      "slot": "vga",
+      "eligibleListingCount": 2,
+      "listingCount": 2,
+      "backend": "OPTIX",
+      "status": "gpu-variant-ambiguous",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:nvidia:rtx-4060-ti:8gb",
+      "slot": "vga",
+      "eligibleListingCount": 28,
+      "listingCount": 28,
+      "backend": "OPTIX",
+      "status": "gpu-variant-ambiguous",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:nvidia:rtx-4060:8gb",
+      "slot": "vga",
+      "eligibleListingCount": 23,
+      "listingCount": 24,
+      "backend": "OPTIX",
+      "status": "gpu-reference-conditional",
+      "chosen": {
+        "cohortId": "6ce55bebf20aff265fc3e93a3745881161883434aea09dd263b42f4758d82c38",
+        "deviceName": "NVIDIA GeForce RTX 4060",
+        "cpuThreads": null,
+        "median": 3102.7143976570223,
+        "sampleCount": 224,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+    },
+    {
+      "modelKey": "vga:nvidia:rtx-4070-super:12gb",
+      "slot": "vga",
+      "eligibleListingCount": 2,
+      "listingCount": 2,
+      "backend": "OPTIX",
+      "status": "gpu-reference-conditional",
+      "chosen": {
+        "cohortId": "6ce55bebf20aff265fc3e93a3745881161883434aea09dd263b42f4758d82c38",
+        "deviceName": "NVIDIA GeForce RTX 4070 SUPER",
+        "cpuThreads": null,
+        "median": 6176.400047288096,
+        "sampleCount": 377,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+    },
+    {
+      "modelKey": "vga:nvidia:rtx-4070-ti:12gb",
+      "slot": "vga",
+      "eligibleListingCount": 1,
+      "listingCount": 1,
+      "backend": "OPTIX",
+      "status": "gpu-reference-conditional",
+      "chosen": {
+        "cohortId": "6ce55bebf20aff265fc3e93a3745881161883434aea09dd263b42f4758d82c38",
+        "deviceName": "NVIDIA GeForce RTX 4070 Ti",
+        "cpuThreads": null,
+        "median": 6349.969369977076,
+        "sampleCount": 132,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+    },
+    {
+      "modelKey": "vga:nvidia:rtx-4070:12gb",
+      "slot": "vga",
+      "eligibleListingCount": 3,
+      "listingCount": 3,
+      "backend": "OPTIX",
+      "status": "gpu-variant-ambiguous",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:nvidia:rtx-4080-super:16gb",
+      "slot": "vga",
+      "eligibleListingCount": 2,
+      "listingCount": 2,
+      "backend": "OPTIX",
+      "status": "gpu-reference-conditional",
+      "chosen": {
+        "cohortId": "6ce55bebf20aff265fc3e93a3745881161883434aea09dd263b42f4758d82c38",
+        "deviceName": "NVIDIA GeForce RTX 4080 SUPER",
+        "cpuThreads": null,
+        "median": 8346.338329557717,
+        "sampleCount": 197,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+    },
+    {
+      "modelKey": "vga:nvidia:rtx-5050:8gb",
+      "slot": "vga",
+      "eligibleListingCount": 16,
+      "listingCount": 16,
+      "backend": "OPTIX",
+      "status": "gpu-reference-conditional",
+      "chosen": {
+        "cohortId": "6ce55bebf20aff265fc3e93a3745881161883434aea09dd263b42f4758d82c38",
+        "deviceName": "NVIDIA GeForce RTX 5050",
+        "cpuThreads": null,
+        "median": 2863.0583629119683,
+        "sampleCount": 54,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+    },
+    {
+      "modelKey": "vga:nvidia:rtx-5060-ti:16gb",
+      "slot": "vga",
+      "eligibleListingCount": 42,
+      "listingCount": 42,
+      "backend": "OPTIX",
+      "status": "gpu-variant-ambiguous",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:nvidia:rtx-5060-ti:8gb",
+      "slot": "vga",
+      "eligibleListingCount": 42,
+      "listingCount": 42,
+      "backend": "OPTIX",
+      "status": "gpu-variant-ambiguous",
+      "chosen": null,
+      "referenceUrl": null
+    },
+    {
+      "modelKey": "vga:nvidia:rtx-5060:8gb",
+      "slot": "vga",
+      "eligibleListingCount": 52,
+      "listingCount": 52,
+      "backend": "OPTIX",
+      "status": "gpu-reference-conditional",
+      "chosen": {
+        "cohortId": "6ce55bebf20aff265fc3e93a3745881161883434aea09dd263b42f4758d82c38",
+        "deviceName": "NVIDIA GeForce RTX 5060",
+        "cpuThreads": null,
+        "median": 3668.4892554187445,
+        "sampleCount": 333,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+    },
+    {
+      "modelKey": "vga:nvidia:rtx-5070-ti:16gb",
+      "slot": "vga",
+      "eligibleListingCount": 59,
+      "listingCount": 59,
+      "backend": "OPTIX",
+      "status": "gpu-reference-conditional",
+      "chosen": {
+        "cohortId": "6ce55bebf20aff265fc3e93a3745881161883434aea09dd263b42f4758d82c38",
+        "deviceName": "NVIDIA GeForce RTX 5070 Ti",
+        "cpuThreads": null,
+        "median": 7570.570659682785,
+        "sampleCount": 1311,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+    },
+    {
+      "modelKey": "vga:nvidia:rtx-5070:12gb",
+      "slot": "vga",
+      "eligibleListingCount": 55,
+      "listingCount": 55,
+      "backend": "OPTIX",
+      "status": "gpu-reference-conditional",
+      "chosen": {
+        "cohortId": "6ce55bebf20aff265fc3e93a3745881161883434aea09dd263b42f4758d82c38",
+        "deviceName": "NVIDIA GeForce RTX 5070",
+        "cpuThreads": null,
+        "median": 6152.901207398214,
+        "sampleCount": 796,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+    },
+    {
+      "modelKey": "vga:nvidia:rtx-5080:16gb",
+      "slot": "vga",
+      "eligibleListingCount": 51,
+      "listingCount": 60,
+      "backend": "OPTIX",
+      "status": "gpu-reference-conditional",
+      "chosen": {
+        "cohortId": "6ce55bebf20aff265fc3e93a3745881161883434aea09dd263b42f4758d82c38",
+        "deviceName": "NVIDIA GeForce RTX 5080",
+        "cpuThreads": null,
+        "median": 9103.079059016918,
+        "sampleCount": 1286,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+    },
+    {
+      "modelKey": "vga:nvidia:rtx-5090:32gb",
+      "slot": "vga",
+      "eligibleListingCount": 34,
+      "listingCount": 34,
+      "backend": "OPTIX",
+      "status": "gpu-reference-conditional",
+      "chosen": {
+        "cohortId": "6ce55bebf20aff265fc3e93a3745881161883434aea09dd263b42f4758d82c38",
+        "deviceName": "NVIDIA GeForce RTX 5090",
+        "cpuThreads": null,
+        "median": 14907.992179256406,
+        "sampleCount": 1275,
+        "meetsMinimum": true,
+        "explicitCapacity": null
+      },
+      "referenceUrl": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+    }
+  ],
+  "limitations": [
+    "CPU exact label and catalog thread count; catalog truth and repeated submissions are not independently verified.",
+    "GPU reference inference is conditional, not measured VRAM confirmation. No ambiguous variant copying.",
+    "OptiX and HIP remain separate series; no cross-backend ranking authorized.",
+    "Minimum five submissions, not five independent users.",
+    "Rendering only; not a gaming, Photoshop or whole-PC score."
+  ],
+  "inputHashes": {
+    "targets": "bd87ba0aafdf914969be6aeb58fce7430122c95bce2b26352a0fec5ca2cce6b4",
+    "aggregate": "677717753a84d86d01440942d8b0c1f6e2983c77cd9cce736b4720c9b2692a5e",
+    "review": "58daca902dec130428fc9aac74a5513977f95ecdfa3136d0b2d692edeef1adb9",
+    "versions": "480999d067fa860a47ce09ce9ad339106389b4b105b4ca420d81c3066254e2c9"
+  },
+  "schemaPreview": {
+    "series": 3,
+    "observations": 184,
+    "activeSeries": 0,
+    "lookups": 184,
+    "crossBackendComparable": false
+  },
+  "versionComparison": [
+    {
+      "version": "3.6.0",
+      "accepted": 25059,
+      "cpu": {
+        "models": 147,
+        "listings": 149
+      },
+      "gpu": {
+        "models": 32,
+        "listings": 365
+      },
+      "perCohort": [
+        {
+          "id": "460a06cdd23dda14b7430b3b66b74a0ac52303196754fbf820e49b7a724e1aa4",
+          "backend": "CPU",
+          "models": 147,
+          "listings": 149
+        },
+        {
+          "id": "d10c47cc38c573e2a809b8d59cdeae9a9bd727940c2ae1c1de0215c355cec84a",
+          "backend": "OPTIX",
+          "models": 22,
+          "listings": 337
+        },
+        {
+          "id": "006d8b3f537320f7c4ef82d96951c2de1f6e637444c9c3d7795de9ef16d9d004",
+          "backend": "HIP",
+          "models": 10,
+          "listings": 28
+        },
+        {
+          "id": "62365fb1d1c1b96bacbfd4a16481ffc6c2143ae603f4ded24b22c7e7a5f3cb6c",
+          "backend": "ONEAPI",
+          "models": 0,
+          "listings": 0
+        },
+        {
+          "id": "2504d3714b2dc990103c0be959b5ca5c49592d53dda8cb7eee25973958141352",
+          "backend": "CUDA",
+          "models": 1,
+          "listings": 1
+        }
+      ]
+    },
+    {
+      "version": "4.0.0",
+      "accepted": 26105,
+      "cpu": {
+        "models": 147,
+        "listings": 149
+      },
+      "gpu": {
+        "models": 29,
+        "listings": 167
+      },
+      "perCohort": [
+        {
+          "id": "7ed1e00254d62a9110cf780381403fbf0fe3502a914d0cbef14ce419dc28b286",
+          "backend": "OPTIX",
+          "models": 18,
+          "listings": 138
+        },
+        {
+          "id": "c92bf063dd1b9f2b968c519b786e0582f4da5ca3717839ee47ece7772f074a17",
+          "backend": "CPU",
+          "models": 147,
+          "listings": 149
+        },
+        {
+          "id": "066fd5ee2a0e8b8d36d32b3a013d933b0400280d4e39f980d04d1c1a9eee7ee5",
+          "backend": "HIP",
+          "models": 11,
+          "listings": 29
+        },
+        {
+          "id": "f5f7d64536f3e1f999a610ba82c803692ab97a642d3356b5cc627390a8189fb8",
+          "backend": "ONEAPI",
+          "models": 0,
+          "listings": 0
+        },
+        {
+          "id": "568cb40d49656b68f1d9d235d6b91f26f64f7ea17cad90f82a6cd9661d261f2e",
+          "backend": "CUDA",
+          "models": 1,
+          "listings": 1
+        }
+      ]
+    },
+    {
+      "version": "4.2.0",
+      "accepted": 23871,
+      "cpu": {
+        "models": 138,
+        "listings": 140
+      },
+      "gpu": {
+        "models": 31,
+        "listings": 316
+      },
+      "perCohort": [
+        {
+          "id": "94b487548b08393c8910a54898ef22827c5bbbef7d376effdd05a7d042d4da8e",
+          "backend": "CPU",
+          "models": 122,
+          "listings": 124
+        },
+        {
+          "id": "c0c1ddca73b237b107a6e1ba82816175c50caf048a312329f7940c2aeb440e26",
+          "backend": "CPU",
+          "models": 108,
+          "listings": 109
+        },
+        {
+          "id": "228a293b1ae3eccdfe6128b0256f670dd30afd19b43fa6aacaa9c49c56817494",
+          "backend": "OPTIX",
+          "models": 17,
+          "listings": 122
+        },
+        {
+          "id": "3976562a1644d288b23fcfb629adeeda3e841ac1605ed478c2121dfe4df51619",
+          "backend": "HIP",
+          "models": 11,
+          "listings": 29
+        },
+        {
+          "id": "e1d5616222948042baaa9a2e28383a8b954f6388f17735451d386016acd2500c",
+          "backend": "CUDA",
+          "models": 1,
+          "listings": 1
+        },
+        {
+          "id": "5e78040a3afb0dc6117234154c9fc8ff98e044331542728ab4a6317ad4f39a28",
+          "backend": "ONEAPI",
+          "models": 0,
+          "listings": 0
+        },
+        {
+          "id": "e8a4925e8f04351b1b31a71694b8453deb6d91e3c9e63a850511c36eb94d406e",
+          "backend": "OPTIX",
+          "models": 20,
+          "listings": 287
+        },
+        {
+          "id": "d94c015c045782268a3805ad59064fa200bccf09f8bbd53d394b8017bd29220c",
+          "backend": "HIP",
+          "models": 11,
+          "listings": 29
+        },
+        {
+          "id": "5627c8808da1a5ef41729ed4d828fa8c957785cc014faa80ccf1e6cc075c25e5",
+          "backend": "ONEAPI",
+          "models": 0,
+          "listings": 0
+        },
+        {
+          "id": "32db66b9288472b01e02ac2b8668d18c52f059108557f520849ad5d7db39b640",
+          "backend": "CUDA",
+          "models": 0,
+          "listings": 0
+        },
+        {
+          "id": "dfac49a183b1c7b91505fe432a6ab09e2f25b539f3009971d736ff72c1ad9814",
+          "backend": "OPTIX",
+          "models": 3,
+          "listings": 12
+        },
+        {
+          "id": "da26719e35bd705a1f00afb17ae99d086fc6a692172ddc6c84a5428bdf56e093",
+          "backend": "CPU",
+          "models": 0,
+          "listings": 0
+        },
+        {
+          "id": "24be41c9fa3712d9f2f65b0d8f5fc3c7dc835b7a8ee13fbe56e60b1d0da8700f",
+          "backend": "HIP",
+          "models": 0,
+          "listings": 0
+        },
+        {
+          "id": "55ec89fd54e7b3a7df213f9bfc05fa8bd05a25e4956ed041c51a1290c019534d",
+          "backend": "ONEAPI",
+          "models": 0,
+          "listings": 0
+        },
+        {
+          "id": "07dc033eb42bd7a6d9e23f6941992d24c3b9f4ff51d10dca1a5b31d5da6ca573",
+          "backend": "CUDA",
+          "models": 0,
+          "listings": 0
+        }
+      ]
+    },
+    {
+      "version": "4.3.0",
+      "accepted": 22266,
+      "cpu": {
+        "models": 150,
+        "listings": 152
+      },
+      "gpu": {
+        "models": 36,
+        "listings": 502
+      },
+      "perCohort": [
+        {
+          "id": "363a9dcf2b2693c05e1f2ddbe704a47225a5ca4bca34ffe3ab34f4ec9b7a96df",
+          "backend": "CPU",
+          "models": 150,
+          "listings": 152
+        },
+        {
+          "id": "12f88a33560e512db8c61964c644cb936ab3dff4cb55aa2a74a7b512da39d8a7",
+          "backend": "OPTIX",
+          "models": 25,
+          "listings": 473
+        },
+        {
+          "id": "7d2ff1779c7e33170d328910d55cf2c9f80cdd875af5718edce9579d67da697c",
+          "backend": "HIP",
+          "models": 11,
+          "listings": 29
+        },
+        {
+          "id": "45d15e76cde5f0cd23797332a2f7c0f798bbe6f10793232852af2066decda7c1",
+          "backend": "ONEAPI",
+          "models": 0,
+          "listings": 0
+        },
+        {
+          "id": "0cd9ff6e43ba50119ac7a4a35ee74368729c65be278c395e26dbe3b337cc32b9",
+          "backend": "CUDA",
+          "models": 0,
+          "listings": 0
+        },
+        {
+          "id": "100f7137d95b52737c4f49be0d00caf24a650689481f8022e7733ea687023c02",
+          "backend": "CPU",
+          "models": 0,
+          "listings": 0
+        },
+        {
+          "id": "9f32cae8c65454bcf7c639f776c22943474f24efd0249d272fba338c4c2f333c",
+          "backend": "CPU",
+          "models": 0,
+          "listings": 0
+        },
+        {
+          "id": "1fa1b25eca7aaebe2c44a5dd22602af832c6ac43ee1c05d3767f7f5b8eb58dd7",
+          "backend": "OPTIX",
+          "models": 0,
+          "listings": 0
+        },
+        {
+          "id": "35a0e26fbb4f538783e67d20ad4463dd6a019db7a9727cbce890c6485fc7af6f",
+          "backend": "HIP",
+          "models": 0,
+          "listings": 0
+        },
+        {
+          "id": "b03195a4a5a114ac07f83888355e1a33b2483592fcd2a098ee9b94e2ae87a023",
+          "backend": "ONEAPI",
+          "models": 0,
+          "listings": 0
+        },
+        {
+          "id": "ac9e7dfb8d5209b46495496ddb09becd1d26d7c2a6fc167b2ceaaa5e259dc696",
+          "backend": "CPU",
+          "models": 0,
+          "listings": 0
+        }
+      ]
+    },
+    {
+      "version": "4.4.0",
+      "accepted": 22064,
+      "cpu": {
+        "models": 137,
+        "listings": 139
+      },
+      "gpu": {
+        "models": 40,
+        "listings": 569
+      },
+      "perCohort": [
+        {
+          "id": "e9beb54d3eaca5f08e71a4a29c56f0421b47fe9146cabea6994936404ac99cc4",
+          "backend": "CPU",
+          "models": 137,
+          "listings": 139
+        },
+        {
+          "id": "8e3503a146927a16d73e514358b383855474a68a08aff5a885d3c558f2b4a51b",
+          "backend": "OPTIX",
+          "models": 25,
+          "listings": 473
+        },
+        {
+          "id": "c8a22e390af7d11438c545860b04c35c630bb5f206ce0bdc1893a023c6f4a091",
+          "backend": "HIP",
+          "models": 15,
+          "listings": 96
+        },
+        {
+          "id": "6b9b6bfce411b76233f5b3c1de8bb3a66c14b4693169e35e958237ffda2852ee",
+          "backend": "ONEAPI",
+          "models": 0,
+          "listings": 0
+        },
+        {
+          "id": "53a8df9f238a5c457e7c0ba21b0b31ef25ffec63e1c336dcd4bf10489fb36c23",
+          "backend": "CUDA",
+          "models": 0,
+          "listings": 0
+        },
+        {
+          "id": "538c7b9cf0d9e5482ae67152c596e5968c6faf525ac15963a9ef52c567d5b729",
+          "backend": "CPU",
+          "models": 0,
+          "listings": 0
+        },
+        {
+          "id": "a54bbc48995ed5298c91ac556001e9eaec2c94718231e3a6841f58012742be45",
+          "backend": "OPTIX",
+          "models": 0,
+          "listings": 0
+        },
+        {
+          "id": "25acff9caeaab5c1b84ee30faa297b96aec8c5b301778a58d90308d2d0ef32cb",
+          "backend": "CPU",
+          "models": 0,
+          "listings": 0
+        },
+        {
+          "id": "a14ecccc7f7ea449c09ed996561932b412352dddb89fd4055fe03b3653d5cd2a",
+          "backend": "ONEAPI",
+          "models": 0,
+          "listings": 0
+        },
+        {
+          "id": "c0e132c1c0bfdb9d8eac51c3e288da382c1fbbea28eaefd39633cf47c65b62f6",
+          "backend": "HIP",
+          "models": 0,
+          "listings": 0
+        },
+        {
+          "id": "44c9e90049d13817170a058c4ffe377a722c788a69971393a8b0e0f4fe112e29",
+          "backend": "CPU",
+          "models": 0,
+          "listings": 0
+        }
+      ]
+    },
+    {
+      "version": "4.5.0",
+      "accepted": 34545,
+      "cpu": {
+        "models": 160,
+        "listings": 162
+      },
+      "gpu": {
+        "models": 40,
+        "listings": 569
+      },
+      "perCohort": [
+        {
+          "id": "7dc3a35cf2ef1e06a5f372a19a224c2a357fd69b29203201d2ed953265908095",
+          "backend": "CPU",
+          "models": 160,
+          "listings": 162
+        },
+        {
+          "id": "9584a585a6e9a9a7cf45acf3aa1b9c1291e03fb0a1e232947b8e7237a45a9521",
+          "backend": "CPU",
+          "models": 15,
+          "listings": 16
+        },
+        {
+          "id": "6ce55bebf20aff265fc3e93a3745881161883434aea09dd263b42f4758d82c38",
+          "backend": "OPTIX",
+          "models": 25,
+          "listings": 473
+        },
+        {
+          "id": "f8e5a14f9bb3152be6e78ec750e3d9532d290344cb4a1b3385d24cf97676aeb3",
+          "backend": "HIP",
+          "models": 15,
+          "listings": 96
+        },
+        {
+          "id": "468addb9a03f99564d3c2f5ec1133d1ab776488e05d4b793fd545fb134e7dd36",
+          "backend": "ONEAPI",
+          "models": 0,
+          "listings": 0
+        },
+        {
+          "id": "a2da7dfd20dda9e486716079e6f1b124c13ea7331c2a00181c76f8519253fe6a",
+          "backend": "CPU",
+          "models": 0,
+          "listings": 0
+        },
+        {
+          "id": "0b7b23fb6f1a352e0e1132e287bdc888a5067af70d1a9d805129817a2f92d923",
+          "backend": "CUDA",
+          "models": 2,
+          "listings": 4
+        },
+        {
+          "id": "8da37de70fbb213a95a407d4e031d21b5d90838b9a1ad7bd162fbba42742a95a",
+          "backend": "OPTIX",
+          "models": 17,
+          "listings": 420
+        },
+        {
+          "id": "59b89c3e951c1a5e3aff0f55820cc9c48eb1fe544e91156f3d8e4a69e4d35b8f",
+          "backend": "HIP",
+          "models": 4,
+          "listings": 57
+        },
+        {
+          "id": "0a08432346e81678c49fd14bba848a72020bf6401b64ed4cf8b143f35ab9934a",
+          "backend": "ONEAPI",
+          "models": 0,
+          "listings": 0
+        },
+        {
+          "id": "387d9506684d1c46645c27d99fe822d4c4f9d9ee02b125eac29a8637f7bd6a25",
+          "backend": "CUDA",
+          "models": 0,
+          "listings": 0
+        },
+        {
+          "id": "93a4c3ec952a4024c35480692c732a84c1d78c5a9ecee2372d50a4aaa6bbe3d1",
+          "backend": "CPU",
+          "models": 0,
+          "listings": 0
+        }
+      ]
+    },
+    {
+      "version": "5.1.1",
+      "accepted": 8355,
+      "cpu": {
+        "models": 87,
+        "listings": 89
+      },
+      "gpu": {
+        "models": 38,
+        "listings": 567
+      },
+      "perCohort": [
+        {
+          "id": "c04ecf2cc09b083ae57d8fe7f44c547381b53e77a3ada98a5910493633c77d44",
+          "backend": "CPU",
+          "models": 87,
+          "listings": 89
+        },
+        {
+          "id": "a0855d8f0cf27f7c16c32cdcaa9e52095cc7e15be089e29100e34870296f498a",
+          "backend": "CPU",
+          "models": 0,
+          "listings": 0
+        },
+        {
+          "id": "e062da62988101066e5923692365a73b2e07d880d10cda569b741b3ce8a23c37",
+          "backend": "OPTIX",
+          "models": 25,
+          "listings": 473
+        },
+        {
+          "id": "b755d69cd7dc0cb82f69bba940b99619ec080f22d66b358e616574974dab1056",
+          "backend": "ONEAPI",
+          "models": 0,
+          "listings": 0
+        },
+        {
+          "id": "cf6a7d8721f09f04c4abc61d0f6ad82f2e7601ac6ca450ae42754a70fa49f19e",
+          "backend": "HIP",
+          "models": 13,
+          "listings": 94
+        },
+        {
+          "id": "a5499da97ba766bd2c843a93d22446358b61f8320ac8d62ae8b565bd6fcebc4f",
+          "backend": "CUDA",
+          "models": 0,
+          "listings": 0
+        }
+      ]
+    },
+    {
+      "version": "5.2.0 LTS",
+      "accepted": 9079,
+      "cpu": {
+        "models": 83,
+        "listings": 84
+      },
+      "gpu": {
+        "models": 39,
+        "listings": 568
+      },
+      "perCohort": [
+        {
+          "id": "6d930e22c35f3b3ec571a32842513abe0d43d946db95232dd403c9bb74f22382",
+          "backend": "CPU",
+          "models": 83,
+          "listings": 84
+        },
+        {
+          "id": "baae83242802ef676d10d61e521a5f67227e529c79e84b610a727c2f0d5fcc48",
+          "backend": "CPU",
+          "models": 0,
+          "listings": 0
+        },
+        {
+          "id": "6ea38a749eba9ec92e2c77697df2375059e729060121a068246130bcd955d0e1",
+          "backend": "OPTIX",
+          "models": 25,
+          "listings": 473
+        },
+        {
+          "id": "9ec33249844e98f0134feb9101145d2cf9a6305f80685da1dc0585986e7f0da6",
+          "backend": "HIP",
+          "models": 14,
+          "listings": 95
+        },
+        {
+          "id": "acba53f39c2c724403d33e9d5ec2ba237368d4024a3a1ea02a65d66ab2d726e4",
+          "backend": "ONEAPI",
+          "models": 0,
+          "listings": 0
+        },
+        {
+          "id": "05a36b628619eb64a015b280f9021d375de6d04e3da254b23c5f95164db6ffc2",
+          "backend": "CUDA",
+          "models": 0,
+          "listings": 0
+        }
+      ]
+    },
+    {
+      "version": "5.3.0",
+      "accepted": 2305,
+      "cpu": {
+        "models": 33,
+        "listings": 35
+      },
+      "gpu": {
+        "models": 30,
+        "listings": 511
+      },
+      "perCohort": [
+        {
+          "id": "06f5ac25eb0742469280da3e93a190668e5d55102bed04822f41710e281373cd",
+          "backend": "CPU",
+          "models": 33,
+          "listings": 35
+        },
+        {
+          "id": "6fb99d8e7c89464ed73247973852e1d6c0dd505e1dd8e4115ec3a841065202cb",
+          "backend": "OPTIX",
+          "models": 23,
+          "listings": 445
+        },
+        {
+          "id": "5ef35a2adcf5b8d63ed09eab6f1472f08ce012ba38b2beec6b3b8032ad283c64",
+          "backend": "HIP",
+          "models": 7,
+          "listings": 66
+        },
+        {
+          "id": "2f2ee6391279f6539e18b8ec6c48cb517627d0003ee14e47923526e65fa1760e",
+          "backend": "CUDA",
+          "models": 0,
+          "listings": 0
+        },
+        {
+          "id": "5912d582e2a19bebc38794d869661669335e18974f351fe501a772bbfe89c35c",
+          "backend": "CPU",
+          "models": 0,
+          "listings": 0
+        },
+        {
+          "id": "ac383b799d33a88d5dbf5533ae4856a18a2d8fcb93cb8d60c793588bfe4dbcdf",
+          "backend": "OPTIX",
+          "models": 0,
+          "listings": 0
+        },
+        {
+          "id": "bf539d391fa4861c424f7f5dd6041ecd788a995accf4317a5f1565a57a366596",
+          "backend": "ONEAPI",
+          "models": 0,
+          "listings": 0
+        }
+      ]
+    }
+  ],
+  "gpuDeviceFields": {
+    "is_display": 273402,
+    "name": 273402,
+    "type": 273402
+  },
+  "gpuSystemDeviceFields": {
+    "is_display": 340755,
+    "name": 340755,
+    "type": 340755
+  }
+}

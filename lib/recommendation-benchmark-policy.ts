@@ -11,6 +11,7 @@ export const BENCHMARK_METRICS={
  'time-spy-graphics':gpu(),'time-spy-extreme-graphics':gpu(),'fire-strike-graphics':gpu(),'fire-strike-extreme-graphics':gpu(),'fire-strike-ultra-graphics':gpu(),
  'steel-nomad-graphics':gpu(),'steel-nomad-light-graphics':gpu(),'speed-way-graphics':gpu(),'port-royal-graphics':gpu(),'night-raid-graphics':gpu(),'dxr-fps':gpu('fps'),
  'passmark-cpu-mark':cpu(),'passmark-single-thread':cpu(),'passmark-g3d-mark':gpu(),'passmark-g2d-mark':gpu(),
+ 'geekbench-single-core':cpu(),'geekbench-multi-core':cpu(),'gaming-gpu-fps-controlled':gpu('fps'),
  'blender-cpu':cpu('samples/min'),'blender-gpu':gpu('samples/min'),
  // Controlled component comparison ONLY, never a public whole-system score assigned to one component.
  'photoshop-cpu-controlled':cpu(),'photoshop-gpu-controlled':gpu(),'premiere-cpu-controlled':cpu(),'premiere-gpu-controlled':gpu(),'viewport-gpu-controlled':gpu(),
@@ -40,4 +41,34 @@ export function benchmarkPolicy(purpose:unknown,workload:unknown,slot:BenchmarkS
  if(!getWorkloadPolicy(purpose,workload))throw Error('invalid workload')
  const p=rows[workload as Workload][slot];if(!p)throw Error('invalid benchmark slot')
  return {...p,secondary:[...p.secondary,...(slot==='cpu'?['passmark-cpu-mark','passmark-single-thread'] as const:['passmark-g3d-mark','passmark-g2d-mark'] as const)]}
+}
+
+/** Explicit dataset-version policy, not a silent fallback between incomparable sources.
+ * Historical v2 remains available for reproducing offline tests. Neither profile grants data rights. */
+export const NON_UL_POLICY_VERSION='step7d-non-ul-v1' as const
+export function nonUlProfile(datasetVersion:string):'passmark'|'geekbench'|null{
+ if(/^cz-non-ul-passmark-v1-[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(datasetVersion))return 'passmark'
+ if(/^cz-non-ul-geekbench-v1-[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(datasetVersion))return 'geekbench'
+ return null
+}
+export function benchmarkPolicyForDataset(purpose:unknown,workload:unknown,slot:BenchmarkSlot,datasetVersion:string):MetricPolicy{
+ const profile=nonUlProfile(datasetVersion)
+ if(!profile)return benchmarkPolicy(purpose,workload,slot)
+ if(!getWorkloadPolicy(purpose,workload))throw Error('invalid workload')
+ if(slot!=='cpu'&&slot!=='vga')throw Error('invalid benchmark slot')
+ const single:MetricId=profile==='passmark'?'passmark-single-thread':'geekbench-single-core'
+ const multi:MetricId=profile==='passmark'?'passmark-cpu-mark':'geekbench-multi-core'
+ const graphics:MetricId=profile==='passmark'?'passmark-g3d-mark':'gaming-gpu-fps-controlled'
+ if(slot==='cpu'){
+  if(workload==='cpu-rendering')return m('blender-cpu',[],'task-specific')
+  if(workload==='photo-design')return m('photoshop-cpu-controlled',[],'task-specific')
+  if(workload==='fhd-editing'||workload==='4k-editing')return m('premiere-cpu-controlled',[],'task-specific')
+  if(workload==='basic-office'||workload==='competitive'||workload==='modeling')return m(single,[multi])
+  return m(multi,[single])
+ }
+ if(workload==='gpu-rendering'||workload==='complex-scene')return m('blender-gpu',[],'task-specific')
+ if(workload==='cpu-rendering'||workload==='modeling')return m('viewport-gpu-controlled',[],'task-specific')
+ if(workload==='photo-design')return m('photoshop-gpu-controlled',[],'task-specific')
+ if(workload==='fhd-editing'||workload==='4k-editing')return m('premiere-gpu-controlled',[],'task-specific')
+ return m(graphics,[], 'proxy')
 }

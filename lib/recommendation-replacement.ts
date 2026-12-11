@@ -3,7 +3,7 @@
 import {BUILD_SLOTS,DB_CATEGORY_BY_SLOT,type BuildSlot} from './component-categories'
 import {checkPlanCandidate} from './recommendation-plan-constraints'
 import {assessBenchmarkPlanBuild,checkCoreBenchmark,type CoreBenchmarkResult} from './recommendation-benchmark-eligibility'
-import {compareBenchmarkEvidence,type BenchmarkCatalog} from './benchmark-evidence-catalog'
+import {compareCorePrimary,type BenchmarkCatalog} from './benchmark-evidence-catalog'
 import {calculateBudgetUsage,SLOT_GROUP} from './recommendation-budget'
 import {calculateSystemPower} from './system-power'
 import {assessSupportSelection} from './recommendation-support-policy'
@@ -32,7 +32,7 @@ export function searchSingleReplacement(current:BuildCandidate,slot:BuildSlot,ro
   if(slot==='cpu'||slot==='vga'){const e=checkCoreBenchmark(slot,part,plan,benchmarks);if(!e.ok){rejected.benchmark++;continue}evidence=e}
   eligible.push({part,evidence})
  }
- eligible.sort((a,b)=>{if(a.evidence&&b.evidence){const v=compareBenchmarkEvidence(a.evidence.primary,b.evidence.primary);if(v===null)throw Error('incomparable evidence');if(v)return -v}return a.part.price-b.part.price||(a.part.id<b.part.id?-1:a.part.id>b.part.id?1:0)})
+ eligible.sort((a,b)=>{if(a.evidence&&b.evidence){const v=compareCorePrimary(a.evidence.primary,b.evidence.primary);if(v===null)throw Error('incomparable evidence');if(v)return -v}return a.part.price-b.part.price||(a.part.id<b.part.id?-1:a.part.id>b.part.id?1:0)})
  const candidates:BuildCandidate[]=[];let checked=0
  for(const {part} of eligible){
   checked++;const parts={...locked,[slot]:part},assessment=assessBenchmarkPlanBuild(parts,plan,benchmarks)
