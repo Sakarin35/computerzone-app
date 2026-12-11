@@ -42,6 +42,14 @@ export type BuildCandidate={
  // No system benchmark, FPS, measured cooling or independent certification claim.
  productionReady:false;pendingPolicies:readonly ['canonical-server-reverification'];
 }
+export function makeVerifiedBuildCandidate(parts:SurveyBuild,branch:GraphicsBranch,assessment:Assessment,power:Power,supportPolicy:ReturnType<typeof assessSupportSelection>,plan:RecommendationPlan,cpuPoolSeedPercent=planPolicy(plan).preset.cpuPoolSeedPercent):BuildCandidate{
+  if(!assessment.budget||!assessment.coreEvidence.cpu||(branch==='discrete'&&!assessment.coreEvidence.vga))throw Error('full build invariant')
+  const bySlot=Object.fromEntries(BUILD_SLOTS.flatMap(slot=>parts[slot]?[[slot,parts[slot]!.price]]:[])) as Partial<Record<BuildSlot,number>>
+  const ids=Object.fromEntries(BUILD_SLOTS.flatMap(slot=>parts[slot]?[[slot,parts[slot]!.id]]:[])) as Partial<Record<BuildSlot,string>>
+  const total=assessment.budget.spent,support=total-(bySlot.cpu??0)-(bySlot.vga??0)
+  const cpuPlatform=(bySlot.cpu??0)+(bySlot.mb??0)+(bySlot.memory??0)+(bySlot.cooler??0)
+  return {branch,modelKeys:{cpu:assessment.coreEvidence.cpu.identity.key,vga:assessment.coreEvidence.vga?.identity.key??null},parts:copy(parts),ids,cost:{total,support,cpuPlatform,bySlot,budget:assessment.budget,corePool:calculateCorePool(plan.maxBudget,support,cpuPoolSeedPercent,branch==='integrated')},assessment,power,supportPolicy,unknownCheckIds:[...assessment.base.compatibility.checks.filter(c=>c.status==='unverified').map(c=>c.id),...(assessment.base.extraUnverified.length?['integrated-display-and-workload']:[]),...supportPolicy.unknownCheckIds],pairMinimumCostProven:false,productionReady:false,pendingPolicies:['canonical-server-reverification']}
+ }
 type PairResult={candidate:BuildCandidate|null;limited:boolean;nodes:number}
 type BranchReport={branch:GraphicsBranch;missingSlots:BuildSlot[];psuBeforeGradeFilter:number;psuAfterGradeFilter:number;modelCounts:{cpu:number;vga:number};affordableModelCounts:{cpu:number;vga:number};rounds:{window:number|'all';newPairs:number;foundPairs:number}[];attemptedPairs:number;limitedPairs:number;possiblePairs:number;exhaustive:boolean;nodes:number;initialCostLowerBound:number|null;lowerBoundByGroup:GroupBudget|null}
 function compareBuild(a:BuildCandidate,b:BuildCandidate,first:'cpu'|'vga',branchOrder:GraphicsBranch[]){
@@ -79,14 +87,6 @@ function searchInternal(catalog:Catalog,input:unknown,benchmarks:BenchmarkCatalo
   for(const g of BUDGET_GROUPS){const v=sum(used[g],remaining[g]);total=sum(total,v);if(plan.allocation.mode==='custom'&&v>plan.allocation.limits[g])return false}
   return total<=totalCeiling
  }
- function makeCandidate(parts:SurveyBuild,branch:GraphicsBranch,assessment:Assessment,power:Power,supportPolicy:ReturnType<typeof assessSupportSelection>):BuildCandidate{
-  if(!assessment.budget||!assessment.coreEvidence.cpu||(branch==='discrete'&&!assessment.coreEvidence.vga))throw Error('full build invariant')
-  const bySlot=Object.fromEntries(BUILD_SLOTS.flatMap(slot=>parts[slot]?[[slot,parts[slot]!.price]]:[])) as Partial<Record<BuildSlot,number>>
-  const ids=Object.fromEntries(BUILD_SLOTS.flatMap(slot=>parts[slot]?[[slot,parts[slot]!.id]]:[])) as Partial<Record<BuildSlot,string>>
-  const total=assessment.budget.spent,support=total-(bySlot.cpu??0)-(bySlot.vga??0)
-  const cpuPlatform=(bySlot.cpu??0)+(bySlot.mb??0)+(bySlot.memory??0)+(bySlot.cooler??0)
-  return {branch,modelKeys:{cpu:assessment.coreEvidence.cpu.identity.key,vga:assessment.coreEvidence.vga?.identity.key??null},parts:copy(parts),ids,cost:{total,support,cpuPlatform,bySlot,budget:assessment.budget,corePool:calculateCorePool(plan.maxBudget,support,policy.preset.cpuPoolSeedPercent,branch==='integrated')},assessment,power,supportPolicy,unknownCheckIds:[...assessment.base.compatibility.checks.filter(c=>c.status==='unverified').map(c=>c.id),...(assessment.base.extraUnverified.length?['integrated-display-and-workload']:[]),...supportPolicy.unknownCheckIds],pairMinimumCostProven:false,productionReady:false,pendingPolicies:['canonical-server-reverification']}
- }
  function searchPair(cpu:CoreGroup,gpu:CoreGroup|null,pools:Pools,branch:GraphicsBranch):PairResult{
   const begin=nodes;let limited=false,best:BuildCandidate|null=null
   const order:BuildSlot[]=['cpu',...(gpu?['vga' as const]:[]),...SUPPORT]
@@ -114,7 +114,7 @@ function searchInternal(catalog:Catalog,input:unknown,benchmarks:BenchmarkCatalo
      else if(supportPolicy.cooling.status==='insufficient-evidence')rejected.coolingEvidenceMissing++
      return
     }
-    const candidate=makeCandidate(parts,branch,assessment,power,supportPolicy)
+    const candidate=makeVerifiedBuildCandidate(parts,branch,assessment,power,supportPolicy,plan,policy.preset.cpuPoolSeedPercent)
     if(!best||candidate.cost.total<best.cost.total||candidate.cost.total===best.cost.total&&(candidate.unknownCheckIds.length<best.unknownCheckIds.length||candidate.unknownCheckIds.length===best.unknownCheckIds.length&&cmp(idKey(candidate.parts),idKey(best.parts))<0))best=candidate
     return
    }

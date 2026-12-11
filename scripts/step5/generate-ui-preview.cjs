@@ -38,5 +38,5 @@ async function generate(){
  const empty=projectRecommendationResult(await selectRecommendationBuild(a,manual,cat({...dataset(a),observations:[]}),{allowFixture:true}),{allowFixturePreview:true});assert.equal(empty.kind,'empty');
  return {plan:manual,alternativePlan:narrow,result,alternative,empty};
 }
-module.exports={generate};
+module.exports={generate,base,dataset,manual,balanced};
 if(require.main===module)generate().then(x=>fs.writeFileSync(path.join(__dirname,'../../data/recommendation-v2-preview.json'),JSON.stringify(x,null,2)+'\n')).catch(e=>{console.error(e);process.exitCode=1});

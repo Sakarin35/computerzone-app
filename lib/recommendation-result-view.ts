@@ -19,7 +19,7 @@ const statusText:Record<string,string>={
  'not-needed':'정상 견적이 발견되어 예산 대안이 필요하지 않습니다.'}
 export function resultStatusMessage(status:string){return statusText[status]??'추천 결과를 확인할 수 없습니다.'}
 function scoreView(e:BenchmarkEvidence|null|undefined,showScores:boolean){return e?{metric:e.series.metric,version:e.series.testVersion,statistic:e.series.statistic,datasetVersion:e.datasetVersion,score:showScores?e.observation.score:null,unit:e.series.unit,publisher:showScores?e.series.publisher:null,collectedAt:showScores?e.series.collectedAt:null}:null}
-function buildView(c:BuildCandidate,plan:RecommendationPlan){
+export function buildView(c:BuildCandidate,plan:RecommendationPlan){
  const usage=calculateBudgetUsage(c.parts,plan.maxBudget,plan.allocation)
  if(c.assessment.status==='fail'||!c.supportPolicy.canSelect||!usage.withinBudget||usage.spent!==c.cost.total||BUILD_SLOTS.some(s=>!c.parts[s]&&!(s==='vga'&&c.branch==='integrated'))||(c.branch==='integrated'&&c.parts.vga))throw Error('invalid display candidate')
  const physical=c.assessment.base.compatibility
