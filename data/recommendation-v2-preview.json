@@ -1,0 +1,752 @@
+{
+  "plan": {
+    "schemaVersion": 2,
+    "purpose": "gaming",
+    "workload": "qhd",
+    "maxBudget": 1600000,
+    "minRamGB": 16,
+    "minSsdGB": 1000,
+    "caseSize": "mid-tower",
+    "cpuBrand": "any",
+    "gpuBrand": "any",
+    "graphicsMode": "discrete",
+    "allocation": {
+      "mode": "custom",
+      "limits": {
+        "cpu": 300000,
+        "gpu": 800000,
+        "ram": 100000,
+        "ssd": 100000,
+        "others": 300000
+      }
+    },
+    "coolingPreference": "any"
+  },
+  "alternativePlan": {
+    "schemaVersion": 2,
+    "purpose": "gaming",
+    "workload": "qhd",
+    "maxBudget": 1600000,
+    "minRamGB": 16,
+    "minSsdGB": 1000,
+    "caseSize": "mid-tower",
+    "cpuBrand": "any",
+    "gpuBrand": "any",
+    "graphicsMode": "discrete",
+    "allocation": {
+      "mode": "custom",
+      "limits": {
+        "cpu": 300000,
+        "gpu": 900000,
+        "ram": 100000,
+        "ssd": 100000,
+        "others": 200000
+      }
+    },
+    "coolingPreference": "any"
+  },
+  "result": {
+    "kind": "selected",
+    "fixture": true,
+    "method": "deterministic",
+    "fallbackReason": "no-transport",
+    "build": {
+      "plan": {
+        "labels": {
+          "purpose": "게이밍",
+          "workload": "QHD 게임",
+          "budget": "1,600,000원 이하",
+          "ram": "16GB 이상",
+          "ssd": "1TB 이상",
+          "size": "미들타워",
+          "cpu": "상관없음",
+          "gpu": "외장 그래픽 필수 (제조사 상관없음)"
+        },
+        "policy": {
+          "preset": {
+            "version": "step5e-policy-v1",
+            "tier": 3,
+            "upperWon": 2000000,
+            "purpose": "gaming",
+            "workload": "qhd",
+            "importance": {
+              "cpu": 4,
+              "gpu": 5,
+              "ram": 3,
+              "ssd": 2
+            },
+            "searchOrder": [
+              "gpu",
+              "cpu",
+              "ram",
+              "ssd"
+            ],
+            "baselineRamGB": 16,
+            "baselineSsdGB": 1000,
+            "cpuPoolSeedPercent": 35,
+            "graphicsPreference": "discrete-preferred",
+            "guidance": "GPU 성능을 중시하면서 CPU가 과도한 제약이 되지 않도록 비교."
+          },
+          "minRamGB": 16,
+          "minSsdGB": 1000
+        },
+        "cooling": "상관없음",
+        "mode": "custom",
+        "limits": {
+          "cpu": 300000,
+          "gpu": 800000,
+          "ram": 100000,
+          "ssd": 100000,
+          "others": 300000
+        }
+      },
+      "graphics": "discrete",
+      "total": 1370000,
+      "remaining": 230000,
+      "maxBudget": 1600000,
+      "platformCost": 480000,
+      "groups": [
+        {
+          "key": "cpu",
+          "label": "CPU",
+          "used": 280000,
+          "limit": 300000
+        },
+        {
+          "key": "gpu",
+          "label": "그래픽카드",
+          "used": 700000,
+          "limit": 800000
+        },
+        {
+          "key": "ram",
+          "label": "메모리",
+          "used": 60000,
+          "limit": 100000
+        },
+        {
+          "key": "ssd",
+          "label": "SSD",
+          "used": 70000,
+          "limit": 100000
+        },
+        {
+          "key": "others",
+          "label": "기타 부품 (메인보드·파워·케이스·쿨러)",
+          "used": 260000,
+          "limit": 300000
+        }
+      ],
+      "parts": [
+        {
+          "slot": "cpu",
+          "label": "CPU",
+          "name": "AMD Ryzen 7 7700",
+          "price": 280000
+        },
+        {
+          "slot": "mb",
+          "label": "메인보드",
+          "name": "B650 board",
+          "price": 110000
+        },
+        {
+          "slot": "memory",
+          "label": "메모리",
+          "name": "DDR5 16GB",
+          "price": 60000
+        },
+        {
+          "slot": "vga",
+          "label": "그래픽카드",
+          "name": "RX 9070 16GB",
+          "price": 700000
+        },
+        {
+          "slot": "ssd",
+          "label": "SSD",
+          "name": "SSD 1TB",
+          "price": 70000
+        },
+        {
+          "slot": "power",
+          "label": "파워",
+          "name": "ATX 650W Bronze",
+          "price": 70000
+        },
+        {
+          "slot": "case",
+          "label": "케이스",
+          "name": "Mid tower",
+          "price": 50000
+        },
+        {
+          "slot": "cooler",
+          "label": "CPU 쿨러",
+          "name": "Air CPU cooler",
+          "price": 30000
+        }
+      ],
+      "physicalStatus": "pass",
+      "checks": [
+        {
+          "id": "screening-cpu",
+          "status": "pass",
+          "detail": "cpu 1차 추천 자격 확인(조합 호환성은 별도)"
+        },
+        {
+          "id": "screening-mb",
+          "status": "pass",
+          "detail": "mb 1차 추천 자격 확인(조합 호환성은 별도)"
+        },
+        {
+          "id": "screening-memory",
+          "status": "pass",
+          "detail": "memory 1차 추천 자격 확인(조합 호환성은 별도)"
+        },
+        {
+          "id": "screening-ssd",
+          "status": "pass",
+          "detail": "ssd 1차 추천 자격 확인(조합 호환성은 별도)"
+        },
+        {
+          "id": "screening-power",
+          "status": "pass",
+          "detail": "power 1차 추천 자격 확인(조합 호환성은 별도)"
+        },
+        {
+          "id": "screening-case",
+          "status": "pass",
+          "detail": "case 1차 추천 자격 확인(조합 호환성은 별도)"
+        },
+        {
+          "id": "screening-cooler",
+          "status": "pass",
+          "detail": "cooler 1차 추천 자격 확인(조합 호환성은 별도)"
+        },
+        {
+          "id": "screening-vga",
+          "status": "pass",
+          "detail": "vga 1차 추천 자격 확인(조합 호환성은 별도)"
+        },
+        {
+          "id": "cpu-mb-socket",
+          "status": "pass",
+          "detail": "CPU AM5 / 메인보드 AM5"
+        },
+        {
+          "id": "cpu-mb-ddr",
+          "status": "pass",
+          "detail": "CPU DDR5 / 메인보드 DDR5"
+        },
+        {
+          "id": "mb-ram-ddr",
+          "status": "pass",
+          "detail": "메인보드 DDR5 / RAM DDR5"
+        },
+        {
+          "id": "ram-slots",
+          "status": "pass",
+          "detail": "RAM 모듈 2개 / 슬롯 4개"
+        },
+        {
+          "id": "ram-capacity",
+          "status": "pass",
+          "detail": "RAM 16GB / 보드 최대 128GB"
+        },
+        {
+          "id": "board-case-form",
+          "status": "pass",
+          "detail": "보드 MATX / 케이스 지원 MATX/ITX"
+        },
+        {
+          "id": "requested-size",
+          "status": "pass",
+          "detail": "요청 mid-tower / 실제 케이스 미들타워"
+        },
+        {
+          "id": "gpu-case-length",
+          "status": "pass",
+          "detail": "GPU 250mm / 케이스 최대 300mm"
+        },
+        {
+          "id": "gpu-case-thickness",
+          "status": "pass",
+          "detail": "GPU 두께 2슬롯 / 케이스 실제 허용 3슬롯"
+        },
+        {
+          "id": "psu-case-form",
+          "status": "pass",
+          "detail": "PSU ATX / 케이스 지원 ATX"
+        },
+        {
+          "id": "psu-case-depth",
+          "status": "pass",
+          "detail": "PSU 길이 140mm / 케이스 한계 160mm"
+        },
+        {
+          "id": "gpu-psu-watt",
+          "status": "pass",
+          "detail": "파워 650W / GPU 제조사 권장 파워 550W (GPU 권장 정격 기준만 비교; 시스템 전체 최대 전력 미검증)"
+        },
+        {
+          "id": "gpu-psu-connectors",
+          "status": "pass",
+          "detail": "GPU 보조전원 충족: PCIE_8 1개 (PSU 독립 케이블 확인)"
+        },
+        {
+          "id": "cpu-cooler-socket",
+          "status": "pass",
+          "detail": "CPU AM5 / 쿨러 지원 AM5"
+        },
+        {
+          "id": "cooler-case-height",
+          "status": "pass",
+          "detail": "쿨러 150mm / 케이스 최대 160mm"
+        },
+        {
+          "id": "ssd-mb-interface",
+          "status": "pass",
+          "detail": "SSD M.2 NVMe 80mm / 보드 지원 슬롯 확인"
+        }
+      ],
+      "extraUnverified": [],
+      "unknownCheckIds": [
+        "psu-certification-registry-unchecked",
+        "system-power-estimate",
+        "cooling-actual-performance-unverified"
+      ],
+      "power": {
+        "estimated": 450,
+        "recommended": 600,
+        "selected": 650,
+        "grade": "bronze",
+        "issues": [
+          "기타 부품 150W 통합 추정 예산 적용(확인된 최대전력 합계가 더 크면 해당 합계 사용; 중복 합산하지 않음; 실제 상한 보장 아님)"
+        ]
+      },
+      "cooling": {
+        "status": "meets-nominal-policy",
+        "reason": "표기 방열 정격이 CPU 최대 전력 표기를 충족. 실측 냉각 성능 아님.",
+        "ratedW": 300,
+        "cpuReferenceW": 100
+      },
+      "purchaseReady": false
+    },
+    "reasons": [
+      "총 1,370,000원, 잔여 230,000원. 전체 및 적용되는 그룹별 예산 상한을 충족합니다.",
+      "cpu-profile-8 비교 자료(v1, median)를 해당 모델의 대표 성능 근거로 참고했습니다. 동일 그래픽 구성의 내부 후보 4개 중 공동 순위 포함 1위입니다. 용도 성능의 대리 지표이며 실제 작업 성능을 보장하지 않습니다.",
+      "time-spy-graphics 비교 자료(v1, median)를 해당 모델의 대표 성능 근거로 참고했습니다. 동일 그래픽 구성의 내부 후보 4개 중 공동 순위 포함 1위입니다. 용도 성능의 대리 지표이며 실제 작업 성능을 보장하지 않습니다."
+    ],
+    "componentReasons": [
+      {
+        "slot": "cpu",
+        "label": "CPU",
+        "name": "AMD Ryzen 7 7700",
+        "reason": "cpu-profile-8 비교 자료(v1, median)를 해당 모델의 대표 성능 근거로 참고했습니다. 동일 그래픽 구성의 내부 후보 4개 중 공동 순위 포함 1위입니다. 용도 성능의 대리 지표이며 실제 작업 성능을 보장하지 않습니다.",
+        "benchmark": {
+          "metric": "cpu-profile-8",
+          "version": "v1",
+          "statistic": "median",
+          "datasetVersion": "fixture-v4",
+          "score": 150,
+          "unit": "points",
+          "publisher": "OFFLINE FIXTURE",
+          "collectedAt": "2026-12-10T00:00:00.000Z"
+        }
+      },
+      {
+        "slot": "vga",
+        "label": "그래픽카드",
+        "name": "RX 9070 16GB",
+        "reason": "time-spy-graphics 비교 자료(v1, median)를 해당 모델의 대표 성능 근거로 참고했습니다. 동일 그래픽 구성의 내부 후보 4개 중 공동 순위 포함 1위입니다. 용도 성능의 대리 지표이며 실제 작업 성능을 보장하지 않습니다.",
+        "benchmark": {
+          "metric": "time-spy-graphics",
+          "version": "v1",
+          "statistic": "median",
+          "datasetVersion": "fixture-v4",
+          "score": 300,
+          "unit": "points",
+          "publisher": "OFFLINE FIXTURE",
+          "collectedAt": "2026-12-10T00:00:00.000Z"
+        }
+      },
+      {
+        "slot": "memory",
+        "label": "메모리",
+        "name": "DDR5 16GB",
+        "reason": "RAM 16GB: 적용 최소 16GB를 충족합니다.",
+        "benchmark": null
+      },
+      {
+        "slot": "ssd",
+        "label": "SSD",
+        "name": "SSD 1TB",
+        "reason": "SSD 1024GB: 적용 최소 1000GB를 충족합니다.",
+        "benchmark": null
+      }
+    ],
+    "limitations": [
+      "스냅샷 기반 검사이며 현재 판매가·DB 재검증 전입니다.",
+      "실제 FPS·완성 시스템 성능을 측정하지 않았습니다.",
+      "5-G PSU 표기 등급 및 냉각 선정 기준 적용. 인증기관 대조·실측 온도 및 냉각 성능은 미확인입니다.",
+      "탐색한 후보 내 선택이며 전체 최적 조합을 보장하지 않습니다."
+    ],
+    "datasetVersion": "fixture-v4",
+    "searchLimited": false,
+    "exhaustive": false
+  },
+  "alternative": {
+    "kind": "proposal",
+    "fixture": true,
+    "originalBudget": 1600000,
+    "proposedBudget": 1600000,
+    "additionalBudget": 0,
+    "groupChanges": [
+      {
+        "group": "cpu",
+        "from": 300000,
+        "to": 300000,
+        "label": "CPU"
+      },
+      {
+        "group": "gpu",
+        "from": 900000,
+        "to": 900000,
+        "label": "그래픽카드"
+      },
+      {
+        "group": "ram",
+        "from": 100000,
+        "to": 70000,
+        "label": "메모리"
+      },
+      {
+        "group": "ssd",
+        "from": 100000,
+        "to": 70000,
+        "label": "SSD"
+      },
+      {
+        "group": "others",
+        "from": 200000,
+        "to": 260000,
+        "label": "기타 부품 (메인보드·파워·케이스·쿨러)"
+      }
+    ],
+    "build": {
+      "plan": {
+        "labels": {
+          "purpose": "게이밍",
+          "workload": "QHD 게임",
+          "budget": "1,600,000원 이하",
+          "ram": "16GB 이상",
+          "ssd": "1TB 이상",
+          "size": "미들타워",
+          "cpu": "상관없음",
+          "gpu": "외장 그래픽 필수 (제조사 상관없음)"
+        },
+        "policy": {
+          "preset": {
+            "version": "step5e-policy-v1",
+            "tier": 3,
+            "upperWon": 2000000,
+            "purpose": "gaming",
+            "workload": "qhd",
+            "importance": {
+              "cpu": 4,
+              "gpu": 5,
+              "ram": 3,
+              "ssd": 2
+            },
+            "searchOrder": [
+              "gpu",
+              "cpu",
+              "ram",
+              "ssd"
+            ],
+            "baselineRamGB": 16,
+            "baselineSsdGB": 1000,
+            "cpuPoolSeedPercent": 35,
+            "graphicsPreference": "discrete-preferred",
+            "guidance": "GPU 성능을 중시하면서 CPU가 과도한 제약이 되지 않도록 비교."
+          },
+          "minRamGB": 16,
+          "minSsdGB": 1000
+        },
+        "cooling": "상관없음",
+        "mode": "custom",
+        "limits": {
+          "cpu": 300000,
+          "gpu": 900000,
+          "ram": 70000,
+          "ssd": 70000,
+          "others": 260000
+        }
+      },
+      "graphics": "discrete",
+      "total": 1140000,
+      "remaining": 460000,
+      "maxBudget": 1600000,
+      "platformCost": 400000,
+      "groups": [
+        {
+          "key": "cpu",
+          "label": "CPU",
+          "used": 200000,
+          "limit": 300000
+        },
+        {
+          "key": "gpu",
+          "label": "그래픽카드",
+          "used": 550000,
+          "limit": 900000
+        },
+        {
+          "key": "ram",
+          "label": "메모리",
+          "used": 60000,
+          "limit": 70000
+        },
+        {
+          "key": "ssd",
+          "label": "SSD",
+          "used": 70000,
+          "limit": 70000
+        },
+        {
+          "key": "others",
+          "label": "기타 부품 (메인보드·파워·케이스·쿨러)",
+          "used": 260000,
+          "limit": 260000
+        }
+      ],
+      "parts": [
+        {
+          "slot": "cpu",
+          "label": "CPU",
+          "name": "AMD Ryzen 5 7600",
+          "price": 200000
+        },
+        {
+          "slot": "mb",
+          "label": "메인보드",
+          "name": "B650 board",
+          "price": 110000
+        },
+        {
+          "slot": "memory",
+          "label": "메모리",
+          "name": "DDR5 16GB",
+          "price": 60000
+        },
+        {
+          "slot": "vga",
+          "label": "그래픽카드",
+          "name": "RTX 5060 Ti 16GB",
+          "price": 550000
+        },
+        {
+          "slot": "ssd",
+          "label": "SSD",
+          "name": "SSD 1TB",
+          "price": 70000
+        },
+        {
+          "slot": "power",
+          "label": "파워",
+          "name": "ATX 650W Bronze",
+          "price": 70000
+        },
+        {
+          "slot": "case",
+          "label": "케이스",
+          "name": "Mid tower",
+          "price": 50000
+        },
+        {
+          "slot": "cooler",
+          "label": "CPU 쿨러",
+          "name": "Air CPU cooler",
+          "price": 30000
+        }
+      ],
+      "physicalStatus": "pass",
+      "checks": [
+        {
+          "id": "screening-cpu",
+          "status": "pass",
+          "detail": "cpu 1차 추천 자격 확인(조합 호환성은 별도)"
+        },
+        {
+          "id": "screening-mb",
+          "status": "pass",
+          "detail": "mb 1차 추천 자격 확인(조합 호환성은 별도)"
+        },
+        {
+          "id": "screening-memory",
+          "status": "pass",
+          "detail": "memory 1차 추천 자격 확인(조합 호환성은 별도)"
+        },
+        {
+          "id": "screening-ssd",
+          "status": "pass",
+          "detail": "ssd 1차 추천 자격 확인(조합 호환성은 별도)"
+        },
+        {
+          "id": "screening-power",
+          "status": "pass",
+          "detail": "power 1차 추천 자격 확인(조합 호환성은 별도)"
+        },
+        {
+          "id": "screening-case",
+          "status": "pass",
+          "detail": "case 1차 추천 자격 확인(조합 호환성은 별도)"
+        },
+        {
+          "id": "screening-cooler",
+          "status": "pass",
+          "detail": "cooler 1차 추천 자격 확인(조합 호환성은 별도)"
+        },
+        {
+          "id": "screening-vga",
+          "status": "pass",
+          "detail": "vga 1차 추천 자격 확인(조합 호환성은 별도)"
+        },
+        {
+          "id": "cpu-mb-socket",
+          "status": "pass",
+          "detail": "CPU AM5 / 메인보드 AM5"
+        },
+        {
+          "id": "cpu-mb-ddr",
+          "status": "pass",
+          "detail": "CPU DDR5 / 메인보드 DDR5"
+        },
+        {
+          "id": "mb-ram-ddr",
+          "status": "pass",
+          "detail": "메인보드 DDR5 / RAM DDR5"
+        },
+        {
+          "id": "ram-slots",
+          "status": "pass",
+          "detail": "RAM 모듈 2개 / 슬롯 4개"
+        },
+        {
+          "id": "ram-capacity",
+          "status": "pass",
+          "detail": "RAM 16GB / 보드 최대 128GB"
+        },
+        {
+          "id": "board-case-form",
+          "status": "pass",
+          "detail": "보드 MATX / 케이스 지원 MATX/ITX"
+        },
+        {
+          "id": "requested-size",
+          "status": "pass",
+          "detail": "요청 mid-tower / 실제 케이스 미들타워"
+        },
+        {
+          "id": "gpu-case-length",
+          "status": "pass",
+          "detail": "GPU 250mm / 케이스 최대 300mm"
+        },
+        {
+          "id": "gpu-case-thickness",
+          "status": "pass",
+          "detail": "GPU 두께 2슬롯 / 케이스 실제 허용 3슬롯"
+        },
+        {
+          "id": "psu-case-form",
+          "status": "pass",
+          "detail": "PSU ATX / 케이스 지원 ATX"
+        },
+        {
+          "id": "psu-case-depth",
+          "status": "pass",
+          "detail": "PSU 길이 140mm / 케이스 한계 160mm"
+        },
+        {
+          "id": "gpu-psu-watt",
+          "status": "pass",
+          "detail": "파워 650W / GPU 제조사 권장 파워 550W (GPU 권장 정격 기준만 비교; 시스템 전체 최대 전력 미검증)"
+        },
+        {
+          "id": "gpu-psu-connectors",
+          "status": "pass",
+          "detail": "GPU 보조전원 충족: PCIE_8 1개 (PSU 독립 케이블 확인)"
+        },
+        {
+          "id": "cpu-cooler-socket",
+          "status": "pass",
+          "detail": "CPU AM5 / 쿨러 지원 AM5"
+        },
+        {
+          "id": "cooler-case-height",
+          "status": "pass",
+          "detail": "쿨러 150mm / 케이스 최대 160mm"
+        },
+        {
+          "id": "ssd-mb-interface",
+          "status": "pass",
+          "detail": "SSD M.2 NVMe 80mm / 보드 지원 슬롯 확인"
+        }
+      ],
+      "extraUnverified": [],
+      "unknownCheckIds": [
+        "psu-certification-registry-unchecked",
+        "system-power-estimate",
+        "cooling-actual-performance-unverified"
+      ],
+      "power": {
+        "estimated": 450,
+        "recommended": 600,
+        "selected": 650,
+        "grade": "bronze",
+        "issues": [
+          "기타 부품 150W 통합 추정 예산 적용(확인된 최대전력 합계가 더 크면 해당 합계 사용; 중복 합산하지 않음; 실제 상한 보장 아님)"
+        ]
+      },
+      "cooling": {
+        "status": "meets-nominal-policy",
+        "reason": "표기 방열 정격이 CPU 최대 전력 표기를 충족. 실측 냉각 성능 아님.",
+        "ratedW": 300,
+        "cpuReferenceW": 100
+      },
+      "purchaseReady": false
+    },
+    "requiresUserApproval": true,
+    "minimumIncreaseProven": false,
+    "proposedPlan": {
+      "schemaVersion": 2,
+      "purpose": "gaming",
+      "workload": "qhd",
+      "maxBudget": 1600000,
+      "minRamGB": 16,
+      "minSsdGB": 1000,
+      "caseSize": "mid-tower",
+      "cpuBrand": "any",
+      "gpuBrand": "any",
+      "graphicsMode": "discrete",
+      "allocation": {
+        "mode": "custom",
+        "limits": {
+          "cpu": 300000,
+          "gpu": 900000,
+          "ram": 70000,
+          "ssd": 70000,
+          "others": 260000
+        }
+      },
+      "coolingPreference": "any"
+    }
+  },
+  "empty": {
+    "kind": "empty",
+    "fixture": true,
+    "status": "missing-eligible-pool",
+    "message": "필수 성능 자료 또는 적격 상품이 부족합니다. 예산 부족으로 단정할 수 없습니다."
+  }
+}

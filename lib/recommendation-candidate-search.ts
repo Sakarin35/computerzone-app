@@ -25,7 +25,7 @@ export function createCandidateSearch(catalog:Partial<Record<BuildSlot,readonly 
  const snapshot=copy(catalog)
  for(const slot of BUILD_SLOTS){const seen=new Set<string>();for(const p of snapshot[slot]??[]){if(!p||typeof p.id!=='string'||!p.id.trim())continue;if(seen.has(p.id))throw Error(`duplicate catalog ID: ${slot}`);seen.add(p.id)}}
  const pre=prepareBenchmarkRecommendation(snapshot,input,benchmarks)
- if(!pre.ok)return pre
+ if(pre.ok===false)return pre
  const plan=pre.plan,requirements=baseRequirementsFor(plan)
  const maps=Object.fromEntries(BUILD_SLOTS.map(s=>[s,new Map(pre.candidates[s].map(p=>[p.id,p]))])) as Record<BuildSlot,Map<string,SurveyCandidate>>
  const core=(slot:BuildSlot,p:SurveyCandidate):CoreEvidence|null=>slot==='cpu'||slot==='vga'?pre.coreEvidence[slot].get(p.id)??null:null
@@ -91,5 +91,19 @@ export function createCandidateSearch(catalog:Partial<Record<BuildSlot,readonly 
    shortlist:window.map(([modelKey,items])=>{const x=items[0];return {id:x.part.id,name:x.part.name,price:x.part.price,modelKey:x.evidence?modelKey:null,benchmark:x.evidence?.primary??null,secondary:x.evidence?.secondary??[],specEvidence:readRecommendationEvidence(q.slot,x.part).evidence,unknownCheckIds:x.unknownCheckIds,variantCount:items.length}}),
    completeBuildVerified:false as const,minimumCostProven:false as const})
  }
- return {ok:true as const,version:CANDIDATE_SEARCH_VERSION,plan:copy(plan),policy:copy(pre.policy),branches:copy(branches),diagnostics:copy(pre.diagnostics),benchmarkDatasetVersion:pre.benchmarkDatasetVersion,benchmarkDatasetKind:pre.benchmarkDatasetKind,query,getPart}
+ // Full eligible branch pools for the deterministic combination engine. No window truncation.
+ // These are not budget-feasible builds; callers must enforce aggregate limits and compatibility.
+ function getBranchPools(branch:GraphicsBranch){
+  if(!branches.includes(branch))throw Error('invalid graphics branch')
+  const result=Object.fromEntries(BUILD_SLOTS.map(slot=>{
+   const entries=pool(slot,branch).map(part=>({part,evidence:core(slot,part)}))
+   entries.sort((a,b)=>{
+    if(a.evidence&&b.evidence){const v=compareBenchmarkEvidence(a.evidence.primary,b.evidence.primary);if(v===null)throw Error('incomparable primary evidence');if(v)return -v}
+    return a.part.price-b.part.price||cmp(a.part.id,b.part.id)
+   })
+   return [slot,entries]
+  })) as Record<BuildSlot,{part:SurveyCandidate;evidence:CoreEvidence|null}[]>
+  return copy(result)
+ }
+ return {ok:true as const,version:CANDIDATE_SEARCH_VERSION,plan:copy(plan),policy:copy(pre.policy),branches:copy(branches),diagnostics:copy(pre.diagnostics),benchmarkDatasetVersion:pre.benchmarkDatasetVersion,benchmarkDatasetKind:pre.benchmarkDatasetKind,query,getPart,getBranchPools}
 }

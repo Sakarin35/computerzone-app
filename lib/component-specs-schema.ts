@@ -74,6 +74,8 @@ export interface StructuredSpecs
 
   // PSU: 독립 케이블/포트 기준 확인된 GPU 보조전원 공급 수량
   psuGpuConnectors?: GpuPowerConnectorCount[]
+  /** Declared 80 PLUS grade, not independently verified certification. */
+  psuEfficiencyGrade?: "standard" | "bronze" | "silver" | "gold" | "platinum" | "titanium"
   /** 모든 독립 GPU 보조전원 케이블 종류/개수를 완전히 확인했을 때만 true. */
   psuGpuConnectorInventoryComplete?: boolean
 
@@ -90,6 +92,10 @@ export interface StructuredSpecs
 
   // 쿨러
   coolerType?: "air" | "liquid"
+  /** Nominal manufacturer thermal rating, not electrical draw or measured cooling. */
+  coolerRatedThermalW?: number
+  /** Optional exact CPU/cooler recommendation, accepted only from reviewed overrides. */
+  coolerThermalRecommendations?: {cpuModelKey:string;sourceUrl:string;reviewedBy:string;note:string}[]
   radiatorThicknessMm?: number
 }
 

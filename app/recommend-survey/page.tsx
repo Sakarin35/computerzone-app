@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
@@ -317,6 +318,7 @@ export default function RecommendSurvey() {
             <h1 className="text-4xl font-bold text-white">PC 추천 설문조사</h1>
           </div>
           <p className="text-blue-200 text-lg">몇 가지 질문에 답해주시면 최적의 PC를 추천해드립니다</p>
+          <Link href="/recommend-survey/v2" className="mt-4 inline-block rounded-lg border border-blue-400 px-4 py-2 text-blue-200 hover:bg-blue-900/50">신규 추천 설문 미리보기 (개발 중)</Link>
         </div>
 
         {/* 진행률 */}
