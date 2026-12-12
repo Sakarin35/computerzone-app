@@ -4,7 +4,7 @@ import {BUILD_SLOTS,type BuildSlot} from './component-categories'
 import {parseRecommendationPlan,baseRequirementsFor,type RecommendationPlan} from './recommendation-plan'
 import {allowsIntegratedGpu} from './recommendation-requirements'
 import {parseBenchmarkDataset,createBenchmarkCatalog,type BenchmarkCatalog,type BenchmarkDataset} from './benchmark-evidence-catalog'
-import {benchmarkPolicyForDataset} from './recommendation-benchmark-policy'
+import {benchmarkPolicyForDataset,isLocalResearchDataset} from './recommendation-benchmark-policy'
 import {selectRecommendationBuild,type SelectionTransport} from './recommendation-ai-selection'
 import {searchRecommendationBudgetAlternative,type BuildCandidate,type BuildSearchOptions} from './recommendation-build-search'
 import {assessBenchmarkPlanBuild,assessBenchmarkBudgetAlternative,isSupportOnly,pilotGpuRequired} from './recommendation-benchmark-eligibility'
@@ -61,7 +61,8 @@ export async function reverifyCanonical(candidate:BuildCandidate,plan:Recommenda
  return {matched:required.length,expected:required.length,status:assessment.status==='unverified'||candidate.unknownCheckIds.length>0?'unverified':'pass',verifiedAt:new Date().toISOString(),purchaseReady:false}
 }
 /** H's preview projector intentionally includes evidence text. Live response removes ALL benchmark-derived text and scores until display rights are approved. */
-function safeSelected(result:Extract<ResultView,{kind:'selected'}>,reasonIds:readonly string[]){
+function safeSelected(result:Extract<ResultView,{kind:'selected'}>,reasonIds:readonly string[],local=false,candidate?:BuildCandidate){
+ if(local)return {...result,componentReasons:result.componentReasons.map(r=>r.benchmark?{...r,reason:`${r.reason} ${r.benchmark.publisher} · ${r.benchmark.score?.toLocaleString('ko-KR')} ${r.benchmark.unit}${r.benchmark.unit==='milliseconds'?' (낮을수록 우수)':''}. 표본 ${candidate?.assessment.coreEvidence[r.slot==='cpu'?'cpu':'vga']?.primary?.observation.sampleCount??'미확인'}건. 출처: ${candidate?.assessment.coreEvidence[r.slot==='cpu'?'cpu':'vga']?.primary?.observation.sourceUrl??r.benchmark.publisher}. ${r.benchmark.metric.startsWith('puget-')||r.benchmark.metric.startsWith('ob-')?'공개 시스템의 모델별 집계 대리지표이며 다른 부품/환경의 영향이 포함됩니다.':'Blender 렌더링 대표값; GPU는 표준 사양 기반 조건부 매핑입니다.'}`,benchmark:null}:r),limitations:[...result.limitations,'비공개 연구 시험: 실측 시스템 성능이나 실제 게임 FPS가 아닙니다. 칩셋·BIOS 지원, 실제 전력 공급·냉각 성능과 미확인 호환성을 별도로 확인해야 합니다. 외부 AI 전송은 하지 않습니다.',...(result.componentReasons.some(r=>r.benchmark?.metric.startsWith('puget-premiere-'))?['영상 편집 성능은 Premiere Pro 자료 기준이며 After Effects 및 DaVinci Resolve 실측값은 아직 적용하지 않습니다.']:[])]}
  return {...result,reasons:result.reasons.filter((_,i)=>!['cpu-performance','gpu-performance'].includes(reasonIds[i])),componentReasons:result.componentReasons.map(r=>r.benchmark?{...r,benchmark:null,reason:'용도별 필수 비교 자료를 적용했습니다. 상세 성능 근거는 공개 권한 검토 후 제공됩니다.'}:r),limitations:result.limitations.map(l=>l.startsWith('스냅샷 기반')?'서버에서 선택 상품의 원본을 재대조했습니다. 이후 판매가 및 규격은 달라질 수 있습니다.':l)}
 }
 export async function runRecommendationV2(body:unknown,deps:V2Dependencies):Promise<V2HttpResult>{
@@ -75,16 +76,17 @@ export async function runRecommendationV2(body:unknown,deps:V2Dependencies):Prom
  try{
   const reader=await deps.openReader(),catalog=checkedSnapshot(await reader.readCatalog())
   meta.catalogCount=BUILD_SLOTS.reduce((n,s)=>n+catalog[s].length,0)
-  const result=await selectRecommendationBuild(catalog,plan,benchmarks,{transport:deps.transport,strategy:deps.searchStrategy,allowReviewedEvidenceTransfer:deps.allowReviewedEvidenceTransfer===true})
+  const local=isLocalResearchDataset(dataset.datasetVersion)
+  const result=await selectRecommendationBuild(catalog,plan,benchmarks,{transport:local?undefined:deps.transport,strategy:deps.searchStrategy,allowReviewedEvidenceTransfer:deps.allowReviewedEvidenceTransfer===true})
   if(result.ok===false)return error(503,'selection-invalid','추천 입력 또는 내부 결과 검증 실패')
   meta.providerCalls=result.providerCalls;meta.searchNodes=result.search.search.nodes
   if(result.status==='selected'&&result.selection){
    const canonical=await reverifyCanonical(result.selection.candidate,plan,benchmarks,reader)
    if(!canonical)return error(409,'catalog-changed','선정 상품의 현재 원본이 달라졌거나 검증에 실패했습니다. 다시 추천해 주세요.')
-   const view=projectRecommendationResult(result)
+   const view=projectRecommendationResult(result,{allowScoreDisplay:local})
    if(view.kind!=='selected'||view.fixture)throw Error('invalid projection')
    const ticket=deps.issueTicket&&reader.ownerUid?await deps.issueTicket({ownerUid:reader.ownerUid,kind:'selected',original:plan,effective:plan,candidate:result.selection.candidate,build:view.build,dataset}):undefined
-   return {status:200,body:{kind:'selected',view:safeSelected(view,result.selection.reasonIds),canonical,meta,...(ticket?{ticket}:{})}}
+   return {status:200,body:{kind:'selected',view:safeSelected(view,result.selection.reasonIds,local,result.selection.candidate),canonical,meta,...(ticket?{ticket}:{})}}
   }
   // A missing eligible pool can include price caps. Same-total redistribution is safe to explore
   // only after the normal search is not limited. No automatic total-budget increase is enabled.

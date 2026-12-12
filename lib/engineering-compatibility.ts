@@ -5,11 +5,14 @@
  * - fail > unverified > pass. pass 외에는 자동 견적 승인 금지.
  * - 'pass'는 *여기 구현한* 검사 규칙의 통과이며, 조립/실기기 동작 보증 아님.
  */
+import type {RamPurchase} from './recommendation-ram-configuration'
 import type { StructuredSpecs, GpuPowerConnectorCount, GpuPowerConnectorKind } from './component-specs-schema'
 
 export type EngineeringStatus = 'pass' | 'fail' | 'unverified'
 export type EngineeringSlot = 'cpu' | 'mb' | 'memory' | 'vga' | 'ssd' | 'power' | 'case' | 'cooler'
 export interface EngineeringPart {
+  /** Present only on explicit D4 research purchase projections. */
+  ramPurchase?: RamPurchase
   id?: string
   name?: string
   price?: number
@@ -137,6 +140,26 @@ export function checkEngineeringCompatibility(
       record('ram-capacity', ['memory','mb'], memory.capacityGb <= mb.maxMemoryGb ? 'pass' : 'fail',
         `RAM ${memory.capacityGb}GB / 보드 최대 ${mb.maxMemoryGb}GB`)
     } else record('ram-capacity', ['memory','mb'], 'unverified', 'RAM 용량/보드 최대 용량 미확인')
+  }
+
+  // D4 local quantity-aware checks. Existing one-listing verification is unchanged.
+  const purchase=parts.memory?.ramPurchase
+  if(purchase){
+    const consistent=Number.isSafeInteger(purchase.quantity)&&[1,2,4].includes(purchase.quantity)&&purchase.unitPrice>0&&purchase.unitCapacityGb>0&&purchase.unitModules>0&&purchase.totalModules===purchase.unitModules*purchase.quantity&&[2,4].includes(purchase.totalModules)&&purchase.totalCapacityGb===purchase.unitCapacityGb*purchase.quantity&&purchase.totalPrice===purchase.unitPrice*purchase.quantity&&parts.memory?.price===purchase.totalPrice&&memory.capacityGb===purchase.totalCapacityGb&&memory.moduleCount===purchase.totalModules
+    record('ram-purchase-totals',['memory'],consistent?'pass':'fail','RAM 구매 수량·가격·용량·모듈 합계 일치 검사')
+    if(parts.cpu){
+      const cap=cpu.cpuMaxMemoryGb
+      record('ram-cpu-capacity',['cpu','memory'],positive(cap)?purchase.totalCapacityGb<=cap?'pass':'fail':'unverified','CPU 최대 메모리 용량 확인')
+      record('ram-cpu-channels',['cpu','memory'],positive(cpu.cpuMemoryChannels)?cpu.cpuMemoryChannels===2?'pass':'fail':'unverified','CPU 듀얼채널 지원 확인')
+      const a=ddrValues(cpu.ddr),b=ddrValues(memory.ddr)
+      record('ram-cpu-ddr',['cpu','memory'],a.length&&b.length?b.every(v=>a.includes(v))?'pass':'fail':'unverified','CPU/RAM DDR 지원 확인')
+    }
+    if(parts.mb){
+      record('ram-board-channels',['mb','memory'],positive(mb.mbMemoryChannels)?mb.mbMemoryChannels===2?'pass':'fail':'unverified','보드 듀얼채널 지원 확인')
+      if(!positive(mb.memorySlots))record('ram-purchase-slots-required',['mb','memory'],'fail','수량 구성은 명시된 슬롯 수 필요')
+    }
+    if(!purchase.singlePackage)record('ram-separate-kit-validation',['memory'],'unverified','동일 상품 별도 구매: 함께 검증된 키트 및 실동작 확인 필요')
+    if(purchase.totalModules===4)record('ram-four-module-speed',['memory'],'unverified','4개 장착 시 메모리 속도 및 안정성 확인 필요')
   }
 
   if (parts.mb && parts.case) {

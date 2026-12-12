@@ -11,9 +11,13 @@ import {makeVerifiedBuildCandidate,type BuildCandidate} from './recommendation-b
 import {parseRecommendationPlan,type RecommendationPlan} from './recommendation-plan'
 import {validDocumentId} from './recommendation-v2-catalog'
 import {resolveEffectiveSpecs} from './component-specs-schema'
+import {createSupportQualityChecker} from './recommendation-support-quality'
+import {isLocalResearchDataset} from './recommendation-benchmark-policy'
 import type {SurveyCandidate,SurveyBuild} from './step5-survey-constraints'
 export const REPLACEMENT_MAX_RESULTS=5,REPLACEMENT_MAX_CHECKS=12000
-export function searchSingleReplacement(current:BuildCandidate,slot:BuildSlot,rows:readonly SurveyCandidate[],input:RecommendationPlan,benchmarks:BenchmarkCatalog,options:{allowFixture?:boolean}={}){
+export function searchSingleReplacement(current:BuildCandidate,slot:BuildSlot,rows:readonly SurveyCandidate[],input:RecommendationPlan,benchmarks:BenchmarkCatalog,options:{allowFixture?:boolean;supportQuality?:boolean}={}){
+ if(options.supportQuality&&!isLocalResearchDataset(benchmarks.datasetVersion))throw Error('D6 is local research only')
+ const quality=options.supportQuality?createSupportQualityChecker():null
  if(benchmarks.kind==='fixture'&&!options.allowFixture)throw Error('fixture denied')
  const parsed=parseRecommendationPlan(input);if(!parsed.ok)throw Error('invalid plan');const plan=parsed.value
  const required=BUILD_SLOTS.filter(s=>current.branch==='discrete'||s!=='vga')
@@ -39,7 +43,8 @@ export function searchSingleReplacement(current:BuildCandidate,slot:BuildSlot,ro
   if(assessment.status==='fail'||!assessment.budget?.withinBudget){rejected.fullBuild++;continue}
   const power=calculateSystemPower(parts,{graphicsMode:current.branch}),support=assessSupportSelection(parts,current.branch,power)
   if(!support.canSelect){rejected.fullBuild++;continue}
-  candidates.push(makeVerifiedBuildCandidate(parts,current.branch,assessment,power,support,plan));if(candidates.length===REPLACEMENT_MAX_RESULTS)break
+  const extra=quality?quality(parts,current.branch,true):[];if(extra.some(c=>c.status==='reject')){rejected.fullBuild++;continue}
+  const candidate=makeVerifiedBuildCandidate(parts,current.branch,assessment,power,support,plan);candidate.unknownCheckIds.push(...extra.filter(c=>c.status==='unverified').map(c=>c.id));candidates.push(candidate);if(candidates.length===REPLACEMENT_MAX_RESULTS)break
  }
  return {slot,cap,scanned:rows.length,checked,eligible:eligible.length,exhaustive:checked===eligible.length,rejected,candidates}
 }

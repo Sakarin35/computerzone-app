@@ -12,11 +12,13 @@ import {checkEngineeringCompatibility} from './engineering-compatibility'
 import {calculateSystemPower,readCpuPower,readGpuPower,readPsuRating,POWER_POLICY} from './system-power'
 import {numericEvidence} from './recommendation-spec-evidence'
 import {assessSupportSelection,assessCoolingSelection,readPsuEfficiencyGrade} from './recommendation-support-policy'
+import {createSupportQualityChecker} from './recommendation-support-quality'
+import {isLocalResearchDataset} from './recommendation-benchmark-policy'
 import type {SurveyCandidate,SurveyBuild} from './step5-survey-constraints'
 export const BUILD_SEARCH_VERSION='step5e-build-search-v1' as const
 export const INDEXED_BUILD_SEARCH_VERSION='step7b4ab-indexed-v4' as const
 export const BUILD_SEARCH_DEFAULTS={maxNodes:30000,maxNodesPerModelPair:3000,maxResults:5} as const
-export type BuildSearchOptions={allowFixture?:boolean;maxNodes?:number;maxNodesPerModelPair?:number;maxResults?:number;strategy?:'legacy'|'indexed';maxIndexChecks?:number}
+export type BuildSearchOptions={allowFixture?:boolean;maxNodes?:number;maxNodesPerModelPair?:number;maxResults?:number;strategy?:'legacy'|'indexed';maxIndexChecks?:number;supportQuality?:boolean}
 type CoreEvidence=Extract<CoreBenchmarkResult,{ok:true}>
 type Entry={part:SurveyCandidate;evidence:CoreEvidence|null}
 type CoreGroup={key:string;items:Entry[];evidence:CoreEvidence}
@@ -80,6 +82,8 @@ export function searchRecommendationBuilds(catalog:Catalog,input:unknown,benchma
  return searchInternal(catalog,input,benchmarks,options)
 }
 function searchInternal(catalog:Catalog,input:unknown,benchmarks:BenchmarkCatalog,options:BuildSearchOptions,budgetCeiling?:number){
+ if(options.supportQuality&&!isLocalResearchDataset(benchmarks.datasetVersion))throw Error('D6 is local research only')
+ const quality=options.supportQuality?createSupportQualityChecker():null
  const maxNodes=options.maxNodes??BUILD_SEARCH_DEFAULTS.maxNodes,maxPerPair=options.maxNodesPerModelPair??BUILD_SEARCH_DEFAULTS.maxNodesPerModelPair,maxResults=options.maxResults??BUILD_SEARCH_DEFAULTS.maxResults
  if(!validLimit(maxNodes,200000)||!validLimit(maxPerPair,200000)||!validLimit(maxResults,20))throw Error('invalid build search limit')
  const strategy=options.strategy??'legacy',maxIndexChecks=options.maxIndexChecks??200000
@@ -92,7 +96,7 @@ function searchInternal(catalog:Catalog,input:unknown,benchmarks:BenchmarkCatalo
  const conflictByCheck:Record<string,number>={},indexPrunedByCheck:Record<string,number>={}
  const indexStats={checks:0,cacheHits:0,listsBuilt:0,prunedListings:0,intersectionScans:0,intersectionCacheHits:0,intersectionFastPaths:0,intersectionCacheEntries:0,intersectionCacheReferences:0,platformCacheHits:0,platformChecks:0,platformRejected:0,powerBoundScans:0,powerBoundPruned:0,powerBoundCacheHits:0,maxPowerBoundScans:1000000,limited:false,maxChecks:maxIndexChecks,maxIntersectionScans:1000000}
  const count=(target:Record<string,number>,id:string)=>{target[id]=(target[id]??0)+1}
- const failedChecks=(parts:SurveyBuild,branch:GraphicsBranch)=>checkEngineeringCompatibility(parts,{...engineeringOptionsFor(requirements),allowIntegratedGpu:branch==='integrated'}).checks.filter(c=>c.status==='fail'&&!c.id.startsWith('required-')&&c.slots.every(x=>!!parts[x]))
+ const failedChecks=(parts:SurveyBuild,branch:GraphicsBranch)=>[...checkEngineeringCompatibility(parts,{...engineeringOptionsFor(requirements),allowIntegratedGpu:branch==='integrated'}).checks.filter(c=>c.status==='fail'&&!c.id.startsWith('required-')&&c.slots.every(x=>!!parts[x])),...(quality?quality(parts,branch).filter(c=>c.status==='reject'):[])]
  // Index is branch-local and keyed by canonical listing, never by score or model alone.
  // Each list is built once from the full original price-sorted slot pool. Intersections
  // are performed only with already-selected parents. Unknown evidence is not pruned.
@@ -222,7 +226,10 @@ function searchInternal(catalog:Catalog,input:unknown,benchmarks:BenchmarkCatalo
      else if(supportPolicy.cooling.status==='insufficient-evidence')rejected.coolingEvidenceMissing++
      return
     }
+    const extra=quality?quality(parts,branch,true):[]
+    const rejectedQuality=extra.filter(c=>c.status==='reject');if(rejectedQuality.length){for(const c of rejectedQuality)count(conflictByCheck,c.id);return}
     const candidate=makeVerifiedBuildCandidate(parts,branch,assessment,power,supportPolicy,plan,policy.preset.cpuPoolSeedPercent)
+    candidate.unknownCheckIds.push(...extra.filter(c=>c.status==='unverified').map(c=>c.id))
     if(!best||candidate.cost.total<best.cost.total||candidate.cost.total===best.cost.total&&(candidate.unknownCheckIds.length<best.unknownCheckIds.length||candidate.unknownCheckIds.length===best.unknownCheckIds.length&&cmp(idKey(candidate.parts),idKey(best.parts))<0))best=candidate
     return
    }

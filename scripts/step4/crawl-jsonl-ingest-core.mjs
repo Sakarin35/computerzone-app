@@ -136,7 +136,7 @@ export function compareRow(row,indexes,pipeline) {
       return {action:'review',reason:'자동 추천 허용 플래그 변경: 수동 검토 필요',category:row.category,sourceKey:row.sourceKey}
     // Avoid replacing extra evidence / manually curated screening metadata.
     const knownEvidence=existing.specsEvidence
-    if(knownEvidence && (typeof knownEvidence!=='object'||Object.values(knownEvidence).some(e=>e?.origin!=='crawler-specs')))
+    if(knownEvidence && (typeof knownEvidence!=='object'||Object.values(knownEvidence).some(e=>e?.origin!=='crawler-specs'&&!(pipeline.qualityIngestion===true&&e?.origin==='derived-from-crawler-specs'))))
       return {action:'review',reason:'수동·외부 근거 데이터 보존 필요',category:row.category,sourceKey:row.sourceKey}
     if(existing.catalogScreening && Object.keys(existing.catalogScreening).some(k=>!['status','autoRecommendationCandidate','reasons'].includes(k)))
       return {action:'review',reason:'기존 후보 선별 사용자 정의 필드 보존 필요',category:row.category,sourceKey:row.sourceKey}

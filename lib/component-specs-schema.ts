@@ -14,6 +14,8 @@ import type {
   ExtractedSpecs,
 } from "./component-normalization"
 
+import type { QualitySpecs } from "./component-quality-specs"
+
 export const SPECS_SCHEMA_VERSION = 1
 
 /**
@@ -31,10 +33,14 @@ export interface GpuPowerConnectorCount {
 export interface M2SlotCapability {
   supportedProtocols: Array<"NVMe" | "SATA">
   supportedLengthsMm: number[]
+  /** Explicitly verified for this slot with the selected CPU/platform; never inferred. */
+  verifiedPcieGeneration?: number
+  verifiedPcieLanes?: number
+  verifiedPcieCpuListingId?: string
 }
 
 export interface StructuredSpecs
-  extends ExtractedSpecs {
+  extends ExtractedSpecs, QualitySpecs {
   // CPU
   coreCount?: number
   threadCount?: number
@@ -51,6 +57,8 @@ export interface StructuredSpecs
   memoryCasLatency?: number
 
   // 메인보드
+  /** Exact manually reviewed board/CPU support and optional sustained package-power ceiling; never inferred from phases. */
+  mbReviewedCpuSupport?: {cpuModelKey:string;cpuListingId:string;supported:boolean;continuousCpuPowerW?:number;sourceUrl:string;reviewedBy:string;note:string}[]
   memorySlots?: number
   maxMemoryGb?: number
   m2Slots?: number

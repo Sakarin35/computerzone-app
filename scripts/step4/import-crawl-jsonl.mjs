@@ -9,13 +9,14 @@ import {createReadStream} from 'node:fs'
 import {createInterface} from 'node:readline'
 import {createHash} from 'node:crypto'
 import {loadCrawlerPipeline} from './load-crawler-normalizer.mjs'
+import {createQualityCrawlerPipeline,QUALITY_INGESTION_VERSION} from './quality-crawler-pipeline.mjs'
 import {PROJECT_ID,CATEGORIES,validateRow,addUnique,buildIndexes,compareRow,newCounts} from './crawl-jsonl-ingest-core.mjs'
 
 const arg=name=>{const i=process.argv.indexOf(name);if(i<0)return null;const value=process.argv[i+1];if(!value||value.startsWith('--'))throw Error(`${name} 뒤에 경로/값 필요`);return value}
 const has=name=>process.argv.includes(name)
 const mode=arg('--mode')||'preview'
 if(has('--help')){
-  console.log('node scripts/step4/import-crawl-jsonl.mjs --mode preview|compare --input "D:\\...\\products.jsonl" [--output "reports/step4/..."] [--allow-partial]')
+  console.log('node scripts/step4/import-crawl-jsonl.mjs --mode preview|compare --input "D:\\...\\products.jsonl" [--output "reports/step4/..."] [--allow-partial] [--legacy] (quality default; --quality accepted)')
   console.log('preview는 네트워크/DB 접근이 없으며 compare는 Firestore 읽기만 합니다. DB 쓰기 기능은 없습니다.')
   process.exit(0)
 }
@@ -47,8 +48,10 @@ for await(const line of rl){
   if(rows.length>20000)throw Error('단일 수집 파일의 제품이 20,000건을 초과하여 중단')
 }
 if(!rows.length)throw Error('유효한 수집 제품이 없습니다.')
-const pipeline=loadCrawlerPipeline()
+if(has('--legacy')&&has('--quality'))throw Error('Choose one parser mode');
+const pipeline=has('--legacy')?loadCrawlerPipeline():createQualityCrawlerPipeline()
 const report={format:'computerzone-stage4-crawl-jsonl-v1',mode,projectId:PROJECT_ID,
+  ...(pipeline.qualityIngestion?{qualityParserVersion:QUALITY_INGESTION_VERSION}:{}),
   inputFile:path.basename(input),sourceRunId:path.basename(path.dirname(input)),sourceStatus:collectionStatus,
   sourceSha256:inputHash.digest('hex'),createdAt:new Date().toISOString(),rows:rows.length,
   counts:mode==='compare'?newCounts():{ready:0,review:0},

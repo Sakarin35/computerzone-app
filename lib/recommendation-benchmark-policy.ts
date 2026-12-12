@@ -3,7 +3,7 @@
 import {getWorkloadPolicy,type Workload} from './workload-policy'
 import type {BenchmarkSlot} from './benchmark-model-identity'
 export const BENCHMARK_POLICY_VERSION='step5e-benchmark-v2' as const
-const cpu=(unit:'points'|'samples/min'='points')=>({slot:'cpu' as const,unit})
+const cpu=(unit:'points'|'samples/min'|'milliseconds'|'mips'|'fps'='points')=>({slot:'cpu' as const,unit})
 const gpu=(unit:'points'|'samples/min'|'fps'='points')=>({slot:'vga' as const,unit})
 export const BENCHMARK_METRICS={
  'cpu-profile-1':cpu(),'cpu-profile-2':cpu(),'cpu-profile-4':cpu(),'cpu-profile-8':cpu(),'cpu-profile-16':cpu(),'cpu-profile-max':cpu(),
@@ -13,6 +13,11 @@ export const BENCHMARK_METRICS={
  'passmark-cpu-mark':cpu(),'passmark-single-thread':cpu(),'passmark-g3d-mark':gpu(),'passmark-g2d-mark':gpu(),
  'geekbench-single-core':cpu(),'geekbench-multi-core':cpu(),'gaming-gpu-fps-controlled':gpu('fps'),
  'blender-cpu':cpu('samples/min'),'blender-gpu':gpu('samples/min'),
+ // Public system groups are proxies, not controlled individual component measurements.
+ 'ob-pybench-cpu':cpu('milliseconds'),'ob-7zip-compress-cpu':cpu('mips'),'ob-7zip-decompress-cpu':cpu('mips'),
+ 'ob-x264-fhd-cpu':cpu('fps'),'ob-x264-4k-cpu':cpu('fps'),'ob-superposition-qhd-gpu':gpu('fps'),
+ 'puget-photoshop-cpu-group':cpu(),'puget-photoshop-gpu-group':gpu(),
+ 'puget-premiere-cpu-group':cpu(),'puget-premiere-gpu-group':gpu(),
  // Controlled component comparison ONLY, never a public whole-system score assigned to one component.
  'photoshop-cpu-controlled':cpu(),'photoshop-gpu-controlled':gpu(),'premiere-cpu-controlled':cpu(),'premiere-gpu-controlled':gpu(),'viewport-gpu-controlled':gpu(),
 } as const
@@ -46,7 +51,10 @@ export function benchmarkPolicy(purpose:unknown,workload:unknown,slot:BenchmarkS
 /** Explicit dataset-version policy, not a silent fallback between incomparable sources.
  * Historical v2 remains available for reproducing offline tests. Neither profile grants data rights. */
 export const NON_UL_POLICY_VERSION='step7d-non-ul-v1' as const
-export function nonUlProfile(datasetVersion:string):'passmark'|'geekbench'|null{
+export const LOCAL_RESEARCH_DATASET='cz-local-research-v1-20261212' as const
+export const isLocalResearchDataset=(version:string)=>version===LOCAL_RESEARCH_DATASET
+export function nonUlProfile(datasetVersion:string):'passmark'|'geekbench'|'local-research'|null{
+ if(isLocalResearchDataset(datasetVersion))return 'local-research'
  if(/^cz-non-ul-passmark-v1-[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(datasetVersion))return 'passmark'
  if(/^cz-non-ul-geekbench-v1-[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(datasetVersion))return 'geekbench'
  return null
@@ -56,6 +64,21 @@ export function benchmarkPolicyForDataset(purpose:unknown,workload:unknown,slot:
  if(!profile)return benchmarkPolicy(purpose,workload,slot)
  if(!getWorkloadPolicy(purpose,workload))throw Error('invalid workload')
  if(slot!=='cpu'&&slot!=='vga')throw Error('invalid benchmark slot')
+ if(profile==='local-research'){
+  if(slot==='cpu'){
+   if(workload==='cpu-rendering')return m('blender-cpu',[],'task-specific')
+   if(workload==='photo-design')return m('puget-photoshop-cpu-group')
+   if(workload==='fhd-editing'||workload==='4k-editing')return m('puget-premiere-cpu-group',[workload==='4k-editing'?'ob-x264-4k-cpu':'ob-x264-fhd-cpu'])
+   if(workload==='multitasking'||workload==='advanced-office'||workload==='complex-scene')return m('ob-x264-fhd-cpu',['ob-7zip-compress-cpu','ob-7zip-decompress-cpu','ob-pybench-cpu'])
+   return m('ob-pybench-cpu',['ob-x264-fhd-cpu'])
+  }
+  if(workload==='gpu-rendering'||workload==='complex-scene')return m('blender-gpu',[],'task-specific')
+  if(workload==='photo-design')return m('puget-photoshop-gpu-group')
+  if(workload==='fhd-editing'||workload==='4k-editing')return m('puget-premiere-gpu-group')
+  // No professional viewport evidence: do not silently substitute gaming proxy.
+  if(workload==='modeling')return m('viewport-gpu-controlled',[],'task-specific')
+  return m('ob-superposition-qhd-gpu')
+ }
  const single:MetricId=profile==='passmark'?'passmark-single-thread':'geekbench-single-core'
  const multi:MetricId=profile==='passmark'?'passmark-cpu-mark':'geekbench-multi-core'
  const graphics:MetricId=profile==='passmark'?'passmark-g3d-mark':'gaming-gpu-fps-controlled'

@@ -11,8 +11,10 @@ import {loadCrawlerPipeline} from '../scripts/step4/load-crawler-normalizer.mjs'
 
 const categories={Cpu:'cpu','M.B':'mb',Memory:'memory',Vga:'vga',SSD:'ssd',Power:'power',Case:'case',Cooler:'cooler'}
 const pipeline=loadCrawlerPipeline()
+// Expanded quality normalization is now the default; authorized writer only.
+import {createQualityCrawlerPipeline} from '../scripts/step4/quality-crawler-pipeline.mjs'
 
-export async function upsertOneCrawledProduct({db, category, productId, crawled, extractedAt=new Date().toISOString()}) {
+export async function upsertOneCrawledProduct({db, category, productId, crawled, quality=true, extractedAt=new Date().toISOString()}) {
   if (!Object.hasOwn(categories,category)) throw new Error('지원하지 않는 Firestore 카테고리')
   if (typeof productId!=='string' || !productId.trim() || productId==='.' || productId==='..' || /[/\\]/.test(productId))
     throw new Error('Firestore 문서 ID가 유효하지 않음')
@@ -20,7 +22,7 @@ export async function upsertOneCrawledProduct({db, category, productId, crawled,
   return db.runTransaction(async tx=>{
     const snap=await tx.get(ref)
     const existing=snap.exists ? snap.data() : null
-    const prepared=pipeline.prepareCrawledPartUpdate(categories[category],crawled,existing,extractedAt)
+    const prepared=(quality?createQualityCrawlerPipeline(pipeline):pipeline).prepareCrawledPartUpdate(categories[category],crawled,existing,extractedAt)
     if(prepared.action!=='update')return {action:prepared.action,reason:prepared.reason}
     const update={
       name:crawled.name,

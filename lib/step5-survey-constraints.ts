@@ -7,7 +7,7 @@ import { checkEngineeringCompatibility, type EngineeringPart } from './engineeri
 import { getWorkloadPolicy, WORKLOAD_POLICY_VERSION } from './workload-policy'
 import { allowsIntegratedGpu, engineeringOptionsFor, parseSurveyRequirements, type SurveyRequirements, type CaseSize } from './recommendation-requirements'
 
-export type SurveyCandidate = FirestoreSpecsFields & Pick<EngineeringPart,"catalogScreening"> & {id:string; name:string; price:number; category?:string; description?:string}
+export type SurveyCandidate = FirestoreSpecsFields & Pick<EngineeringPart,"catalogScreening"|"ramPurchase"> & {id:string; name:string; price:number; category?:string; description?:string}
 export type SurveyBuild = Partial<Record<BuildSlot,SurveyCandidate>>
 export type ConstraintCheck = {slot:BuildSlot | 'build'; code:string; detail:string}
 const compact = (v: unknown) => typeof v === 'string' ? v.normalize('NFKC').toLowerCase().replace(/[\s_-]/g,'') : ''

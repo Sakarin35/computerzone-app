@@ -29,8 +29,8 @@ export const WORKLOAD_POLICIES = {
   },
   creative: {
     'photo-design': policy('사진·2D 디자인','Photoshop·Illustrator 등',['CPU','RAM','SSD'],['cpu.model','memory.capacityGb','ssd.advertisedReadMBps','ssd.advertisedWriteMBps'],'CPU 반응성과 작업 메모리 중심. 고가 GPU를 강제하지 않음.','balanced'),
-    'fhd-editing': policy('FHD 영상 편집','1080p 영상 제작',['CPU','RAM','GPU','SSD'],['cpu.model','vga.gpuModel','memory.capacityGb','ssd.capacityGb'],'영상 처리와 가속 기능을 고려하되 지원 여부가 확인되지 않으면 추측을 사실로 표시하지 않음.','balanced'),
-    '4k-editing': policy('4K 영상 편집','고해상도 영상과 효과 작업',['RAM','GPU','CPU','SSD'],['memory.capacityGb','vga.gpuModel','vga.vramGb','cpu.model','ssd.capacityGb'],'메모리와 영상 처리 능력 및 저장 공간을 함께 비교.','discrete-preferred'),
+    'fhd-editing': policy('FHD 영상 편집','1080p 영상 제작 (Premiere Pro·DaVinci Resolve 등)',['CPU','RAM','GPU','SSD'],['cpu.model','vga.gpuModel','memory.capacityGb','ssd.capacityGb'],'영상 처리와 가속 기능을 고려하되 지원 여부가 확인되지 않으면 추측을 사실로 표시하지 않음.','balanced'),
+    '4k-editing': policy('4K 영상 편집','고해상도 영상과 효과 작업 (Premiere Pro·After Effects·DaVinci Resolve 등)',['RAM','GPU','CPU','SSD'],['memory.capacityGb','vga.gpuModel','vga.vramGb','cpu.model','ssd.capacityGb'],'메모리와 영상 처리 능력 및 저장 공간을 함께 비교.','discrete-preferred'),
   },
   rendering: {
     modeling: policy('3D 모델링','Blender 뷰포트·모델 제작',['CPU','GPU','RAM'],['cpu.model','vga.gpuModel','vga.vramGb','memory.capacityGb'],'뷰포트 표시와 작업 반응성의 균형을 고려.','discrete-preferred'),
