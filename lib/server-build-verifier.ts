@@ -11,6 +11,7 @@ import { db } from "./firebase"
 import { checkEngineeringCompatibility, type EngineeringVerification } from "./engineering-compatibility"
 import { assessBuildRequirements, combineVerificationStatus, type RequirementAssessment, type VerificationStatus } from "./build-verification-policy"
 import { DB_CATEGORY_BY_SLOT } from "./component-categories"
+import type { RamPurchase } from "./recommendation-ram-configuration"
 import type { FirebaseComponentData } from "./fetch-components"
 
 export const BUILD_CATEGORIES: Record<string, string> = { ...DB_CATEGORY_BY_SLOT }
@@ -31,6 +32,8 @@ export interface BuildDbVerification {
   compatibility: EngineeringVerification
   requirements: RequirementAssessment
   canonicalComponents: Record<string, FirebaseComponentData>
+  configuredComponents?: Record<string, FirebaseComponentData & {ramPurchase?:RamPurchase}>
+  quantities?: Record<string, number>
   dbChecks: DbPartCheck[]
   price: { total: number; budgetLimit: number | null; withinBudget: boolean | null }
   errors: string[]
@@ -54,8 +57,10 @@ export async function verifyBuildAgainstDb(args: {
   ramMin?: number
   ssdMin?: number
   allowIntegratedGpu?: boolean
+  quantities?: Record<string, number>
+  readCanonical?: (ids: Record<string,string>) => Promise<Partial<Record<string,FirebaseComponentData>>>
 }): Promise<BuildDbVerification> {
-  const { components, budget = "", size = "", ramMin = 0, ssdMin = 0, allowIntegratedGpu = false } = args
+  const { components, budget = "", size = "", ramMin = 0, ssdMin = 0, allowIntegratedGpu = false, quantities = {}, readCanonical } = args
   if (!components || typeof components !== "object" || Array.isArray(components)) {
     throw new Error("견적 부품 정보가 올바르지 않습니다.")
   }
@@ -66,6 +71,11 @@ export async function verifyBuildAgainstDb(args: {
     throw new Error(`지원하지 않는 부품 카테고리: ${invalidCategories.join(", ")}`)
   }
 
+  for (const [slot,q] of Object.entries(quantities)) {
+    if (!Object.hasOwn(components,slot) || !(slot === 'memory' ? [1,2,4].includes(q) : q === 1)) throw Error('Unsupported purchase quantity')
+  }
+  const ids=Object.fromEntries(Object.entries(components).filter(([,p])=>typeof p?.id==='string'&&p.id.trim()&&!/[/\\]/.test(p.id)&&p.id!=='.'&&p.id!=='..').map(([slot,p])=>[slot,p.id]))
+  const selected=readCanonical?await readCanonical(ids):null
   const canonical: Record<string, FirebaseComponentData> = {}
   const dbChecks: DbPartCheck[] = []
 
@@ -81,17 +91,17 @@ export async function verifyBuildAgainstDb(args: {
       return
     }
 
-    const snap = await getDoc(doc(db, "crawled_components", dbCategory, "items", part.id))
-    if (!snap.exists()) {
+    const snap = selected?null:await getDoc(doc(db, "crawled_components", dbCategory, "items", part.id))
+    if (selected?!selected[key]:!snap?.exists()) {
       dbChecks.push({
         category: key, id: part.id, match: false, nameMatch: false, priceMatch: false,
         specsMatch: null, reason: "해당 문서 ID가 Firestore에 존재하지 않음",
       })
       return
     }
-    const data = snap.data()
-    const actual: FirebaseComponentData = {
-      id: snap.id, category: dbCategory,
+    const data = snap?.data() ?? {}
+    const actual: FirebaseComponentData = selected ? selected[key]! : {
+      id: snap!.id, category: dbCategory,
       name: String(data.name || ""), price: Number(data.price),
       specs: String(data.specs || ""), description: String(data.description || ""),
       image: data.image || "/placeholder.svg", url: data.url || "",
@@ -105,7 +115,7 @@ export async function verifyBuildAgainstDb(args: {
     const priceMatch = Number.isFinite(Number(part.price)) && Number(part.price) === actual.price
     const submittedSpecs = String(part.specs || "").trim()
     const specsMatch = submittedSpecs ? equal(submittedSpecs, actual.specs || "") : null
-    const match = nameMatch && priceMatch && specsMatch !== false && Number.isFinite(actual.price) && actual.price > 0
+    const match = part.id === actual.id && nameMatch && priceMatch && specsMatch !== false && Number.isFinite(actual.price) && actual.price > 0
     dbChecks.push({
       category: key, id: part.id, match, nameMatch, priceMatch, specsMatch,
       reason: !Number.isFinite(actual.price) || actual.price <= 0
@@ -118,20 +128,30 @@ export async function verifyBuildAgainstDb(args: {
     })
   }))
 
-  const compatibility = checkEngineeringCompatibility(canonical, {
+  // DB matching always uses unit listings. Only a local analysis clone has aggregate RAM values.
+  const configured:Record<string,FirebaseComponentData & {ramPurchase?:RamPurchase}>={...canonical}
+  const quantityErrors:string[]=[]
+  const q=quantities.memory??1
+  if(q>1&&canonical.memory){
+    const {projectRamPurchase}=await import('./recommendation-ram-configuration')
+    const projected=projectRamPurchase(canonical.memory,q as 2|4,canonical.memory.id)
+    if(projected)configured.memory={...canonical.memory,...projected}
+    else quantityErrors.push('RAM 구매 수량에 대한 구조화 용량·모듈·규격 검증 불가 (2/4개 모듈 구성만 지원)')
+  }
+  const compatibility = checkEngineeringCompatibility(configured, {
     allowIntegratedGpu, requestedSize: size,
   })
-  const priceTotal = Object.values(canonical).reduce((sum, part) =>
-    sum + (Number.isFinite(part.price) && part.price > 0 ? part.price : 0), 0)
-  const requirements = assessBuildRequirements({ components: canonical, total: priceTotal, budget, ramMin, ssdMin })
+  const priceTotal = Object.entries(canonical).reduce((sum, [slot,part]) =>
+    sum + (Number.isFinite(part.price) && part.price > 0 ? part.price*(quantities[slot]??1) : 0), 0)
+  const requirements = assessBuildRequirements({ components: configured, total: priceTotal, budget, ramMin, ssdMin })
   const dbStatus: "pass" | "fail" = dbChecks.some(check => !check.match) ? "fail" : "pass"
-  const status = combineVerificationStatus(dbStatus, compatibility.status, requirements.status)
+  const status = combineVerificationStatus(dbStatus, compatibility.status, requirements.status,quantityErrors.length?"fail":"pass")
 
   return {
-    status, dbStatus, compatibility, requirements, canonicalComponents: canonical,
+    status, dbStatus, compatibility, requirements, canonicalComponents: canonical, configuredComponents:configured, quantities,
     dbChecks: dbChecks.sort((a,b) => a.category.localeCompare(b.category)),
     price: { total: priceTotal, budgetLimit: requirements.budgetLimit, withinBudget: requirements.withinBudget },
-    errors: [...new Set([...compatibility.errors, ...requirements.errors])],
+    errors: [...new Set([...compatibility.errors, ...requirements.errors,...quantityErrors])],
     unverified: [...new Set([...compatibility.unverified, ...requirements.unverified])],
     confirmed: [...new Set([...compatibility.confirmed, ...requirements.confirmed])],
     verifiedAt: new Date().toISOString(),

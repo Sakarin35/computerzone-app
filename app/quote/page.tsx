@@ -38,6 +38,7 @@ import {PremiumLoading} from "@/components/premium-loading"
 import { ProductImage } from "@/components/product-image"
 import { summarizeBuildVerification, BUILD_ASSEMBLY_NOTICE } from "@/lib/build-verification-presentation"
 import { VerificationNextSteps } from "@/components/verification-next-steps"
+import {readSystemQuoteHandoff,systemQuoteKey,validQuoteNonce,parseQuoteAnalysisContext,type QuoteAnalysisContext,type SystemQuoteSnapshot} from "@/lib/recommendation-system-quote"
 import { makeBuildExperimentRecord, downloadBuildExperimentRecord } from "@/lib/build-experiment-export"
 
 interface QuoteItem {
@@ -77,6 +78,7 @@ interface QuoteVerification {
 }
 
 interface QuoteAnalysis {
+  researchEvidence?:{core:{slot:string;seriesId:string;metric:string;unit:string;score:number;samples:number;direction:string}[];support:{id:string;status:string;detail:string}[];datasetVersion:string|null;limitation:string}
   powerEstimate?: {recommendedPsu:number|null;calculation:string;issues:string[];selectionStatus:string}
   verification?: QuoteVerification
   summary: string
@@ -223,7 +225,15 @@ function cleanupExpiredQuoteProgress() {
 function QuotePageContent() {
   const searchParams = useSearchParams()
   const router = useRouter()
-  const [user] = useAuthState(auth)
+  const [user, authLoading] = useAuthState(auth)
+  const systemSource = searchParams.get("source") === "system"
+  const systemNonce = searchParams.get("handoff")
+  const [systemSnapshot,setSystemSnapshot] = useState<SystemQuoteSnapshot|null>(null)
+  const [systemOwner,setSystemOwner] = useState<string|null>(null)
+  const [systemLoaded,setSystemLoaded] = useState(false)
+  const [loadedSystemNonce,setLoadedSystemNonce] = useState<string|null>(null)
+  const [savedOrigin,setSavedOrigin] = useState<{verifiedAt:string;initialTotal:number;maxBudget:number;purchaseReady:false;analysisContext?:QuoteAnalysisContext}|null>(null)
+  const [savedAccess,setSavedAccess] = useState<{id:string;uid:string;ok:boolean}|null>(null)
 
   // 사용자 변경 감지 및 이전 사용자 데이터 정리
   const prevUserRef = useRef<string | null>(null)
@@ -253,6 +263,7 @@ function QuotePageContent() {
   const initialItems = useMemo(() => {
     const source = searchParams.get("source")
     const userId = user?.uid
+    if (source === "system") return []
 
     console.log(`🔍 견적서 데이터 소스 확인: ${source}`)
 
@@ -430,6 +441,13 @@ function QuotePageContent() {
   }, [searchParams, user?.uid])
 
   const [items, setItems] = useState<QuoteItem[]>(initialItems)
+  useEffect(()=>{
+    if(!systemSource)return
+    let snapshot:SystemQuoteSnapshot|null=null
+    if(user?.uid&&validQuoteNonce(systemNonce))try{snapshot=readSystemQuoteHandoff(sessionStorage.getItem(systemQuoteKey(user.uid,systemNonce)),user.uid)}catch{}
+    setItems(snapshot?.items??[]);setSystemSnapshot(snapshot);setSystemOwner(snapshot?user?.uid??null:null);setSystemLoaded(!authLoading);setLoadedSystemNonce(systemNonce)
+    setCurrentQuoteId(null);setCurrentQuoteName("이름 없는 견적");setSelectedQuote("new");setSavedQuotes([])
+  },[systemSource,systemNonce,user?.uid,authLoading])
   const [isSaveDialogOpen, setIsSaveDialogOpen] = useState(false)
   const [isShareDialogOpen, setIsShareDialogOpen] = useState(false)
   const [quoteName, setQuoteName] = useState("")
@@ -456,9 +474,13 @@ function QuotePageContent() {
   // URL에서 견적서 ID 가져오기 - 최적화
   useEffect(() => {
     const quoteId = searchParams.get("id")
-    if (!quoteId) return
+    if (!quoteId || systemSource || !user?.uid) return
+    let active = true
 
-    setCurrentQuoteId(quoteId)
+    setCurrentQuoteId(null)
+    setSavedAccess(null)
+    setSavedOrigin(null)
+    setItems([])
 
     // 견적서 이름 가져오기
     const fetchQuoteName = async () => {
@@ -467,8 +489,12 @@ function QuotePageContent() {
         const startTime = performance.now()
 
         const quoteDoc = await getDoc(doc(db, "quotes", quoteId))
-        if (quoteDoc.exists()) {
+        if (active && quoteDoc.exists() && quoteDoc.data().userId === user.uid) {
           const quoteData = quoteDoc.data()
+          setCurrentQuoteId(quoteId)
+          setSavedAccess({id:quoteId,uid:user.uid,ok:true})
+          const origin=quoteData.recommendationSnapshot
+          if(origin&&origin.purchaseReady===false&&typeof origin.verifiedAt==='string'&&Number.isFinite(Date.parse(origin.verifiedAt))&&Number.isSafeInteger(origin.initialTotal)&&Number.isSafeInteger(origin.maxBudget))setSavedOrigin({verifiedAt:origin.verifiedAt,initialTotal:origin.initialTotal,maxBudget:origin.maxBudget,purchaseReady:false,...(parseQuoteAnalysisContext(origin.analysisContext)?{analysisContext:parseQuoteAnalysisContext(origin.analysisContext)!}:{})})
           setCurrentQuoteName(quoteData.name || "이름 없는 견적")
           setNewQuoteName(quoteData.name || "이름 없는 견적")
 
@@ -476,17 +502,19 @@ function QuotePageContent() {
           if (quoteData.items && Array.isArray(quoteData.items)) {
             setItems(quoteData.items)
           }
-        }
+        } else if(active) setSavedAccess({id:quoteId,uid:user.uid,ok:false})
 
         const endTime = performance.now()
         console.log(`견적서 정보 로딩 완료: ${endTime - startTime}ms`)
       } catch (error) {
+        if(active)setSavedAccess({id:quoteId,uid:user.uid,ok:false})
         console.error("Error fetching quote name:", error)
       }
     }
 
     fetchQuoteName()
-  }, [searchParams])
+    return ()=>{active=false}
+  }, [searchParams,user?.uid,systemSource])
 
   // 견적/요청 조건이 변경되면 이전 응답이 새 견적에 표시되지 않도록 취소한다.
   // 화면이 갱신되기 전 무효화하며, 서버가 취소를 무시해도 응답 반영을 차단한다.
@@ -546,11 +574,15 @@ function QuotePageContent() {
     setVerificationResult(null)
 
     try {
+      const context=systemSnapshot?.analysisContext??savedOrigin?.analysisContext
+      const token=user?await user.getIdToken():null
+      if(!isCurrent())return
       const response = await fetch("/api/analyze-quote", {
         method: "POST",
         signal: request.signal,
         headers: {
           "Content-Type": "application/json",
+          ...(token ? {Authorization: `Bearer ${token}`} : {}),
         },
         body: JSON.stringify({
           items: items.map((item) => ({
@@ -562,11 +594,13 @@ function QuotePageContent() {
             specs: item.specs || "",
           })),
           totalPrice,
-          purpose: searchParams.get("purpose") || "",
-          budget: searchParams.get("budget") || "",
+          purpose: searchParams.get("purpose") || context?.purpose || "",
+          workload: context?.workload || "",
+          budget: searchParams.get("budget") || String(systemSnapshot?.maxBudget ?? savedOrigin?.maxBudget ?? ""),
+          allowIntegratedGpu: !items.some(i=>i.category === "vga" && i.quantity > 0),
           size: searchParams.get("size") || "",
-          ramMin: Number(searchParams.get("ramMin") || 0),
-          ssdMin: Number(searchParams.get("ssdMin") || 0),
+          ramMin: Number(searchParams.get("ramMin") || context?.ramMin || 0),
+          ssdMin: Number(searchParams.get("ssdMin") || context?.ssdMin || 0),
         }),
       })
 
@@ -600,7 +634,7 @@ function QuotePageContent() {
   const handleBack = () => {
     if (window.confirm("첫 페이지로 돌아가시겠습니까? 현재 견적 내용과 진행상황이 모두 초기화됩니다.")) {
       // 현재 사용자의 견적 진행상황 완전 초기화
-      clearQuoteProgress(user?.uid)
+      if(systemSource&&user?.uid&&validQuoteNonce(systemNonce)){try{sessionStorage.removeItem(systemQuoteKey(user.uid,systemNonce))}catch{}}else clearQuoteProgress(user?.uid)
 
       // 홈페이지로 이동
       router.push("/")
@@ -697,6 +731,7 @@ function QuotePageContent() {
 
     try {
       const finalQuoteName = quoteName || generateDefaultQuoteName()
+      const recommendationSnapshot = systemSource&&systemSnapshot ? {verifiedAt:systemSnapshot.verifiedAt,initialTotal:systemSnapshot.totalPrice,maxBudget:systemSnapshot.maxBudget,purchaseReady:false,...(systemSnapshot.analysisContext?{analysisContext:systemSnapshot.analysisContext}:{})} : savedOrigin
 
       if (selectedQuote !== "new" && savedQuotes.some((q) => q.id === selectedQuote)) {
         // 기존 견적서 업데이트
@@ -704,6 +739,7 @@ function QuotePageContent() {
           name: finalQuoteName,
           items,
           totalPrice,
+          recommendationSnapshot,
           updatedAt: serverTimestamp(),
         })
         setCurrentQuoteId(selectedQuote)
@@ -715,6 +751,7 @@ function QuotePageContent() {
           name: finalQuoteName,
           items,
           totalPrice,
+          recommendationSnapshot,
           createdAt: serverTimestamp(),
         })
         setCurrentQuoteId(quoteRef.id)
@@ -943,6 +980,11 @@ function QuotePageContent() {
     }
   }
 
+  if(systemSource&&(authLoading||!systemLoaded||loadedSystemNonce!==systemNonce))return <PremiumLoading message="추천 견적서 확인 중…"/>
+  if(systemSource&&(!systemSnapshot||systemOwner!==user?.uid))return <div className="p-8 text-white"><p>전달된 견적이 없거나 만료되었습니다. 로그인한 계정에서 다시 추천해 주세요.</p><Button onClick={()=>router.push('/recommend-survey')}>추천 설문으로</Button></div>
+  const savedId=systemSource?null:searchParams.get("id")
+  if(savedId&&(authLoading||(user&&(!savedAccess||savedAccess.id!==savedId||savedAccess.uid!==user.uid))))return <PremiumLoading message="저장된 견적 확인 중…"/>
+  if(savedId&&(!user||!savedAccess?.ok))return <div className="p-8 text-white"><p>저장된 견적을 열 수 없습니다.</p><Button onClick={()=>router.push('/saved-quotes')}>저장된 견적으로</Button></div>
   return (
     <div className="min-h-screen bg-black text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -1084,7 +1126,9 @@ function QuotePageContent() {
                         요청 조건: {verificationResult.requirements?.status === "fail" ? "미충족" : verificationResult.requirements?.status === "unverified" ? "확인 필요" : "충족 또는 제한 없음"}
                       </p>
                     </div>
-                    <VerificationNextSteps verification={verificationResult} view="quote" />
+                    {verificationResult.status !== "unverified" && <VerificationNextSteps verification={verificationResult} view="quote" />}
+                    {verificationResult.status === "unverified" && <p className="text-sm text-amber-200">확인된 충돌은 없습니다. 구매 전 미확인 규격을 확인하세요.</p>}
+                    {analysis?.researchEvidence?.support.filter(c=>c.status==='reject').map(c=><p key={c.id} className="text-sm text-red-300">지원 정책 미충족: {c.detail}</p>)}
                     <p className="text-sm text-slate-300">Firestore 원본 기준 조회 총액: {verificationResult.price.total.toLocaleString()}원</p>
                     {verificationResult.price.budgetLimit !== null && (
                       <p className="text-sm text-slate-300">예산 상한: {verificationResult.price.budgetLimit.toLocaleString()}원 · {verificationResult.price.withinBudget ? "범위 내" : "초과"}</p>
@@ -1111,11 +1155,13 @@ function QuotePageContent() {
                         {verificationResult.requirements.errors.map((reason,i) => <p key={i} className="text-sm text-red-200">{reason}</p>)}
                       </div>
                     )}
-                    {verificationResult.unverified.length > 0 && (
-                      <details className="text-sm text-amber-200" open={verificationResult.status === "unverified"}>
-                        <summary className="cursor-pointer font-medium">추가 확인이 필요한 규격 {verificationResult.unverified.length}건</summary>
-                        <div className="mt-2 pl-3 space-y-1 border-l border-amber-600/40">
-                          {verificationResult.unverified.map((reason,i) => <p key={i}>{reason}</p>)}
+                    {(verificationResult.unverified.length > 0 || analysis?.researchEvidence?.support.some(c=>c.status==='unverified')) && (
+                      <details className="text-sm text-amber-200">
+                        <summary className="cursor-pointer font-medium">구매 전 확인 사항 자세히 보기 ({verificationResult.unverified.length}건 · 지원 규격 {analysis?.researchEvidence?.support.filter(c=>c.status==='unverified').length??0}건)</summary>
+                        <div className="mt-2 space-y-3">
+                          {verificationResult.unverified.length > 0 && verificationResult.status !== 'fail' && <VerificationNextSteps verification={verificationResult} view="quote" />}
+                          {verificationResult.unverified.filter(reason=>verificationResult.status==='fail'||!(verificationResult.compatibility?.checks??[]).some(c=>c.status==='unverified'&&c.detail===reason)).map((reason,i)=><p key={`extra-${i}`} className="text-xs pl-3">{reason}</p>)}
+                          {analysis?.researchEvidence?.support.filter(c=>c.status==='unverified').map(c=><p key={c.id} className="text-xs pl-3">{c.detail}</p>)}
                         </div>
                       </details>
                     )}
@@ -1144,9 +1190,6 @@ function QuotePageContent() {
                       }}>
                       논문 실험용 검증 기록 JSON 저장
                     </button>
-                    {verificationResult.status === "unverified" && (
-                      <p className="text-xs text-amber-200">위 확인 사항은 실제 부품 구매·조립 전 확인하세요. 이 견적이 호환 불가라는 뜻은 아닙니다.</p>
-                    )}
                     {verificationResult.status === "fail" && (
                       <p className="text-xs text-red-200">확인된 규격 충돌 또는 DB 불일치가 있어 AI 분석을 차단했습니다.</p>
                     )}
@@ -1171,6 +1214,13 @@ function QuotePageContent() {
                       </div>
                     )}
 
+                    {analysis.researchEvidence&&analysis.researchEvidence.core.length>0&&(
+                      <div className="bg-gray-800/50 rounded-lg p-4 space-y-2">
+                        <h4 className="font-semibold text-white">확인된 모델별 성능 지표</h4>
+                        {analysis.researchEvidence.core.map(e=><p key={`${e.slot}:${e.seriesId}`} className="text-sm text-gray-300">{categoryNames[e.slot]||e.slot} · {e.seriesId}: {e.score.toLocaleString()} {e.unit} (표본 {e.samples}개, {e.direction==='lower'?'낮을수록 우수':'높을수록 우수'})</p>)}
+                        <p className="text-xs text-gray-400">{analysis.researchEvidence.limitation}</p>
+                      </div>
+                    )}
                     {analysis.powerEstimate && (
                       <div className="bg-white/5 rounded-lg p-4 border border-yellow-500/30">
                         <h3 className="text-lg font-semibold mb-2">DB 기반 전력 추정</h3>
@@ -1236,7 +1286,7 @@ function QuotePageContent() {
                     )}
 
                     {/* 호환성 문제 */}
-                    {analysis.compatibility_issues.length > 0 && (
+                    {!verificationResult && !analysis.verification && analysis.compatibility_issues.length > 0 && (
                       <div className="bg-yellow-900/20 border border-yellow-800 rounded-lg p-4">
                         <h3 className="text-lg font-semibold mb-3 text-yellow-400">⚠️ 호환성 주의사항</h3>
                         <ul className="space-y-2">

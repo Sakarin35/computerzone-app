@@ -15,7 +15,7 @@ import type {RecommendationPlan} from './recommendation-plan'
 import type {BenchmarkCatalog} from './benchmark-evidence-catalog'
 import type {SurveyCandidate} from './step5-survey-constraints'
 export type SystemRank=ReturnType<typeof rankSystemCandidates>[number]
-export type SystemTicket={uid:string;datasetVersion:string;policyVersion:string;plan:RecommendationPlan;baseline:SystemRank;current:SystemRank;raw:CatalogSnapshot;refs:SystemReferences;parent?:string;slot?:BuildSlot}
+export type SystemTicket={uid:string;datasetVersion:string;policyVersion:string;plan:RecommendationPlan;baseline:SystemRank;current:SystemRank;raw:CatalogSnapshot;refs:SystemReferences;hybrid?:boolean;parent?:string;slot?:BuildSlot}
 export const validSystemTicket=(v:unknown):v is string=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v)
 /** Process-local bounded opaque tickets; no client-provided plan, ID or price is trusted. */
 export function createSystemTicketStore(random:()=>string,now=()=>Date.now()){
@@ -44,7 +44,7 @@ export function searchSystemReplacements(state:SystemTicket,slot:BuildSlot,rows:
   if(!support.canSelect||checks.some(c=>c.status==='reject'))continue
   const candidate=makeVerifiedBuildCandidate(parts,current.branch,assessment,power,support,plan);candidate.unknownCheckIds.push(...checks.filter(c=>c.status==='unverified').map(c=>c.id));candidates.push(candidate)
  }
- const ranked=rankSystemCandidates([state.baseline.candidate,...candidates],plan,benchmarks,state.refs)
+ const ranked=rankSystemCandidates([state.baseline.candidate,...candidates],plan,benchmarks,state.refs,state.hybrid===true)
  return ranked.filter(r=>r.candidate!==state.baseline.candidate&&!retentionReasons(r,state.baseline,plan).length).slice(0,5)
 }
 export function unchangedOtherSlots(before:BuildCandidate,after:BuildCandidate,slot:BuildSlot){return before.branch===after.branch&&BUILD_SLOTS.filter(s=>s!==slot).every(s=>canonicalEvidenceKey(before.parts[s]??null)===canonicalEvidenceKey(after.parts[s]??null))}

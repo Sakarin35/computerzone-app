@@ -2,7 +2,7 @@
 import type {CatalogSnapshot} from './recommendation-v2-catalog'
 import type {SurveyCandidate} from './step5-survey-constraints'
 import type {BuildSlot} from './component-categories'
-import {systemPolicy,rankSystemCandidates,chooseSystemResults} from './recommendation-system-utility'
+import {systemPolicy,rankSystemCandidates,chooseSystemResults,utilityCore} from './recommendation-system-utility'
 import {calibratedPortfolio,highRefreshTarget} from './recommendation-system-calibration'
 import {createBenchmarkCatalog,type BenchmarkDataset,type BenchmarkCatalog} from './benchmark-evidence-catalog'
 import {productionBenchmarkDataset} from './benchmark-production-rights'
@@ -17,6 +17,7 @@ import {checkPlanCandidate} from './recommendation-plan-constraints'
 import {resolveEffectiveSpecs} from './component-specs-schema'
 import {readRecommendationEvidence} from './recommendation-spec-evidence'
 import {readPsuEfficiencyGrade,readCoolerThermalRating} from './recommendation-support-policy'
+import {refineSupportCandidates,representativeCandidates} from './recommendation-hybrid'
 type Profile={id:string;filters:Partial<CatalogSnapshot>}
 type Search=Extract<ReturnType<typeof searchRecommendationBuilds>,{ok:true}>
 const completed=(r:Search)=>!r.search.limited&&(r.search.exhaustive||r.branches.every(b=>b.exhaustive||b.missingSlots.length>0))
@@ -57,11 +58,11 @@ export function systemProfiles(plan:RecommendationPlan,pools:CatalogSnapshot,ben
  }
  return profiles;
 }
-export function searchSystemPortfolio(snapshot:CatalogSnapshot,input:BenchmarkDataset,plan:RecommendationPlan,{searchOptions={},calibrated=true}:{searchOptions?:BuildSearchOptions;calibrated?:boolean}={}){
+export function searchSystemPortfolio(snapshot:CatalogSnapshot,input:BenchmarkDataset,plan:RecommendationPlan,{searchOptions={},calibrated=true,hybrid=false}:{searchOptions?:BuildSearchOptions;calibrated?:boolean;hybrid?:boolean}={}){
  if(!isLocalResearchDataset(input.datasetVersion))throw Error('D7/D8 local research only');const dataset=productionBenchmarkDataset(input,{allowLocalResearch:true}),benchmarks=createBenchmarkCatalog(dataset),two=createRamPurchasePool(snapshot.memory),all=createRamPurchasePool(snapshot.memory,true),nvme=snapshot.ssd.filter(p=>classifySsd(p)==='nvme'),sata=snapshot.ssd.filter(p=>classifySsd(p)==='sata')
  const options:BuildSearchOptions={...searchOptions,strategy:'indexed',supportQuality:true,maxResults:20}
  const policy=systemPolicy(plan),attempts:{id:string;poolCounts?:Record<string,number>;status:string;limited:boolean;exhaustive?:boolean;nodes:number;returned:number;prunedByCheck?:Record<string,number>}[]=[],portfolio=new Map<string,{candidate:BuildCandidate;profiles:string[]}>();let baseline:BuildCandidate|null=null,active=two,status='benchmark-not-ready',storage='nvme'
-  const run=(id:string,pools:CatalogSnapshot,wide=false):Search=>{const counts=Object.fromEntries(Object.entries(pools).map(([k,v])=>[k,v.length]));const r=searchRecommendationBuilds(pools,plan,benchmarks,wide?{...options,minimumCoreWindow:7}:options);if(!r.ok)throw Error('Invalid plan');attempts.push({id,poolCounts:counts,status:r.status,limited:r.search.limited,exhaustive:r.search.exhaustive,nodes:r.search.nodes,returned:r.candidates.length,prunedByCheck:r.search.indexPrunedByCheck});return r};
+  const run=(id:string,pools:CatalogSnapshot,wide=false):Search=>{const counts=Object.fromEntries(Object.entries(pools).map(([k,v])=>[k,v.length]));const r=searchRecommendationBuilds(pools,plan,benchmarks,wide?{...options,minimumCoreWindow:hybrid?12:7}:options);if(!r.ok)throw Error('Invalid plan');attempts.push({id,poolCounts:counts,status:r.status,limited:r.search.limited,exhaustive:r.search.exhaustive,nodes:r.search.nodes,returned:r.candidates.length,prunedByCheck:r.search.indexPrunedByCheck});return r};
   const add=(r:Search,id:string)=>{for(const c of r.candidates){const key=JSON.stringify(c.ids);if(!portfolio.has(key))portfolio.set(key,{candidate:c,profiles:[]});portfolio.get(key)!.profiles.push(id)}};
   if(systemReady(dataset,plan)){
    let pools={...snapshot,memory:two.parts,ssd:nvme},r=run('baseline-nvme-two',pools);
@@ -71,7 +72,8 @@ export function searchSystemPortfolio(snapshot:CatalogSnapshot,input:BenchmarkDa
    if(baseline){
     // If a two-module baseline exists, all profiles preserve the two-module policy.
     // A four-module fallback is allowed only because the baseline two-module search completed unsuccessfully.
-    if(calibrated&&highRefreshTarget(plan))add(run('high-refresh-wider-core',pools,true),'high-refresh-wider-core');
+    if(hybrid)add(run('hybrid-wider-core',pools,true),'hybrid-wider-core');
+    else if(calibrated&&highRefreshTarget(plan))add(run('high-refresh-wider-core',pools,true),'high-refresh-wider-core');
     const seen=new Set();
     for(const profile of systemProfiles(plan,pools,benchmarks,{calibrated})){
      const filtered={...pools,...profile.filters};if(Object.entries(profile.filters).every(([k,v])=>v.length===pools[k as BuildSlot].length))continue;const signature=JSON.stringify(Object.keys(profile.filters).sort().map(k=>[k,profile.filters[k as BuildSlot]!.map(p=>p.id)]));
@@ -82,6 +84,15 @@ export function searchSystemPortfolio(snapshot:CatalogSnapshot,input:BenchmarkDa
     }
    }
   }
-  const ranked=rankSystemCandidates([...portfolio.values()].map(v=>v.candidate),plan,benchmarks),baselineRank=ranked.find(x=>JSON.stringify(x.candidate.ids)===JSON.stringify(baseline?.ids)),guard=calibrated&&baselineRank?calibratedPortfolio(ranked,baselineRank,plan):null,choice=chooseSystemResults((guard?.eligible??ranked).filter(x=>!baselineRank||x.utility>=baselineRank.utility-1e-12));
- return {benchmarks,policy,attempts,portfolio,baselineRank,guard,choice,active,status,storage,ranked}
+  let ranked=rankSystemCandidates([...portfolio.values()].map(v=>v.candidate),plan,benchmarks,undefined,hybrid);let supportRefinement={evaluated:0,accepted:0,limited:false};
+  if(hybrid&&baseline&&ranked.length){
+   const first=ranked[0],ref=(slot:'cpu'|'vga')=>ranked.map(r=>utilityCore(r.candidate,slot,benchmarks,plan)).find(e=>e&&e.series.id===first.reference[slot==='cpu'?'cpu':'gpu']?.seriesId&&e.observation.score===first.reference[slot==='cpu'?'cpu':'gpu']?.score)??null;
+   const base=ranked.find(r=>JSON.stringify(r.candidate.ids)===JSON.stringify(baseline?.ids)),eligible=base?calibratedPortfolio(ranked,base,plan).eligible:ranked;
+   const refined=refineSupportCandidates(eligible,snapshot,plan,benchmarks,{cpu:ref('cpu'),vga:ref('vga')});supportRefinement=refined.stats;
+   for(const candidate of refined.candidates){const k=JSON.stringify(candidate.ids);if(!portfolio.has(k))portfolio.set(k,{candidate,profiles:['hybrid-support-refinement']});else portfolio.get(k)!.profiles.push('hybrid-support-refinement')}
+   ranked=rankSystemCandidates([...portfolio.values()].map(v=>v.candidate),plan,benchmarks,undefined,true);
+  }
+  const baselineRank=ranked.find(x=>JSON.stringify(x.candidate.ids)===JSON.stringify(baseline?.ids)),guard=calibrated&&baselineRank?calibratedPortfolio(ranked,baselineRank,plan):null,choice=chooseSystemResults((guard?.eligible??ranked).filter(x=>!baselineRank||x.utility>=baselineRank.utility-1e-12));
+ const representatives=hybrid?representativeCandidates(guard?.eligible??ranked,12):[];
+ return {benchmarks,policy,attempts,portfolio,baselineRank,guard,choice,active,status,storage,ranked,representatives,supportRefinement}
 }

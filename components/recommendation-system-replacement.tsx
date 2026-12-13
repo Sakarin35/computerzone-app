@@ -4,10 +4,11 @@ import type {User} from 'firebase/auth'
 import type {BuildSlot} from '@/lib/component-categories'
 import type {RecommendationPlan} from '@/lib/recommendation-plan'
 import {parseReplacementResponse,compareSystemResults,type SystemResult,type ReplacementResponse} from '@/lib/recommendation-system-client-contract'
+import {SystemQuoteAction} from './recommendation-system-quote'
 import {SystemBuildDetails} from './recommendation-system-result'
 import {SLOT_LABELS} from '@/lib/recommendation-result-view'
 const money=(n:number)=>`${n.toLocaleString('ko-KR')}원`
-export function SystemReplacement({plan,user,original,initialTicket,title}:{plan:RecommendationPlan;user:User;original:SystemResult;initialTicket:string;title:string}){
+export function SystemReplacement({plan,user,original,initialTicket,title,originalVerifiedAt}:{plan:RecommendationPlan;user:User;original:SystemResult;initialTicket:string;title:string;originalVerifiedAt:string}){
  const [current,setCurrent]=useState(original),[ticket,setTicket]=useState(initialTicket),[options,setOptions]=useState<Extract<ReplacementResponse,{kind:'replacement-options'}>|null>(null),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[modified,setModified]=useState(false),[activeSlot,setActiveSlot]=useState<BuildSlot|null>(null),[verifiedAt,setVerifiedAt]=useState(''),pending=useRef<AbortController|null>(null)
  useEffect(()=>()=>{pending.current?.abort();pending.current=null},[])
  function cancel(){pending.current?.abort();pending.current=null;setBusy(false);setOptions(null);setMessage('응답 대기를 취소했습니다. 현재 견적은 유지됩니다.')}
@@ -49,6 +50,7 @@ export function SystemReplacement({plan,user,original,initialTicket,title}:{plan
    <p className="text-xs text-slate-300">교체 후보 조회와 승인 시 실제 상품을 확인합니다. A′/B 전환 또는 새로고침 시 수정안은 초기화됩니다.</p>
    {modified&&<><p className="font-semibold">사용자 수정 견적 · 최종 재검증 {new Date(verifiedAt).toLocaleString('ko-KR')}</p><button type="button" disabled={busy} className="underline" onClick={()=>{setCurrent(original);setTicket(initialTicket);setOptions(null);setModified(false);setActiveSlot(null);setMessage('')}}>초기 견적으로 돌아가기</button></>}
   </section>
+  <SystemQuoteAction value={current} uid={user.uid} verifiedAt={modified?verifiedAt:originalVerifiedAt} disabled={busy}/>
   <SystemBuildDetails value={current} title={modified?'사용자 수정 견적':title} replacement={{slot:activeSlot,busy,onSelect:slot=>void request(slot),content}}/>
  </div>
 }

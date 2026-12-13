@@ -5,7 +5,7 @@ import { useState, useEffect, useMemo, useCallback } from "react"
 import { useRouter } from "next/navigation"
 import { PremiumLoading } from "@/components/premium-loading"
 import { ProductImage } from "@/components/product-image"
-import { compareStoredTrend, storedTrendScore } from "@/lib/product-trend-display"
+import { normalizeBuildSlot } from "@/lib/component-categories"
 import { Card, CardContent } from "@/components/ui/card"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Button } from "@/components/ui/button"
@@ -200,6 +200,19 @@ export default function PartsDB() {
   >(
     "recommend",
   )
+  const [trendResult,setTrendResult]=useState<{uid:string;category:string;expiresAt:number;weights:Record<string,number>;features:{key:string;label:string}[];scores:{id:string;score:number}[];total:number;eligible:number;excluded:number}|null>(null)
+  const [trendBusy,setTrendBusy]=useState(false)
+  const [trendError,setTrendError]=useState('')
+  const currentTrend=trendResult&&trendResult.uid===user?.uid&&trendResult.category===normalizeBuildSlot(selectedType)&&trendResult.expiresAt>Date.now()?trendResult:null
+  const trendScores=useMemo(()=>currentTrend?new Map(currentTrend.scores.map(r=>[r.id,r.score])):null,[currentTrend])
+  async function analyzeTechnology(){
+    if(!user||trendBusy||!selectedType)return
+    setTrendBusy(true);setTrendError('')
+    try{const response=await fetch('/api/technology-trend',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${await user.getIdToken()}`},body:JSON.stringify({category:selectedType})}),data=await response.json()
+      if(!response.ok||data.policy!=='step7-tech-value-v2'||!Array.isArray(data.scores))throw Error(data.error||'기술 특성 평가 실패')
+      if(auth.currentUser?.uid===user.uid)setTrendResult({...data,uid:user.uid})
+    }catch(e){setTrendError(e instanceof Error?e.message:'기술 특성 평가 실패')}finally{setTrendBusy(false)}
+  }
   const [error, setError] = useState<string | null>(null)
   const [filters, setFilters] = useState<FilterState>({})
   const [availableFilters, setAvailableFilters] = useState<any[]>([])
@@ -420,7 +433,8 @@ export default function PartsDB() {
         )
         break
       case "ai-trend":
-        filtered.sort(compareStoredTrend)
+        if(trendScores)filtered.sort((a,b)=>(trendScores.get(b.id)??-1)-(trendScores.get(a.id)??-1)||a.price-b.price||a.id.localeCompare(b.id))
+        else filtered.sort((a,b)=>a.price-b.price||a.id.localeCompare(b.id))
         break
       case "popularity":
         filtered.sort((a, b) => calculatePopularityScore(b) - calculatePopularityScore(a))
@@ -434,7 +448,7 @@ export default function PartsDB() {
     }
 
     return filtered
-  }, [currentComponents, searchQuery, sortOption, filters, selectedType, recommendationRankById])
+  }, [currentComponents, searchQuery, sortOption, filters, selectedType, recommendationRankById, trendScores])
 
   // 페이지네이션 계산
   const totalPages = Math.ceil(filteredComponents.length / ITEMS_PER_PAGE)
@@ -711,9 +725,12 @@ export default function PartsDB() {
         )}
 
         {sortOption === "ai-trend" && (
-          <p className="text-xs text-gray-400 -mt-5 mb-6 leading-relaxed">
-            기존 저장 기술 트렌드 점수 기준입니다. 성능·가성비·판매량 순위가 아니며, 점수가 없거나 유효 범위 밖이면 미평가로 표시합니다. 정렬만으로 점수를 새로 계산하거나 DB에 쓰지 않습니다.
-          </p>
+          <div className="text-xs text-gray-400 -mt-5 mb-6 leading-relaxed space-y-2">
+            <p>{currentTrend?`일반 소비자용 기술·가격 균형 지표 (기술 65% + 가격 35%, ${currentTrend.scores.length}/${currentTrend.eligible}개 평가, 범위 제외 ${currentTrend.excluded}개). 실측 성능·판매량·최신 출시 순위가 아닙니다.`:'AI 평가 전입니다. 현재는 가격 낮은 순으로 표시합니다.'}</p>
+            {currentTrend&&<p>{currentTrend.features.map(f=>`${f.label} ${currentTrend.weights[f.key]}/5`).join(' · ')} · 전문용·범위 제외 또는 규격 누락 상품은 미평가</p>}
+            <Button type="button" size="sm" variant="outline" disabled={trendBusy||!user} onClick={analyzeTechnology}>{trendBusy?'AI 평가 중…':'현재 분류 AI 기술 특성 평가'}</Button>
+            {trendError&&<p role="alert" className="text-amber-300">{trendError}</p>}
+          </div>
         )}
 
         {/* Results info with pagination */}
@@ -743,7 +760,7 @@ export default function PartsDB() {
                   const isSelected =
                     quoteProgress.selectedComponents[mapFirebaseCategoryToComponentType(selectedType)]?.id ===
                     component.id
-                  const aiScore = sortOption === "ai-trend" ? storedTrendScore(component.ai_trend_score) : null
+                  const aiScore = sortOption === "ai-trend" ? (trendScores?.get(component.id)??null) : null
                   const recommendation = sortOption === "recommend" ? recommendationRankById.get(component.id) : undefined
 
                   return (
@@ -787,7 +804,7 @@ export default function PartsDB() {
                             {sortOption === "ai-trend" && (
                               <div className="absolute top-2 left-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white px-2 py-1 rounded-full text-xs font-medium flex items-center">
                                 <TrendingUp className="h-3 w-3 mr-1" />
-                                {aiScore === null ? "미평가" : `기존 트렌드 ${Math.round(aiScore)}`}
+                                {aiScore === null ? "미평가" : `기술·가격 ${Math.round(aiScore)}`}
                               </div>
                             )}
 
@@ -872,7 +889,7 @@ export default function PartsDB() {
                                 {sortOption === "ai-trend" && (
                                   <div className="flex items-center mt-2">
                                     <Sparkles className="h-4 w-4 text-blue-400 mr-1" />
-                                    <span className="text-blue-400 text-sm">기존 AI 트렌드 점수: {aiScore === null ? "미평가" : Math.round(aiScore)}</span>
+                                    <span className="text-blue-400 text-sm">AI 기술·가격 균형 지표: {aiScore === null ? "미평가" : Math.round(aiScore)}</span>
                                   </div>
                                 )}
                               </div>

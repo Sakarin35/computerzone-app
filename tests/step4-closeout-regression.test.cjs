@@ -95,7 +95,7 @@ function quoteHandler(context){
 }
 test('견적 변경 후 이전 분석 응답이 새 상태를 덮어쓰지 않음 (취소 무시 응답 모의)',async()=>{
  const ref={current:null},state={},pending=[]
- const make=()=>quoteHandler({items:[{id:'1',category:'cpu',name:'CPU',price:10000,quantity:1,specs:'원문'}],totalPrice:10000,searchParams:new URLSearchParams('ramMin=32&ssdMin=1024'),analysisRequestRef:ref,categoryNames:{},setAnalysis:v=>state.analysis=v,setVerificationResult:v=>state.verification=v,setAnalysisError:v=>state.error=v,setIsAnalyzing:v=>state.loading=v,fetch:(_url,options)=>new Promise(resolve=>pending.push({resolve,options}))})
+ const make=()=>quoteHandler({user:null,systemSnapshot:null,savedOrigin:null,items:[{id:'1',category:'cpu',name:'CPU',price:10000,quantity:1,specs:'원문'}],totalPrice:10000,searchParams:new URLSearchParams('ramMin=32&ssdMin=1024'),analysisRequestRef:ref,categoryNames:{},setAnalysis:v=>state.analysis=v,setVerificationResult:v=>state.verification=v,setAnalysisError:v=>state.error=v,setIsAnalyzing:v=>state.loading=v,fetch:(_url,options)=>new Promise(resolve=>pending.push({resolve,options}))})
  const first=make()();const old=ref.current
  old.abort();ref.current=null // layout-effect cleanup on changed items
  const second=make()();assert.equal(pending[0].options.signal.aborted,true)

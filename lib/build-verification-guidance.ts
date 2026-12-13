@@ -14,6 +14,8 @@ export interface BuildNextSteps {
 }
 
 const knownChecks: Record<string,{title:string; action:string}> = {
+  'ram-separate-kit-validation': {title:'메모리 구매 구성',action:'별도로 구매한 메모리의 동일 규격 및 함께 장착했을 때의 동작을 확인하세요.'},
+  'ram-four-module-speed': {title:'메모리 4개 장착',action:'4개 장착 시 메인보드 지원 속도와 메모리 설정을 확인하세요.'},
   'gpu-case-thickness': {
     title:'그래픽카드 두께와 케이스 슬롯 공간',
     action:'그래픽카드의 점유 슬롯 수와 케이스의 확장 슬롯·내부 간섭 여부를 제품 상세 규격이나 조립 업체를 통해 확인하세요.',

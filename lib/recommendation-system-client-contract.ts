@@ -1,6 +1,7 @@
 /** Browser-only validation/projection for the private E1/E2 result. Never authorizes writes. */
 import {BUILD_SLOTS,type BuildSlot} from './component-categories'
 import {encodeRecommendationPlan,parseRecommendationPlan,planPolicy,type RecommendationPlan} from './recommendation-plan'
+import {validDocumentId} from './recommendation-v2-catalog'
 import {systemCalibration} from './recommendation-system-calibration'
 import {validateV2Build} from './recommendation-v2-client-contract'
 import type {runSystemRecommendation} from './recommendation-system-api'
@@ -21,11 +22,20 @@ const bool=(x:unknown)=>typeof x==='boolean'
 const samePlan=(x:unknown,p:RecommendationPlan)=>{const parsed=parseRecommendationPlan(x);return parsed.ok&&encodeRecommendationPlan(parsed.value)===encodeRecommendationPlan(p)}
 const sources=new Set(['openbenchmarking.org','www.pugetsystems.com','pugetsystems.com','opendata.blender.org'])
 export function safeBenchmarkUrl(x:unknown):x is string{try{if(!text(x))return false;const u=new URL(x);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&sources.has(u.hostname)}catch{return false}}
-function checkMeta(m:unknown,p:RecommendationPlan){return obj(m)&&m.policyVersion===systemCalibration(p).version&&m.datasetVersion==='cz-local-research-v1-20261212'&&m.providerCalls===0&&['searchNodes','profileRuns','catalogCount','heldListings','addedValues','selectedReads'].every(k=>int(m[k]))&&bool(m.searchLimited)}
+function validSelectionMeta(m:Record<string,unknown>){
+ if(m.hybridPolicy===undefined)return m.providerCalls===0&&m.selection===undefined
+ if(m.hybridPolicy!=='step7-hybrid-portfolio-v1'||m.promptVersion!=='step7-hybrid-selection-v4'||!int(m.candidateCount)||m.candidateCount>12)return false
+ if(m.selection===undefined)return m.providerCalls===0&&m.candidateCount===0
+ const s=m.selection;if(!obj(s)||!['rule-only','ai-selected','ai-fallback','single-candidate'].includes(String(s.status))||!text(s.selectedBuildId)||!strings(s.reasonCodes)||!strings(s.evidenceIds)||s.providerCalls!==m.providerCalls)return false
+ const called=s.status==='ai-selected'||s.status==='ai-fallback';if(m.providerCalls!==(called?1:0))return false
+ if(s.status==='ai-selected')return s.failure===null&&s.reasonCodes.length>0&&s.evidenceIds.length>0
+ return s.reasonCodes.length===0&&s.evidenceIds.length===0&&(s.status==='ai-fallback'?text(s.failure):s.failure===null)
+}
+function checkMeta(m:unknown,p:RecommendationPlan){return obj(m)&&m.policyVersion===systemCalibration(p).version&&m.datasetVersion==='cz-local-research-v1-20261212'&&validSelectionMeta(m)&&['searchNodes','profileRuns','catalogCount','heldListings','addedValues','selectedReads'].every(k=>int(m[k]))&&bool(m.searchLimited)}
 function checkRank(x:unknown,p:RecommendationPlan):x is SystemResult{
  if(!obj(x)||!validateV2Build(x.build,p)||!obj(x.build)||!Array.isArray(x.build.parts)||!obj(x.ram)||!obj(x.ssd)||!obj(x.utilityDimensions)||!obj(x.coreRatios)||!Array.isArray(x.coreEvidence)||!Array.isArray(x.supportQuality)||typeof x.utility!=='number'||!Number.isFinite(x.utility))return false
  const r=x.ram,s=x.ssd,parts=x.build.parts,mem=parts.find(t=>t.slot==='memory'),policy=planPolicy(p)
- if(!mem||!parts.every(t=>posInt(t.quantity)&&posInt(t.unitPrice)&&t.unitPrice*t.quantity===t.price&&(t.slot==='memory'||t.quantity===1)))return false
+ if(!mem||!parts.every(t=>validDocumentId(t.listingId)&&posInt(t.quantity)&&posInt(t.unitPrice)&&t.unitPrice*t.quantity===t.price&&(t.slot==='memory'||t.quantity===1)))return false
  if(![1,2,4].includes(Number(r.quantity))||r.quantity!==mem.quantity||r.unitPrice!==mem.unitPrice||r.totalPrice!==mem.price||!posInt(r.unitCapacityGb)||!posInt(r.unitModules)||r.unitCapacityGb%r.unitModules!==0||r.totalCapacityGb!==r.unitCapacityGb*mem.quantity||r.totalModules!==r.unitModules*mem.quantity||![2,4].includes(Number(r.totalModules))||r.singlePackage!==(r.quantity===1)||!posInt(r.totalCapacityGb)||r.totalCapacityGb<policy.minRamGB)return false
  const speed=r.speed
  if(!obj(speed)||!['advertisedMtS','cpuAdvertisedMtS','boardAdvertisedMtS','declaredCeilingMtS'].every(k=>nullableNumber(speed[k]))||speed.actualMtS!==null||!bool(speed.requiresProfileCheck)||speed.fourModuleDeratingUnverified!==(r.totalModules===4))return false
@@ -69,6 +79,7 @@ export function parseSystemClientResponse(
     !strings(raw.limitations)
   ) return null
 
+  if(obj(raw.meta)&&raw.meta.hybridPolicy!==undefined&&p.allocation.mode==='balanced'&&(raw.improved!==null||raw.tickets!==undefined))return null
   if(raw.tickets!==undefined&&(!obj(raw.tickets)||!opaqueTicket(raw.tickets.base)||(raw.improved===null?raw.tickets.improved!==null:!opaqueTicket(raw.tickets.improved))))return null
 
   const base = raw.base

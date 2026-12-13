@@ -37,7 +37,11 @@ test('프리셋과 RAM SSD 교체 후보도 후보 정책 적용',()=>{
 test('서버는 사용자 전달 screening 대신 Firestore 재조회한 canonical 대상으로 검증',()=>{
   assert.match(source('app/api/ai-recommend-with-tools/route.ts'),/nonCandidateSlots\(checked\.canonicalComponents\)/)
   assert.match(source('app/api/verify-recommendation/route.ts'),/nonCandidateSlots\(result\.canonicalComponents\)/)
-  assert.match(source('lib/server-build-verifier.ts'),/const data = snap\.data\(\)/)
+  const verifier=source('lib/server-build-verifier.ts')
+  assert.match(verifier,/await getDoc\(doc\(db,/)
+  assert.match(verifier,/await readCanonical\(ids\)/)
+  assert.match(verifier,/catalogScreening: asPlainRecord\(data.catalogScreening\)/)
+  assert.match(verifier,/canonical\[key\] = actual/)
 })
 test('직접 견적 API는 자동 추천 정책으로 막지 않고 충돌·미확인 엔진 유지',()=>{
   for(const rel of ['app/api/analyze-quote/route.ts','app/api/compatibility-check/route.ts']) {

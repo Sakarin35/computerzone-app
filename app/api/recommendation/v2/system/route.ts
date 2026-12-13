@@ -6,6 +6,7 @@ import {createRequestFlight} from '@/lib/recommendation-request-flight'
 import type {runSystemRecommendation} from '@/lib/recommendation-system-api'
 import {handleSystemRequest} from '@/lib/recommendation-system-api'
 import {openV2AdminReader} from '@/lib/recommendation-v2-admin-reader'
+import {approvedHybridProvider} from '@/lib/recommendation-hybrid-provider.server'
 import {createSystemTicketStore} from '@/lib/recommendation-system-replacement'
 import {V2AccessError} from '@/lib/recommendation-v2-service'
 export const runtime='nodejs'
@@ -27,13 +28,15 @@ export async function POST(request:Request){
  if(process.env.NODE_ENV!=='development'||process.env.COMPUTERZONE_V2_SYSTEM_RESEARCH!=='true'||process.env.COMPUTERZONE_V2_BENCHMARK_PROFILE!=='local-research-v1'||process.env.COMPUTERZONE_V2_LIVE_READS!=='true'||process.env.COMPUTERZONE_V2_PROJECT_ID!=='computerzone-176e4')return reply({kind:'error',code:'disabled',message:'비공개 통합 추천 시험이 활성화되지 않았습니다.'},503)
  if(!(process.env.COMPUTERZONE_V2_ALLOWED_UIDS??'').split(',').some(uid=>uid.trim()))return reply({kind:'error',code:'disabled',message:'연구용 추천 허용 UID 목록이 비어 있습니다. 서버의 COMPUTERZONE_V2_ALLOWED_UIDS 설정을 확인해 주세요.'},503)
  if(process.env.COMPUTERZONE_V2_PROJECT_ID!==process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID)return reply({kind:'error',code:'disabled',message:'서버와 Firebase 클라이언트의 프로젝트 ID 설정이 일치하지 않습니다.'},503)
+ const k=Number(process.env.COMPUTERZONE_HYBRID_K??8)
+ if(![4,6,8,12].includes(k))return reply({kind:'error',code:'disabled',message:'연구용 대표 후보 수 설정 오류입니다.'},503)
  let acquired=false
  const started=Date.now()
  // Only identical recommendation bodies with the same bearer token may share an ongoing response.
  // The original request still passes the full authentication/allowlist gate; no completed result is reused.
  const authorization=request.headers.get('authorization')
  try{
-  const result=await handleSystemRequest(request,{loadDataset,tickets,joinRecommendation:(body,run)=>{
+  const result=await handleSystemRequest(request,{loadDataset,tickets,hybrid:true,hybridProvider:approvedHybridProvider(),hybridCandidateCount:k,joinRecommendation:(body,run)=>{
    if(!authorization||authorization.length>8200)return run()
    const key=createHash('sha256').update(JSON.stringify([authorization,body])).digest('hex')
    return flights.run(key,run)

@@ -32,7 +32,7 @@ export function relativeEvidence(e:BenchmarkEvidence|null,ref:BenchmarkEvidence|
  return e.series.unit==='milliseconds'?ref.observation.score/e.observation.score:e.observation.score/ref.observation.score
 }
 export type SystemReferences={cpu:BenchmarkEvidence|null;vga:BenchmarkEvidence|null}
-export function rankSystemCandidates(candidates:readonly BuildCandidate[],plan:RecommendationPlan,catalog:BenchmarkCatalog,fixedRefs?:SystemReferences){
+export function rankSystemCandidates(candidates:readonly BuildCandidate[],plan:RecommendationPlan,catalog:BenchmarkCatalog,fixedRefs?:SystemReferences,hybrid=false){
  const policy=systemPolicy(plan),first=candidates[0]?.branch;if(!first)return []
  // Never compare unmeasured integrated graphics against discrete scores. Branch preference is retained from baseline.
  const group=candidates.filter(c=>c.branch===first),refs:{cpu:BenchmarkEvidence|null;vga:BenchmarkEvidence|null}={cpu:null,vga:null}
@@ -53,9 +53,10 @@ export function rankSystemCandidates(candidates:readonly BuildCandidate[],plan:R
   const checks=quality(p,c.branch,true),reviewedBoard=(checks.find(x=>x.id==='d6-board-power')?.status==='meets-policy'?1:0),reviewedCpu=(checks.find(x=>x.id==='d6-cpu-chipset')?.status==='meets-policy'?1:0)
   const boardValue=.22*cap(mb.memorySlots,4)+.23*cap(mb.m2Slots,2)+.12*cap(mb.mbUsbAPortsDeclared,6)+.08*cap(mb.mbSystemFanHeaders,3)+.20*reviewedBoard+.05*reviewedCpu+.10*(gpu?gpuLink!==null&&gpuDevice!==null?cap(gpuLink,gpuDevice):0:cap(mb.mbSataPorts,4))
   const grade=readPsuEfficiencyGrade(p.power).value,psuValue=.50*(grade?cap(PSU_GRADES.indexOf(grade)+1,4):0)+.25*cap(psu.psuWarrantyYears,7)+.25*cap(psu.psuDeclaredProtections?.length,6)
-  const watts=readCpuPower(p.cpu).watts,rating=readCoolerThermalRating(p.cooler).value,coolingValue=c.supportPolicy.cooling.reviewedRecommendation?1:pos(watts)&&pos(rating)?cap(rating/watts,1.25)*(c.supportPolicy.cooling.maximumKnown?1:.65):0
-  const caseValue=cap(box.caseIncludedFanCount,3)
-  const values={cpu:cap(cpuRatio,policy.cpuSaturation),gpu:gpuRatio!==null?cap(gpuRatio,policy.gpuSaturation):plan.workload==='cpu-rendering'?cap(gpu?.vramGb,4):0,ram:ramValue,ssd:ssdValue,board:boardValue,psu:psuValue,cooler:coolingValue,case:caseValue}
+  const watts=readCpuPower(p.cpu).watts,rating=readCoolerThermalRating(p.cooler).value,coolingValue=c.supportPolicy.cooling.reviewedRecommendation?1:pos(watts)&&pos(rating)?cap(rating/watts,hybrid?2:1.25)*(c.supportPolicy.cooling.maximumKnown?1:.65):0
+  const caseValue=hybrid&&gpu? .7*cap(box.caseIncludedFanCount,3)+.3*(pos(box.maxGpuLengthMm)&&pos(gpu.gpuLengthMm)?cap(box.maxGpuLengthMm-gpu.gpuLengthMm,30):0):cap(box.caseIncludedFanCount,3)
+  const qualityPsu=hybrid?.8*psuValue+.2*(pos(psu.psu12vRatedW)||psu.psu12vRailMode==='single'&&pos(psu.psu12vAmps)?1:0):psuValue
+  const values={cpu:cap(cpuRatio,policy.cpuSaturation),gpu:gpuRatio!==null?cap(gpuRatio,policy.gpuSaturation):plan.workload==='cpu-rendering'?cap(gpu?.vramGb,4):0,ram:ramValue,ssd:ssdValue,board:boardValue,psu:qualityPsu,cooler:coolingValue,case:caseValue}
   const weights={...policy.importance,gpu:c.branch==='integrated'?0:policy.importance.gpu,board:policy.boardWeight,psu:policy.psuWeight,cooler:policy.coolerWeight,case:policy.caseWeight}
   const keys=Object.keys(values) as (keyof typeof values)[],benefit=keys.reduce((s,k)=>s+values[k]*weights[k],0)/keys.reduce((s,k)=>s+weights[k],0)
   const utility=benefit-policy.costPenalty*c.cost.total/plan.maxBudget
