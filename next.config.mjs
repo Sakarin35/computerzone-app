@@ -2,6 +2,12 @@
 const nextConfig = {
   reactStrictMode: true,
   output: 'standalone',
+  async redirects() {
+    return [
+      { source: '/recommend-survey/v2', destination: '/recommend-survey', permanent: false },
+      { source: '/recommend-result/v2', destination: '/recommend-result', permanent: false },
+    ];
+  },
   images: {
     // img.danawa.com 도메인에서 오는 이미지를 허용
     domains: ['img.danawa.com'],

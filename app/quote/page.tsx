@@ -34,7 +34,8 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
-import Image from "next/image"
+import {PremiumLoading} from "@/components/premium-loading"
+import { ProductImage } from "@/components/product-image"
 import { summarizeBuildVerification, BUILD_ASSEMBLY_NOTICE } from "@/lib/build-verification-presentation"
 import { VerificationNextSteps } from "@/components/verification-next-steps"
 import { makeBuildExperimentRecord, downloadBuildExperimentRecord } from "@/lib/build-experiment-export"
@@ -993,18 +994,7 @@ function QuotePageContent() {
                 <div className="col-span-5 flex items-center space-x-3">
                   {item.image && (
                     <div className="w-12 h-12 relative flex-shrink-0">
-                      <Image
-                        src={optimizeImageUrl(item.image, 48) || "/placeholder.svg"}
-                        alt={item.name}
-                        width={48}
-                        height={48}
-                        className="object-contain rounded"
-                        loading="lazy"
-                        onError={(e) => {
-                          const target = e.target as HTMLImageElement
-                          target.src = "/placeholder.svg"
-                        }}
-                      />
+                      <ProductImage src={optimizeImageUrl(item.image, 48)} alt={item.name} className="w-12 h-12 object-contain rounded"/>
                     </div>
                   )}
                   <span>{getDisplayNameFromModelId(item.name)}</span>
@@ -1429,7 +1419,7 @@ function QuotePageContent() {
 }
 export default function QuotePage() {
   return (
-    <Suspense fallback={<div className="p-6">견적 페이지를 불러오는 중...</div>}>
+    <Suspense fallback={<PremiumLoading message="견적서 확인 중…"/>}>
       <QuotePageContent />
     </Suspense>
   )

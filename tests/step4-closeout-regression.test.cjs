@@ -58,7 +58,7 @@ test('동일 경고 제목·본문 또는 빈 설명은 한 번만, 다른 설�
  assert.equal(distinctIssueDescription('확인 필요',''),null)
  assert.equal(distinctIssueDescription('확인 필요',undefined),null)
  assert.equal(distinctIssueDescription('확인 필요','독립 케이블을 확인하세요'),'독립 케이블을 확인하세요')
- const ui=source('app/recommend-result/page.tsx')
+ const ui=source('legacy/recommendation/recommend-result-page.tsx')
  for(const key of ['issue','warning','info'])assert.ok(ui.includes(`distinctIssueDescription(${key}.title, ${key}.description)`))
 })
 test('GPU 권장 PSU 충족은 해당 검사 범위의 pass일 뿐 전체 전력 검증 아님; 부족 fail, 누락 unverified',()=>{
@@ -78,7 +78,7 @@ test('실제 예산 정책: mid-b 2243560 거부, 1960110 허용; 폴백은 원�
  assert.match(code,/matchComponentsFromPreset\(preset, firebaseData, size, fallbackBudget, purpose\)[\s\S]*?validateRecommendedBuild\(components, budget,/)
 })
 test('견적서 이동·재검증의 용량 조건 및 원문 specs 보존',()=>{
- const rec=source('app/recommend-result/page.tsx'),quote=source('app/quote/page.tsx')
+ const rec=source('legacy/recommendation/recommend-result-page.tsx'),quote=source('app/quote/page.tsx')
  assert.match(rec,/source=recommend[^`]*&ramMin=\$\{encodeURIComponent\(ramMin\)\}&ssdMin=\$\{encodeURIComponent\(ssdMin\)\}/)
  assert.match(rec,/specs: component!\.specs \|\| ""/)
  assert.match(quote,/specs: item\.specs \|\| ""/)
@@ -115,7 +115,7 @@ test('동일 서버 응답의 검사 ID를 기준으로 전문가 분석을 만�
  assert.deepEqual(result.info.map(x=>x.id),['check:gpu-case-thickness','check:gpu-psu-connectors','unknown:1'])
  const fail=getVerificationIssueView({status:'fail',compatibility:{status:'fail',checks:[{id:'cpu-mb-socket',status:'fail',detail:'소켓 불일치'}]},errors:['소켓 불일치'],dbChecks:[{match:false,category:'cpu',reason:'가격 불일치'}]})
  assert.equal(fail.issues.length,2);assert.equal(fail.isCompatible,false)
- const rec=source('app/recommend-result/page.tsx')
+ const rec=source('legacy/recommendation/recommend-result-page.tsx')
  assert.match(rec,/verification \? getVerificationIssueView\(verification\) : null/)
  assert.doesNotMatch(rec,/fetch\("\/api\/compatibility-check"/)
  assert.match(rec,/const renewed = await verifyWithDatabase\(actualComponents\)/)

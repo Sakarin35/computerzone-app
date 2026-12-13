@@ -3,7 +3,9 @@
 import type React from "react"
 import { useState, useEffect, useMemo, useCallback } from "react"
 import { useRouter } from "next/navigation"
-import Image from "next/image"
+import { PremiumLoading } from "@/components/premium-loading"
+import { ProductImage } from "@/components/product-image"
+import { compareStoredTrend, storedTrendScore } from "@/lib/product-trend-display"
 import { Card, CardContent } from "@/components/ui/card"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Button } from "@/components/ui/button"
@@ -15,7 +17,6 @@ import {
   CheckCircle,
   Sparkles,
   TrendingUp,
-  RefreshCw,
   Target,
 } from "lucide-react"
 import {
@@ -30,7 +31,6 @@ import PartsFilter, { type FilterState } from "@/components/parts-filter"
 import { generateFiltersFromComponents, applyFilters } from "@/lib/filter-utils"
 import { calculatePopularityScore } from "@/lib/popularity-utils"
 import { rankComponentsForRecommendation } from "@/lib/recommendation-ranking"
-import { checkAIScoreStatus } from "@/lib/ai-trend-manager"
 import {
   Pagination,
   PaginationContent,
@@ -42,9 +42,7 @@ import {
 } from "@/components/ui/pagination"
 import { componentNames, componentOrder, type ComponentType } from "@/app/data/components"
 import { useAuthState } from "react-firebase-hooks/auth"
-import { auth, db } from "@/lib/firebase"
-import { collection, getDocs } from "firebase/firestore"
-import { Badge } from "@/components/ui/badge"
+import { auth } from "@/lib/firebase"
 
 const ITEMS_PER_PAGE = 20
 
@@ -190,7 +188,7 @@ function mapFirebaseCategoryToComponentType(firebaseCategory: string): Component
 
 export default function PartsDB() {
   const router = useRouter()
-  const [user] = useAuthState(auth)
+  const [user, authLoading] = useAuthState(auth)
   const [selectedType, setSelectedType] = useState<string>("")
   const [components, setComponents] = useState<Record<string, FirebaseComponentData[]>>({})
   const [currentComponents, setCurrentComponents] = useState<FirebaseComponentData[]>([])
@@ -198,12 +196,10 @@ export default function PartsDB() {
   const [searchQuery, setSearchQuery] = useState("")
   const [categories, setCategories] = useState<string[]>([])
   const [sortOption, setSortOption] = useState<
-    "recommend" | "price-asc" | "price-desc" | "popularity" | "ai-trend" | "priority" | "rating"
+    "recommend" | "price-asc" | "price-desc" | "popularity" | "ai-trend"
   >(
     "recommend",
   )
-  // pc_ratings 기반 부품별 평균 점수 (부품명 → 평균 totalScore)
-  const [ratingScores, setRatingScores] = useState<Record<string, number>>({})
   const [error, setError] = useState<string | null>(null)
   const [filters, setFilters] = useState<FilterState>({})
   const [availableFilters, setAvailableFilters] = useState<any[]>([])
@@ -212,15 +208,6 @@ export default function PartsDB() {
   const [currentPage, setCurrentPage] = useState(1)
   const [hoveredComponent, setHoveredComponent] = useState<string | null>(null)
   const [addedComponents, setAddedComponents] = useState<Set<string>>(new Set()) // 담기된 제품 추적
-  const [aiTrendLoading, setAiTrendLoading] = useState(false)
-  const [aiTrendData, setAiTrendData] = useState<any>(null)
-  const [aiTrendSorting, setAiTrendSorting] = useState(false)
-  const [aiTrendSorted, setAiTrendSorted] = useState<Record<string, boolean>>({})
-
-  // 우선순위 업데이트 관련 상태
-  const [priorityUpdating, setPriorityUpdating] = useState(false)
-  const [priorityUpdated, setPriorityUpdated] = useState<Record<string, boolean>>({})
-
   // 견적 진행상황 상태
   const [quoteProgress, setQuoteProgress] = useState<QuoteProgress>({
     selectedComponents: {},
@@ -233,7 +220,7 @@ export default function PartsDB() {
     const progress = loadQuoteProgress(user?.uid)
     if (progress) {
       console.log(`🔄 [부품DB] 견적 진행상황 업데이트 [${user?.uid || "guest"}]:`, progress)
-      setQuoteProgress(progress)
+      setQuoteProgress(prev => JSON.stringify(prev) === JSON.stringify(progress) ? prev : progress)
     } else {
       // 빈 상태로 초기화
       setQuoteProgress({
@@ -275,18 +262,19 @@ export default function PartsDB() {
     window.addEventListener("quoteProgressUpdated", handleQuoteUpdate as EventListener)
     window.addEventListener("storage", handleStorageChange)
 
-    // 주기적으로 상태 확인 (fallback)
-    const interval = setInterval(updateQuoteProgress, 1000)
+    // Same-tab changes dispatch quoteProgressUpdated. On return to the tab, re-read once.
+    window.addEventListener("focus", updateQuoteProgress)
 
     return () => {
       window.removeEventListener("quoteProgressUpdated", handleQuoteUpdate as EventListener)
       window.removeEventListener("storage", handleStorageChange)
-      clearInterval(interval)
+      window.removeEventListener("focus", updateQuoteProgress)
     }
   }, [updateQuoteProgress, user?.uid])
 
   // 모든 컴포넌트 로드 함수 (강화된 캐시 적용)
   const loadAllComponents = async () => {
+    const requestedUid=auth.currentUser?.uid
     try {
       setLoading(true)
       setError(null)
@@ -295,6 +283,7 @@ export default function PartsDB() {
       const startTime = performance.now()
       console.log("🚀 강화된 캐시 시스템으로 fetchComponents 호출...")
       const data = selectCatalogByCategory(await fetchComponents())
+      if(auth.currentUser?.uid!==requestedUid)return
       const loadTime = performance.now() - startTime
       setPerformanceInfo(`로딩 시간: ${loadTime.toFixed(2)}ms`)
       console.log("📦 로드된 카테고리들:", Object.keys(data))
@@ -331,8 +320,10 @@ export default function PartsDB() {
 
   // Fetch all component categories
   useEffect(() => {
+    if(authLoading)return
+    if(process.env.NODE_ENV==="development"&&process.env.NEXT_PUBLIC_COMPUTERZONE_SHARED_CATALOG==="true"&&!user){setComponents({});setCategories([]);setCurrentComponents([]);setSelectedType("");setLoading(false);return}
     loadAllComponents()
-  }, [])
+  }, [authLoading,user?.uid])
 
   // Fetch components for selected category (강화된 캐시 적용)
   useEffect(() => {
@@ -390,68 +381,6 @@ export default function PartsDB() {
     setCurrentPage(1)
   }, [selectedType, filters, searchQuery])
 
-  // pc_ratings에서 부품별 평균 점수 로드 (추천도순 정렬용)
-  useEffect(() => {
-    const loadRatingScores = async () => {
-      try {
-        const snap = await getDocs(collection(db, "pc_ratings"))
-        // 부품명 → [totalScore] 누적
-        const scoreMap: Record<string, number[]> = {}
-        snap.forEach((doc) => {
-          const data = doc.data()
-          const scores: Record<string, number> = data.scores || {}
-          const totalScore: number = data.totalScore ?? Object.values(scores).reduce((s, v) => s + v, 0)
-          const components: Record<string, string> = data.pcConfig?.components || {}
-          Object.values(components).forEach((partName) => {
-            if (!partName) return
-            if (!scoreMap[partName]) scoreMap[partName] = []
-            scoreMap[partName].push(totalScore)
-          })
-        })
-        // 평균 계산
-        const avgMap: Record<string, number> = {}
-        Object.entries(scoreMap).forEach(([name, scores]) => {
-          avgMap[name] = scores.reduce((a, b) => a + b, 0) / scores.length
-        })
-        setRatingScores(avgMap)
-      } catch (e) {
-        console.error("pc_ratings 로드 실패:", e)
-      }
-    }
-    loadRatingScores()
-  }, [])
-
-  // AI 트렌드 데이터 로드
-  useEffect(() => {
-    const loadAITrendData = async () => {
-      if (sortOption === "ai-trend" && selectedType) {
-        setAiTrendLoading(true)
-        try {
-          console.log(`🤖 저장된 AI 점수로 정렬: ${selectedType}`)
-
-          // AI 점수 상태 확인 - 인수 없이 호출
-          const scoreStatus = await checkAIScoreStatus()
-          console.log(`📊 AI 점수 상태:`, scoreStatus)
-
-          if (scoreStatus.scoredComponents === 0) {
-            console.warn("⚠️ AI 점수가 없습니다. 관리자 페이지에서 업데이트하세요.")
-          }
-
-          setAiTrendData({
-            status: scoreStatus,
-            using_stored_scores: true,
-          })
-        } catch (error) {
-          console.error("AI 점수 상태 확인 실패:", error)
-        } finally {
-          setAiTrendLoading(false)
-        }
-      }
-    }
-
-    loadAITrendData()
-  }, [sortOption, selectedType])
-
   // 추천순은 카테고리 전체 데이터를 기준으로 계산해 검색·필터 변경 시에도 순위를 유지합니다.
   // Firestore 점수 업데이트나 AI API 호출 없이 현재 불러온 데이터만 사용합니다.
   const recommendationResults = useMemo(
@@ -490,28 +419,11 @@ export default function PartsDB() {
           (recommendationRankById.get(b.id)?.rank ?? Number.MAX_SAFE_INTEGER),
         )
         break
-      case "priority":
-        // 우선순위로 정렬 (낮은 숫자 = 높은 우선순위)
-        filtered.sort((a, b) => (a.priority || 999999) - (b.priority || 999999))
-        break
       case "ai-trend":
-        // 저장된 AI 점수로 정렬 (Firebase 요청 최소화)
-        filtered.sort((a, b) => {
-          const scoreA = a.ai_trend_score || 0
-          const scoreB = b.ai_trend_score || 0
-          return scoreB - scoreA
-        })
+        filtered.sort(compareStoredTrend)
         break
       case "popularity":
         filtered.sort((a, b) => calculatePopularityScore(b) - calculatePopularityScore(a))
-        break
-      case "rating":
-        // pc_ratings 평균 점수 내림차순 — 평가 없는 부품은 뒤로
-        filtered.sort((a, b) => {
-          const scoreA = ratingScores[a.name] ?? -1
-          const scoreB = ratingScores[b.name] ?? -1
-          return scoreB - scoreA
-        })
         break
       case "price-asc":
         filtered.sort((a, b) => (a.price || 0) - (b.price || 0))
@@ -522,7 +434,7 @@ export default function PartsDB() {
     }
 
     return filtered
-  }, [currentComponents, searchQuery, sortOption, filters, selectedType, aiTrendData, ratingScores, recommendationRankById])
+  }, [currentComponents, searchQuery, sortOption, filters, selectedType, recommendationRankById])
 
   // 페이지네이션 계산
   const totalPages = Math.ceil(filteredComponents.length / ITEMS_PER_PAGE)
@@ -649,9 +561,10 @@ export default function PartsDB() {
 
   // Handle sort option change
   const handleSortChange = (
-    option: "recommend" | "price-asc" | "price-desc" | "popularity" | "ai-trend" | "priority" | "rating",
+    option: "recommend" | "price-asc" | "price-desc" | "popularity" | "ai-trend",
   ) => {
     setSortOption(option)
+    setCurrentPage(1)
   }
 
   // 페이지 변경 핸들러
@@ -714,130 +627,8 @@ export default function PartsDB() {
   // 선택된 컴포넌트 개수
   const selectedCount = Object.keys(quoteProgress.selectedComponents).length
 
-  // AI 트렌드 정렬 실행
-  const handleAITrendSort = async () => {
-    if (!selectedType || aiTrendSorting) return
-
-    setAiTrendSorting(true)
-
-    try {
-      console.log(`🤖 ${selectedType} AI 트렌드 정렬 시작...`)
-
-      const response = await fetch("/api/ai-scores/update-category", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ category: selectedType }),
-      })
-
-      const result = await response.json()
-
-      if (result.success) {
-        console.log(`✅ AI 트렌드 정렬 완료:`, result)
-
-        // 정렬 완료 표시
-        setAiTrendSorted((prev) => ({
-          ...prev,
-          [selectedType]: true,
-        }))
-
-        // 데이터 새로고침
-        const categoryComponents = selectCatalogItems(await fetchComponentsByCategory(selectedType))
-        setCurrentComponents(categoryComponents)
-
-        // 자동으로 AI 트렌드 정렬로 변경
-        setSortOption("ai-trend")
-
-        alert(
-          `${selectedType} 카테고리의 AI 트렌드 정렬이 완료되었습니다!\n${result.updated}개 부품이 업데이트되었습니다.`,
-        )
-      } else {
-        console.error("AI 트렌드 정렬 실패:", result)
-        alert("AI 트렌드 정렬에 실패했습니다: " + result.message)
-      }
-    } catch (error) {
-      console.error("AI 트렌드 정렬 오류:", error)
-      alert("AI 트렌드 정렬 중 오류가 발생했습니다")
-    } finally {
-      setAiTrendSorting(false)
-    }
-  }
-
-  // 우선순위 업데이트 실행
-  const handlePriorityUpdate = async (updateType: "all" | "category") => {
-    if (priorityUpdating) return
-
-    setPriorityUpdating(true)
-
-    try {
-      console.log(`🎯 우선순위 업데이트 시작: ${updateType}`)
-
-      const response = await fetch("/api/update-priority", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          action: updateType,
-          category: updateType === "category" ? selectedType : undefined,
-        }),
-      })
-
-      const result = await response.json()
-
-      if (result.success) {
-        console.log(`✅ 우선순위 업데이트 완료:`, result)
-
-        // 업데이트 완료 표시
-        if (updateType === "all") {
-          setPriorityUpdated((prev) => {
-            const updated = { ...prev }
-            categories.forEach((cat) => (updated[cat] = true))
-            return updated
-          })
-        } else {
-          setPriorityUpdated((prev) => ({
-            ...prev,
-            [selectedType]: true,
-          }))
-        }
-
-        // 데이터 새로고침
-        const categoryComponents = selectCatalogItems(await fetchComponentsByCategory(selectedType))
-        setCurrentComponents(categoryComponents)
-
-        // 자동으로 우선순위 정렬로 변경
-        setSortOption("priority")
-
-        alert(
-          updateType === "all"
-            ? `전체 ${result.updatedCount}개 부품의 우선순위가 업데이트되었습니다!`
-            : `${selectedType} 카테고리의 ${result.updatedCount}개 부품 우선순위가 업데이트되었습니다!`,
-        )
-      } else {
-        console.error("우선순위 업데이트 실패:", result)
-        alert("우선순위 업데이트에 실패했습니다: " + result.message)
-      }
-    } catch (error) {
-      console.error("우선순위 업데이트 오류:", error)
-      alert("우선순위 업데이트 중 오류가 발생했습니다")
-    } finally {
-      setPriorityUpdating(false)
-    }
-  }
-
-  if (loading && categories.length === 0) {
-    return (
-      <div className="min-h-screen bg-black text-white flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-32 w-32 border-t-2 border-b-2 border-white mx-auto mb-4"></div>
-          <p className="text-xl mb-2">{loadingStage || "Firebase에서 부품 데이터 로딩 중..."}</p>
-          <p className="text-gray-400">강화된 캐시 시스템 (메모리 + 스토리지)</p>
-          {performanceInfo && <p className="text-blue-400 mt-2">{performanceInfo}</p>}
-        </div>
-      </div>
-    )
+  if (authLoading || loading) {
+    return <PremiumLoading message={loadingStage || "부품 데이터 확인 중…"}/>
   }
 
   return (
@@ -900,10 +691,8 @@ export default function PartsDB() {
                 onChange={(e) => handleSortChange(e.target.value as any)}
                 className="bg-gray-800 text-white border border-gray-700 rounded px-2 py-1 text-sm"
               >
-                <option value="recommend">추천순</option>
-                <option value="priority">스마트 밸런스순</option>
+                <option value="recommend">추천순 (가격·규격)</option>
                 <option value="ai-trend">AI 기술 트렌드순</option>
-                <option value="rating">실사용자 평점순</option>
                 <option value="price-asc">가격 낮은순</option>
                 <option value="price-desc">가격 높은순</option>
               </select>
@@ -917,8 +706,13 @@ export default function PartsDB() {
 
         {sortOption === "recommend" && (
           <p className="text-xs text-gray-400 -mt-5 mb-6 leading-relaxed">
-            판매량 기준이 아닌 추천순입니다. 부품 유형을 먼저 확인하고, CPU·GPU는 성능 대비 가격,
-            메모리·SSD는 용량 대비 가격 등을 비교합니다. 정보가 부족한 제품은 뒤에 표시됩니다.
+            기존 가격·규격 기반 참고 순위입니다. CPU·GPU는 기존 내장 성능표를 사용하므로 최신 D9 연구 벤치마크와는 다릅니다. 판매량이나 실제 품질 순위가 아닙니다.
+          </p>
+        )}
+
+        {sortOption === "ai-trend" && (
+          <p className="text-xs text-gray-400 -mt-5 mb-6 leading-relaxed">
+            기존 저장 기술 트렌드 점수 기준입니다. 성능·가성비·판매량 순위가 아니며, 점수가 없거나 유효 범위 밖이면 미평가로 표시합니다. 정렬만으로 점수를 새로 계산하거나 DB에 쓰지 않습니다.
           </p>
         )}
 
@@ -940,16 +734,6 @@ export default function PartsDB() {
 
         {/* Main content */}
         <div className="relative">
-          {/* Loading indicator */}
-          {loading && (
-            <div className="flex justify-center items-center py-12">
-              <div className="text-center">
-                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-white mx-auto mb-4"></div>
-                <p className="text-gray-400">{loadingStage}</p>
-              </div>
-            </div>
-          )}
-
           {/* Component list - 3열 그리드, 고정 크기 */}
           {!loading && (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 mb-8">
@@ -959,8 +743,7 @@ export default function PartsDB() {
                   const isSelected =
                     quoteProgress.selectedComponents[mapFirebaseCategoryToComponentType(selectedType)]?.id ===
                     component.id
-                  const aiScore = sortOption === "ai-trend" ? component.ai_trend_score || 0 : 0
-                  const priority = component.priority || 999999
+                  const aiScore = sortOption === "ai-trend" ? storedTrendScore(component.ai_trend_score) : null
                   const recommendation = sortOption === "recommend" ? recommendationRankById.get(component.id) : undefined
 
                   return (
@@ -978,17 +761,10 @@ export default function PartsDB() {
                             onMouseEnter={() => setHoveredComponent(component.id)}
                             onMouseLeave={() => setHoveredComponent(null)}
                           >
-                            <Image
+                            <ProductImage
                               src={component.image || "/placeholder.svg"}
                               alt={component.name || "부품 이미지"}
-                              width={300}
-                              height={300}
                               className="object-contain w-full h-full"
-                              loading="lazy"
-                              onError={(e) => {
-                                const target = e.target as HTMLImageElement
-                                target.src = "/placeholder.svg"
-                              }}
                             />
 
                             {/* 추천순: 검증 가능한 후보만 순위 배지를 표시합니다. */}
@@ -1007,18 +783,11 @@ export default function PartsDB() {
                               </div>
                             )}
 
-                            {/* 우선순위 배지 */}
-                            {sortOption === "priority" && priority < 999999 && (
-                              <div className="absolute top-2 left-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white px-2 py-1 rounded-full text-xs font-medium flex items-center">
-                                <Target className="h-3 w-3 mr-1" />#{priority}
-                              </div>
-                            )}
-
                             {/* AI 트렌드 점수 배지 */}
-                            {sortOption === "ai-trend" && aiScore > 100 && (
+                            {sortOption === "ai-trend" && (
                               <div className="absolute top-2 left-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white px-2 py-1 rounded-full text-xs font-medium flex items-center">
                                 <TrendingUp className="h-3 w-3 mr-1" />
-                                트렌드 {Math.round(aiScore)}
+                                {aiScore === null ? "미평가" : `기존 트렌드 ${Math.round(aiScore)}`}
                               </div>
                             )}
 
@@ -1100,16 +869,10 @@ export default function PartsDB() {
                                     <span>{recommendation.reasons.join(" · ")}</span>
                                   </div>
                                 )}
-                                {sortOption === "priority" && priority < 999999 && (
-                                  <div className="flex items-center mt-2">
-                                    <Target className="h-4 w-4 text-purple-400 mr-1" />
-                                    <span className="text-purple-400 text-sm">우선순위: #{priority}</span>
-                                  </div>
-                                )}
-                                {sortOption === "ai-trend" && aiScore > 0 && (
+                                {sortOption === "ai-trend" && (
                                   <div className="flex items-center mt-2">
                                     <Sparkles className="h-4 w-4 text-blue-400 mr-1" />
-                                    <span className="text-blue-400 text-sm">AI 트렌드 점수: {Math.round(aiScore)}</span>
+                                    <span className="text-blue-400 text-sm">기존 AI 트렌드 점수: {aiScore === null ? "미평가" : Math.round(aiScore)}</span>
                                   </div>
                                 )}
                               </div>
@@ -1272,11 +1035,9 @@ export default function PartsDB() {
                         {selected && (
                           <>
                             <div className="w-8 h-8 relative flex-shrink-0">
-                              <Image
+                              <ProductImage
                                 src={selected.image || "/placeholder.svg"}
                                 alt={selected.name || ""}
-                                width={32}
-                                height={32}
                                 className="object-contain w-full h-full rounded"
                               />
                             </div>

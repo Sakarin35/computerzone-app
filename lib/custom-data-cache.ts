@@ -149,6 +149,7 @@ class CustomPerformanceTracker {
 
 // 🚀 캐시가 적용된 fetchCustomComponentData
 export async function fetchCustomComponentDataWithCache(): Promise<Record<ComponentType, ComponentOption[]>> {
+  if(typeof window!=="undefined"&&process.env.NODE_ENV==="development"&&process.env.NEXT_PUBLIC_COMPUTERZONE_SHARED_CATALOG==="true")return originalFetchCustomComponentData()
   const cacheKey = "custom_components"
   const performanceLabel = "fetchCustomComponents"
 

@@ -32,15 +32,16 @@ export default function CacheStatsPage() {
     }
   }, [autoRefresh])
 
-  const handleReset = () => {
+  const handleReset = async () => {
     if (confirm("캐싱 통계와 캐시 데이터를 모두 초기화하시겠습니까?")) {
       cacheMonitor.reset()
       cacheMonitor.saveStats()
 
       clearEnhancedCache()
+      if(process.env.NODE_ENV==="development"&&process.env.NEXT_PUBLIC_COMPUTERZONE_SHARED_CATALOG==="true")(await import("@/lib/shared-product-browser")).clearSharedBrowserProducts()
 
       refreshStats()
-      alert("캐시와 통계가 모두 초기화되었습니다.")
+      alert("브라우저 캐시와 통계가 초기화되었습니다. 서버 상품 캐시는 별도로 관리됩니다.")
     }
   }
 
@@ -117,7 +118,7 @@ export default function CacheStatsPage() {
 
               <div>
                 <div className="flex justify-between mb-2">
-                  <span className="text-lg font-semibold text-white">Level 2 (localStorage)</span>
+                  <span className="text-lg font-semibold text-white">Level 2 (LocalStorage / 서버 파일)</span>
                   <span className="text-xl font-bold text-orange-400">{stats.cacheHitRates.level2.rate}</span>
                 </div>
                 <div className="w-full bg-gray-700 rounded-full h-4">
@@ -131,7 +132,7 @@ export default function CacheStatsPage() {
 
               <div>
                 <div className="flex justify-between mb-2">
-                  <span className="text-lg font-semibold text-white">Level 3 (Firebase 조회)</span>
+                  <span className="text-lg font-semibold text-white">Level 3 (Firestore 조회 요청)</span>
                   <span className="text-xl font-bold text-red-400">{stats.cacheHitRates.level3.rate}</span>
                 </div>
                 <div className="w-full bg-gray-700 rounded-full h-4">

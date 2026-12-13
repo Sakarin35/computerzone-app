@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { db } from '../../../lib/firebase'
 import { doc, getDoc } from 'firebase/firestore'
+import {PremiumLoading} from "@/components/premium-loading"
 import { Button } from '@/components/ui/button'
 
 interface QuoteItem {
@@ -40,7 +41,7 @@ export default function SharedQuotePage() {
   }, [id])
 
   if (loading) {
-    return <div>Loading...</div>
+    return <PremiumLoading message="공유 견적 확인 중…"/>
   }
 
   if (!quote) {

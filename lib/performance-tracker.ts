@@ -35,16 +35,9 @@ export interface PerformanceStats {
 
 class PerformanceTracker {
   private metrics: PerformanceMetric[] = []
-  private saveInterval: NodeJS.Timeout | null = null
-  private readonly SAVE_INTERVAL = 60000 // 1분마다 Firebase에 저장
-  private readonly MAX_METRICS_IN_MEMORY = 1000 // 메모리에 최대 1000개까지만 보관
+  private readonly MAX_METRICS_IN_MEMORY = 1000
 
-  constructor() {
-    // 브라우저 환경에서만 자동 저장 시작
-    if (typeof window !== "undefined") {
-      this.startAutoSave()
-    }
-  }
+  // No periodic or unload DB writes. Research measurements remain local by default.
 
   // 요청 추적 시작
   startTracking(endpoint: string, category?: string) {
@@ -70,8 +63,8 @@ class PerformanceTracker {
       cacheLevel,
       responseTime,
       success,
-      category: tracking.category,
-      itemCount,
+      ...(tracking.category === undefined ? {} : { category: tracking.category }),
+      ...(itemCount === undefined ? {} : { itemCount }),
     }
 
     this.metrics.push(metric)
@@ -146,14 +139,14 @@ class PerformanceTracker {
           level3: avgLevel3,
         },
       },
-      firebaseQueries: level3Hits, // Level 3 = Firebase 직접 조회
+      firebaseQueries: level3Hits, // Logical requests classified L3; not billed document reads
       period,
     }
   }
 
   // Firebase에 메트릭 저장
-  async saveToFirebase() {
-    if (typeof window === "undefined" || this.metrics.length === 0) return
+  async saveToFirebase(): Promise<boolean> {
+    if (!(process.env.NEXT_PUBLIC_COMPUTERZONE_METRICS_UPLOAD === "true") || typeof window === "undefined" || this.metrics.length === 0) return false
 
     try {
       const stats = this.getStats()
@@ -166,8 +159,10 @@ class PerformanceTracker {
       })
 
       console.log(`[Performance] Saved ${this.metrics.length} metrics to Firebase`)
+      return true
     } catch (error) {
       console.error("[Performance] Failed to save metrics:", error)
+      return false
     }
   }
 
@@ -186,28 +181,6 @@ class PerformanceTracker {
     } catch (error) {
       console.error("[Performance] Failed to load historical stats:", error)
       return []
-    }
-  }
-
-  // 자동 저장 시작
-  private startAutoSave() {
-    if (this.saveInterval) return
-
-    this.saveInterval = setInterval(() => {
-      this.saveToFirebase()
-    }, this.SAVE_INTERVAL)
-
-    // 페이지 언로드 시 저장
-    window.addEventListener("beforeunload", () => {
-      this.saveToFirebase()
-    })
-  }
-
-  // 자동 저장 중지
-  stopAutoSave() {
-    if (this.saveInterval) {
-      clearInterval(this.saveInterval)
-      this.saveInterval = null
     }
   }
 

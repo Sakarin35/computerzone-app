@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
+import {PremiumLoading} from "@/components/premium-loading"
 import { Button } from "@/components/ui/button"
 import { auth, db } from "../../lib/firebase"
 import { collection, query, where, getDocs, deleteDoc, doc, type Timestamp } from "firebase/firestore"
@@ -35,7 +36,7 @@ interface SavedQuote {
 }
 
 export default function SavedQuotes() {
-  const [user] = useAuthState(auth)
+  const [user, authLoading] = useAuthState(auth)
   const [quotes, setQuotes] = useState<SavedQuote[]>([])
   const [loading, setLoading] = useState(true)
   const [selectedQuotes, setSelectedQuotes] = useState<string[]>([])
@@ -117,10 +118,12 @@ export default function SavedQuotes() {
     }
   }
 
+  if (authLoading) return <PremiumLoading message="로그인 상태 확인 중…"/>
   if (!user) {
     return <div className="text-center mt-8">로그인이 필요합니다.</div>
   }
 
+  if (loading) return <PremiumLoading message="저장된 견적 확인 중…"/>
   return (
     <div className="min-h-screen bg-black text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">

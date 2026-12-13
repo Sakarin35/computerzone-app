@@ -44,7 +44,7 @@ export interface FirebaseComponentData
   category?: string
   url?: string
   createdAt?: any
-  catalogScreening?: { status?: 'candidate' | 'unverified' | 'excluded'; autoRecommendationCandidate?: boolean; reasons?: string[] }
+  catalogScreening?: { status?: string; autoRecommendationCandidate?: boolean; reasons?: string[] }
 
   ai_trend_score?: number
   last_ai_analysis?: string
@@ -157,7 +157,10 @@ async function fetchCategoryComplete(dbCategory: string): Promise<FirebaseCompon
  * Root category documents can be absent although 8 item subcollections exist.
  * Query only the canonical 8 categories; do not treat missing roots as missing items.
  */
+export function sharedBrowserCatalogEnabled(){return typeof window!=="undefined"&&process.env.NODE_ENV==="development"&&process.env.NEXT_PUBLIC_COMPUTERZONE_SHARED_CATALOG==="true"}
+
 export async function fetchComponents(): Promise<Record<string, FirebaseComponentData[]>> {
+  if(sharedBrowserCatalogEnabled())return (await import("./shared-product-browser")).readSharedProducts()
   const result: Record<string, FirebaseComponentData[]> = {}
   for (const categoryId of FALLBACK_CATEGORY_IDS) {
     result[categoryId] = await fetchCategoryComplete(categoryId)
@@ -172,7 +175,7 @@ export async function fetchComponentsByCategory(
   sortBy: 'priority' | 'price' | 'name' | 'ai_trend' | 'default' = 'default',
 ): Promise<FirebaseComponentData[]> {
   const dbCategory = resolveCategory(category)
-  const components = await fetchCategoryComplete(dbCategory)
+  const components = sharedBrowserCatalogEnabled()?(await fetchComponents())[dbCategory]||[]:await fetchCategoryComplete(dbCategory)
   const priority = (v: FirebaseComponentData) => v.priority || 999999
   const price = (v: FirebaseComponentData) => v.price || 0
   switch (sortBy) {
@@ -202,6 +205,8 @@ export async function fetchComponentById(
   id: string,
 ): Promise<FirebaseComponentData | null> {
   const dbCategory = resolveCategory(category)
+
+  if(sharedBrowserCatalogEnabled())return (await fetchComponents())[dbCategory]?.find(p=>p.id===id)??null
 
   console.log(
     `Fetching ${id} from ${dbCategory}`,

@@ -49,7 +49,7 @@ export default function AITestPage() {
 
       const response = await fetch("/api/ai-recommend-with-tools", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(process.env.NODE_ENV==="development"&&process.env.NEXT_PUBLIC_COMPUTERZONE_SHARED_CATALOG==="true"?{Authorization:`Bearer ${await (await import("@/lib/firebase")).auth.currentUser?.getIdToken()}`}:{}) },
         body: JSON.stringify({
           purpose,
           budget_range: budget,

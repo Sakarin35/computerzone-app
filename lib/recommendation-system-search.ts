@@ -3,7 +3,7 @@ import type {CatalogSnapshot} from './recommendation-v2-catalog'
 import type {SurveyCandidate} from './step5-survey-constraints'
 import type {BuildSlot} from './component-categories'
 import {systemPolicy,rankSystemCandidates,chooseSystemResults} from './recommendation-system-utility'
-import {calibratedPortfolio} from './recommendation-system-calibration'
+import {calibratedPortfolio,highRefreshTarget} from './recommendation-system-calibration'
 import {createBenchmarkCatalog,type BenchmarkDataset,type BenchmarkCatalog} from './benchmark-evidence-catalog'
 import {productionBenchmarkDataset} from './benchmark-production-rights'
 import {isLocalResearchDataset,benchmarkPolicyForDataset} from './recommendation-benchmark-policy'
@@ -61,7 +61,7 @@ export function searchSystemPortfolio(snapshot:CatalogSnapshot,input:BenchmarkDa
  if(!isLocalResearchDataset(input.datasetVersion))throw Error('D7/D8 local research only');const dataset=productionBenchmarkDataset(input,{allowLocalResearch:true}),benchmarks=createBenchmarkCatalog(dataset),two=createRamPurchasePool(snapshot.memory),all=createRamPurchasePool(snapshot.memory,true),nvme=snapshot.ssd.filter(p=>classifySsd(p)==='nvme'),sata=snapshot.ssd.filter(p=>classifySsd(p)==='sata')
  const options:BuildSearchOptions={...searchOptions,strategy:'indexed',supportQuality:true,maxResults:20}
  const policy=systemPolicy(plan),attempts:{id:string;poolCounts?:Record<string,number>;status:string;limited:boolean;exhaustive?:boolean;nodes:number;returned:number;prunedByCheck?:Record<string,number>}[]=[],portfolio=new Map<string,{candidate:BuildCandidate;profiles:string[]}>();let baseline:BuildCandidate|null=null,active=two,status='benchmark-not-ready',storage='nvme'
-  const run=(id:string,pools:CatalogSnapshot):Search=>{const counts=Object.fromEntries(Object.entries(pools).map(([k,v])=>[k,v.length]));const r=searchRecommendationBuilds(pools,plan,benchmarks,options);if(!r.ok)throw Error('Invalid plan');attempts.push({id,poolCounts:counts,status:r.status,limited:r.search.limited,exhaustive:r.search.exhaustive,nodes:r.search.nodes,returned:r.candidates.length,prunedByCheck:r.search.indexPrunedByCheck});return r};
+  const run=(id:string,pools:CatalogSnapshot,wide=false):Search=>{const counts=Object.fromEntries(Object.entries(pools).map(([k,v])=>[k,v.length]));const r=searchRecommendationBuilds(pools,plan,benchmarks,wide?{...options,minimumCoreWindow:7}:options);if(!r.ok)throw Error('Invalid plan');attempts.push({id,poolCounts:counts,status:r.status,limited:r.search.limited,exhaustive:r.search.exhaustive,nodes:r.search.nodes,returned:r.candidates.length,prunedByCheck:r.search.indexPrunedByCheck});return r};
   const add=(r:Search,id:string)=>{for(const c of r.candidates){const key=JSON.stringify(c.ids);if(!portfolio.has(key))portfolio.set(key,{candidate:c,profiles:[]});portfolio.get(key)!.profiles.push(id)}};
   if(systemReady(dataset,plan)){
    let pools={...snapshot,memory:two.parts,ssd:nvme},r=run('baseline-nvme-two',pools);
@@ -71,6 +71,7 @@ export function searchSystemPortfolio(snapshot:CatalogSnapshot,input:BenchmarkDa
    if(baseline){
     // If a two-module baseline exists, all profiles preserve the two-module policy.
     // A four-module fallback is allowed only because the baseline two-module search completed unsuccessfully.
+    if(calibrated&&highRefreshTarget(plan))add(run('high-refresh-wider-core',pools,true),'high-refresh-wider-core');
     const seen=new Set();
     for(const profile of systemProfiles(plan,pools,benchmarks,{calibrated})){
      const filtered={...pools,...profile.filters};if(Object.entries(profile.filters).every(([k,v])=>v.length===pools[k as BuildSlot].length))continue;const signature=JSON.stringify(Object.keys(profile.filters).sort().map(k=>[k,profile.filters[k as BuildSlot]!.map(p=>p.id)]));

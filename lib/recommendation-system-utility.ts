@@ -1,6 +1,7 @@
 /** D7/D8 local research utility: policy preferences, never predicted system performance. */
 import type {BuildCandidate} from './recommendation-build-search'
 import type {RecommendationPlan} from './recommendation-plan'
+import {highRefreshTarget} from './recommendation-system-calibration'
 import {planPolicy} from './recommendation-plan'
 import {resolveEffectiveSpecs} from './component-specs-schema'
 import {compareBenchmarkEvidence,type BenchmarkCatalog,type BenchmarkEvidence} from './benchmark-evidence-catalog'
@@ -16,7 +17,8 @@ const cap=(n:unknown,t:number)=>pos(n)?Math.min(1,n/t):0
 const cmp=(a:string,b:string)=>a<b?-1:a>b?1:0
 export function systemPolicy(plan:RecommendationPlan){
  const w=plan.workload,office=plan.purpose==='office',heavy=['4k-editing','complex-scene'].includes(w),editing=['fhd-editing','4k-editing'].includes(w),preset=planPolicy(plan)
- return {version:SYSTEM_UTILITY_VERSION,importance:preset.preset.importance,ramTargetGB:Math.max(preset.minRamGB,heavy?64:w==='multitasking'||w==='advanced-office'||!office?32:16),ssdTargetGB:Math.max(preset.minSsdGB,heavy||editing?2000:1000),ssdReadTarget:editing||heavy?7000:3500,ssdWriteTarget:editing||heavy?5000:2000,cpuSaturation:office?.85:w==='gpu-rendering'?.70:.95,gpuSaturation:office?1:w==='cpu-rendering'?.70:1,costPenalty:office?.25:.075,boardWeight:1.1,psuWeight:1.0,coolerWeight:1.2,caseWeight:.6,nearBestTolerance:.025,meaningfulGain:.0125}
+ const high=highRefreshTarget(plan),importance=preset.preset.importance
+ return {version:SYSTEM_UTILITY_VERSION,importance:high?{...importance,cpu:importance.cpu*1.5,gpu:importance.gpu*1.5}:importance,ramTargetGB:Math.max(preset.minRamGB,heavy?64:w==='multitasking'||w==='advanced-office'||!office?32:16),ssdTargetGB:Math.max(preset.minSsdGB,heavy||editing?2000:1000),ssdReadTarget:editing||heavy?7000:3500,ssdWriteTarget:editing||heavy?5000:2000,cpuSaturation:high?1:office?.85:w==='gpu-rendering'?.70:.95,gpuSaturation:office?1:w==='cpu-rendering'?.70:1,costPenalty:high?.025:office?.25:.075,boardWeight:1.1,psuWeight:1.0,coolerWeight:1.2,caseWeight:.6,nearBestTolerance:high?.005:.025,meaningfulGain:.0125}
 }
 /** Local support-only CPU proxy: same series, exact identity and matching thread count.
  * Absent proxy gives no positive credit, NOT an invented performance score. */
@@ -29,11 +31,13 @@ export function relativeEvidence(e:BenchmarkEvidence|null,ref:BenchmarkEvidence|
  if(!e||!ref||compareBenchmarkEvidence(e,ref)===null)return null
  return e.series.unit==='milliseconds'?ref.observation.score/e.observation.score:e.observation.score/ref.observation.score
 }
-export function rankSystemCandidates(candidates:readonly BuildCandidate[],plan:RecommendationPlan,catalog:BenchmarkCatalog){
+export type SystemReferences={cpu:BenchmarkEvidence|null;vga:BenchmarkEvidence|null}
+export function rankSystemCandidates(candidates:readonly BuildCandidate[],plan:RecommendationPlan,catalog:BenchmarkCatalog,fixedRefs?:SystemReferences){
  const policy=systemPolicy(plan),first=candidates[0]?.branch;if(!first)return []
  // Never compare unmeasured integrated graphics against discrete scores. Branch preference is retained from baseline.
  const group=candidates.filter(c=>c.branch===first),refs:{cpu:BenchmarkEvidence|null;vga:BenchmarkEvidence|null}={cpu:null,vga:null}
  for(const c of group)for(const s of ['cpu','vga'] as const){const e=utilityCore(c,s,catalog,plan),r=refs[s];if(e&&(!r||compareBenchmarkEvidence(e,r)===1))refs[s]=e}
+ if(fixedRefs){refs.cpu=fixedRefs.cpu;refs.vga=fixedRefs.vga}
  const quality=createSupportQualityChecker()
  return group.map(c=>{
   const p=c.parts,cpu=resolveEffectiveSpecs(p.cpu!),mb=resolveEffectiveSpecs(p.mb!),ram=resolveEffectiveSpecs(p.memory!),ssd=ssdPerformanceReference(p.ssd!,p.mb!,p.cpu),psu=resolveEffectiveSpecs(p.power!),box=resolveEffectiveSpecs(p.case!),gpu=p.vga?resolveEffectiveSpecs(p.vga):null

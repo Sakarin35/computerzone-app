@@ -1,81 +1,35 @@
 "use client"
+import { useEffect, useState, type ReactNode } from "react"
+import { createPortal } from "react-dom"
 
-import { useState, useEffect } from "react"
-import { motion } from "framer-motion"
-
-interface PremiumLoadingProps {
-  onComplete?: () => void
-}
-
-export function PremiumLoading({ onComplete }: PremiumLoadingProps) {
-  const [progress, setProgress] = useState(0)
-
-  useEffect(() => {
-    const duration = 3000 // 3초
-    const interval = 50 // 50ms마다 업데이트
-    const increment = 100 / (duration / interval)
-
-    const timer = setInterval(() => {
-      setProgress((prev) => {
-        const newProgress = prev + increment
-        if (newProgress >= 100) {
-          clearInterval(timer)
-          setTimeout(() => {
-            onComplete?.()
-          }, 500) // 100% 도달 후 0.5초 대기
-          return 100
-        }
-        return newProgress
-      })
-    }, interval)
-
-    return () => clearInterval(timer)
-  }, [onComplete])
-
-  return (
-    <div className="fixed inset-0 bg-black flex items-center justify-center z-50">
-      {/* 배경 이미지 */}
-      <div
-        className="absolute inset-0 bg-cover bg-center opacity-20"
-        style={{
-          backgroundImage: "url('/images/genesis-loading-bg.png')",
-        }}
-      />
-
-      {/* 코너 장식 */}
-      <div className="absolute top-8 left-8 w-16 h-16 border-l-2 border-t-2 border-white/30"></div>
-      <div className="absolute top-8 right-8 w-16 h-16 border-r-2 border-t-2 border-white/30"></div>
-      <div className="absolute bottom-8 left-8 w-16 h-16 border-l-2 border-b-2 border-white/30"></div>
-      <div className="absolute bottom-8 right-8 w-16 h-16 border-r-2 border-b-2 border-white/30"></div>
-
-      <div className="relative z-10 text-center">
-        {/* 브랜드 텍스트 */}
-        <div className="mb-16">
-          <h1 className="text-2xl font-light tracking-[0.3em] text-white mb-2">COMPUTERZONE</h1>
-          <p className="text-sm font-light tracking-[0.2em] text-white/70">CUSTOM PC CONFIGURATOR</p>
+/** Original visual layout. Activity bar only; no invented numeric completion rate. */
+export function PremiumLoading({ message = "페이지 로딩 중…", children }: {message?: string; children?: ReactNode}) {
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => { setMounted(true) }, [])
+  const view = (
+    <div role="status" aria-live="polite" aria-busy="true" className="cz-fullscreen-loading fixed inset-0 z-[2147483647] bg-black flex items-center justify-center overflow-hidden">
+      <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-black to-gray-900" />
+      <div className="relative z-10 flex flex-col items-center justify-center w-full max-w-2xl px-8">
+        <div className="text-center mb-16">
+          <h1 className="text-4xl md:text-6xl font-light text-white tracking-[0.2em] mb-4">COMPUTERZONE</h1>
+          <p className="text-sm md:text-base text-gray-400 tracking-[0.1em] font-light">CUSTOM PC CONFIGURATOR</p>
         </div>
-
-        {/* 프로그레스 바 */}
-        <div className="w-96 mb-8">
-          <div className="relative h-1 bg-white/20 rounded-full overflow-hidden">
-            <motion.div
-              className="absolute left-0 top-0 h-full bg-gradient-to-r from-white via-blue-200 to-white rounded-full"
-              style={{
-                width: `${progress}%`,
-                boxShadow: "0 0 20px rgba(255, 255, 255, 0.5)",
-              }}
-              initial={{ width: 0 }}
-              animate={{ width: `${progress}%` }}
-              transition={{ duration: 0.1, ease: "linear" }}
-            />
+        <div className="w-full max-w-md">
+          <div className="relative mb-8" aria-hidden="true">
+            <div className="w-full h-[2px] bg-gray-800 rounded-full overflow-hidden">
+              <div className="cz-loader-fill h-full bg-gradient-to-r from-blue-500 to-white rounded-full"><div className="cz-loader-shimmer" /></div>
+            </div>
           </div>
+          <div className="text-right text-sm text-gray-500 tracking-wider">LOADING</div>
         </div>
-
-        {/* 퍼센트 표시 */}
-        <div className="text-right">
-          <span className="text-2xl font-light text-white tracking-wider">{Math.round(progress)}%</span>
-        </div>
+        <p className="mt-12 text-center text-gray-400 text-sm tracking-wider">{message}</p>
+        {children}
       </div>
+      <div className="absolute top-8 left-8 w-12 h-12 border-l-2 border-t-2 border-gray-700" />
+      <div className="absolute top-8 right-8 w-12 h-12 border-r-2 border-t-2 border-gray-700" />
+      <div className="absolute bottom-8 left-8 w-12 h-12 border-l-2 border-b-2 border-gray-700" />
+      <div className="absolute bottom-8 right-8 w-12 h-12 border-r-2 border-b-2 border-gray-700" />
     </div>
   )
+  return mounted ? createPortal(view, document.body) : view
 }

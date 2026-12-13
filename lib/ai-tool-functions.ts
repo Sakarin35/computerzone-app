@@ -75,6 +75,12 @@ interface BenchmarkResult {
  *
  * 향후에는 카테고리 + 정확한 문서 ID 조회로 교체한다.
  */
+async function toolCatalogCategory(category:string){
+ if(process.env.NODE_ENV==='development'&&process.env.COMPUTERZONE_SHARED_CATALOG==='true'){
+  const {scopedProducts}=await import('./shared-product-request.server');return (await scopedProducts())[category]||[]
+ }
+ return fetchComponentsByCategoryWithEnhancedCache(category)
+}
 async function findComponentById(
   componentId: string,
 ): Promise<any | null> {
@@ -84,7 +90,7 @@ async function findComponentById(
   ) {
     try {
       const components =
-        await fetchComponentsByCategoryWithEnhancedCache(
+        await toolCatalogCategory(
           categoryName,
         )
 
@@ -236,7 +242,7 @@ async function searchComponents(args: {
 
   try {
     const allComponents =
-      await fetchComponentsByCategoryWithEnhancedCache(
+      await toolCatalogCategory(
         firebaseCategory,
       )
 

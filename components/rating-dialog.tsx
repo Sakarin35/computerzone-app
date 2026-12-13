@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button"
 import { DollarSign, Layers, Shield, Target, TrendingUp, CheckCircle } from "lucide-react"
 import { db } from "@/lib/firebase"
+import { invalidateProductRatingScores } from "@/lib/product-rating-cache"
 import { collection, addDoc, serverTimestamp } from "firebase/firestore"
 
 const RATING_ITEMS = [
@@ -70,6 +71,7 @@ export function RatingDialog({ open, onClose, onRated, userId, userEmail, pcConf
           systemScores: pcConfig.performance,
         },
       })
+      invalidateProductRatingScores()
       setSaved(true)
       onRated?.(scores, totalScore, comment.trim())
     } catch (e) {

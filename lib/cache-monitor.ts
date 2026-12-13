@@ -27,6 +27,7 @@ class CacheMonitor {
   endRequest(startTime: number) {
     const duration = performance.now() - startTime
     this.stats.responseTimes.push(duration)
+    if(this.stats.responseTimes.length>1000)this.stats.responseTimes.shift()
   }
 
   // 캐시 히트 기록

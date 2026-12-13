@@ -18,7 +18,7 @@ import type {SurveyCandidate,SurveyBuild} from './step5-survey-constraints'
 export const BUILD_SEARCH_VERSION='step5e-build-search-v1' as const
 export const INDEXED_BUILD_SEARCH_VERSION='step7b4ab-indexed-v4' as const
 export const BUILD_SEARCH_DEFAULTS={maxNodes:30000,maxNodesPerModelPair:3000,maxResults:5} as const
-export type BuildSearchOptions={allowFixture?:boolean;maxNodes?:number;maxNodesPerModelPair?:number;maxResults?:number;strategy?:'legacy'|'indexed';maxIndexChecks?:number;supportQuality?:boolean}
+export type BuildSearchOptions={allowFixture?:boolean;maxNodes?:number;maxNodesPerModelPair?:number;maxResults?:number;strategy?:'legacy'|'indexed';maxIndexChecks?:number;supportQuality?:boolean;minimumCoreWindow?:3|5|7}
 type CoreEvidence=Extract<CoreBenchmarkResult,{ok:true}>
 type Entry={part:SurveyCandidate;evidence:CoreEvidence|null}
 type CoreGroup={key:string;items:Entry[];evidence:CoreEvidence}
@@ -86,6 +86,7 @@ function searchInternal(catalog:Catalog,input:unknown,benchmarks:BenchmarkCatalo
  const quality=options.supportQuality?createSupportQualityChecker():null
  const maxNodes=options.maxNodes??BUILD_SEARCH_DEFAULTS.maxNodes,maxPerPair=options.maxNodesPerModelPair??BUILD_SEARCH_DEFAULTS.maxNodesPerModelPair,maxResults=options.maxResults??BUILD_SEARCH_DEFAULTS.maxResults
  if(!validLimit(maxNodes,200000)||!validLimit(maxPerPair,200000)||!validLimit(maxResults,20))throw Error('invalid build search limit')
+ if(options.minimumCoreWindow!==undefined&&![3,5,7].includes(options.minimumCoreWindow))throw Error('invalid minimum core window')
  const strategy=options.strategy??'legacy',maxIndexChecks=options.maxIndexChecks??200000
  if(!['legacy','indexed'].includes(strategy)||!validLimit(maxIndexChecks,1000000))throw Error('invalid index search option')
  const s=createCandidateSearch(catalog,input,benchmarks,{allowFixture:options.allowFixture});if(s.ok===false)return s
@@ -335,7 +336,7 @@ function searchInternal(catalog:Catalog,input:unknown,benchmarks:BenchmarkCatalo
     const r=searchPair(cg,gg,pools,branch);if(r.limited)report.limitedPairs++
     if(r.candidate){found.push(r.candidate);round.foundPairs++}
    }
-   if(round.foundPairs||nodes>=maxNodes||indexStats.limited||seen.size===report.possiblePairs)break
+   if((report.rounds.some(r=>r.foundPairs>0)&&(window==='all'||window>=(options.minimumCoreWindow??3)))||nodes>=maxNodes||indexStats.limited||seen.size===report.possiblePairs)break
   }
   report.nodes=nodes-start;report.exhaustive=seen.size===report.possiblePairs&&report.limitedPairs===0
  }

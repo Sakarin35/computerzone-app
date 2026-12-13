@@ -1,5 +1,6 @@
 'use client'
 import {useRouter} from 'next/navigation'
+import {PremiumLoading} from './premium-loading'
 import {useEffect,useRef,useState} from 'react'
 import {useAuth} from './AuthProvider'
 import {RecommendationResultV2,BudgetAlternativeV2,BuildDetails,PlanSummaryV2} from './recommendation-result-v2'
@@ -49,6 +50,8 @@ function LiveRequest({plan,user,authLoading}:{plan:RecommendationPlan;user:User|
  function goQuote(ticket:string){if(!user||current.current)return;try{stashQuoteTicket(user.uid,ticket);router.push('/quote/v2')}catch{setActionError('견적서를 이동할 수 없습니다. 브라우저 저장소 설정을 확인해 주세요.')}}
  const summary=summarizePlan(plan)
  const missing=result?.kind==='empty'&&result.status==='benchmark-not-ready'
+ if(authLoading)return <PremiumLoading message="로그인 상태 확인 중…"/>
+ if(loading||approving)return <PremiumLoading message="견적 검증 중…"><button type="button" onClick={cancel} className="mt-4 underline">응답 기다리기 취소</button></PremiumLoading>
  const ready=result?.kind==='selected'||result?.kind==='proposal'
  return <div className="space-y-5"><section className="rounded-2xl border border-slate-700 bg-slate-800 text-slate-100 shadow-lg p-6 space-y-4"><div className="flex flex-wrap justify-between gap-3"><div><p className="text-sm text-slate-300">{summary.labels.purpose} · {summary.labels.workload}</p><h2 className="text-2xl font-bold">{loading?'추천 요청 처리 중':missing?'추천 데이터 준비 중':approved?'예산 대안 승인 완료':ready?'추천 요청 완료':result?.kind==='error'?'추천 요청 실패':result?.kind==='empty'?'추천 결과 없음':'추천 요청 대기'}</h2></div><div><p className="text-sm text-slate-300">최대 예산</p><strong className="text-xl">{plan.maxBudget.toLocaleString('ko-KR')}원</strong></div></div>
  <p className="text-sm text-slate-300" role={result?.kind==='error'?'alert':'status'}>{loading?'요청을 처리 중입니다.':result?.kind==='error'||result?.kind==='empty'?result.message:ready?'서버에서 선택 상품을 다시 대조했습니다. 아래 결과를 확인하세요.':'설문 입력이 완료되었습니다. 추천 요청을 눌러 자료 준비 상태를 확인하세요.'}</p>

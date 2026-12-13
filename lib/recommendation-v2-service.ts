@@ -11,7 +11,7 @@ import {assessBenchmarkPlanBuild,assessBenchmarkBudgetAlternative,isSupportOnly,
 import {calculateSystemPower} from './system-power'
 import {assessSupportSelection} from './recommendation-support-policy'
 import {projectRecommendationResult,projectBudgetAlternative,resultStatusMessage,type ResultView,type AlternativeView,type BuildView} from './recommendation-result-view'
-import {checkedSnapshot,canonicalEvidenceKey,validDocumentId,type CatalogReader,type SelectedIds} from './recommendation-v2-catalog'
+import {checkedSnapshot,canonicalEvidenceKey,catalogFailureDetails,validDocumentId,type CatalogReader,type SelectedIds} from './recommendation-v2-catalog'
 import type {SurveyBuild} from './step5-survey-constraints'
 export const V2_SERVICE_VERSION='step5i-service-v1' as const
 export const MAX_REQUEST_BYTES=8192
@@ -35,6 +35,7 @@ const error=(status:number,code:string,message:string):V2HttpResult=>({status,bo
 const accessErrors={disabled:[503,'신규 추천의 운영 조회가 아직 활성화되지 않았습니다.'],unauthenticated:[401,'로그인 후 다시 시도해 주세요.'],forbidden:[403,'신규 추천 시험 권한이 없습니다.'],busy:[429,'다른 추천 요청이 처리 중입니다. 잠시 후 다시 요청해 주세요.']} as const
 export function v2AccessFailure(e:unknown):V2HttpResult{
  if(e instanceof V2AccessError){const [status,message]=accessErrors[e.code];return error(status,e.code,message)}
+ if(catalogFailureDetails(e).reason==='quota-or-resource-exhausted')return error(503,'catalog-quota','Firestore 조회 할당량이 부족합니다. 반복 추천 대신 사용량 초기화 후 다시 시도해 주세요.')
  return error(503,'catalog-unavailable','상품 원본 조회 또는 검증을 완료하지 못했습니다. 부분 결과를 사용하지 않습니다.')
 }
 const obj=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v)
@@ -68,6 +69,7 @@ function safeSelected(result:Extract<ResultView,{kind:'selected'}>,reasonIds:rea
 export async function runRecommendationV2(body:unknown,deps:V2Dependencies):Promise<V2HttpResult>{
  const parsed=parseV2Request(body);if(parsed.ok===false)return error(400,'invalid-plan','유효한 v2 설문만 제출할 수 있습니다.')
  const plan=parsed.value
+ if(plan.gamingTargetFps!==undefined)return error(400,'invalid-plan','목표 FPS 설문은 통합 추천 연구 모드에서만 지원합니다.')
  let dataset:ReturnType<typeof parseBenchmarkDataset>,benchmarks:BenchmarkCatalog
  try{dataset=parseBenchmarkDataset(deps.loadDataset());benchmarks=createBenchmarkCatalog(dataset)}catch{return error(503,'invalid-dataset','성능 자료를 검증하지 못했습니다.')}
  const meta:V2Meta={version:V2_SERVICE_VERSION,datasetVersion:benchmarks.datasetVersion,providerCalls:0,searchNodes:0,catalogCount:0}

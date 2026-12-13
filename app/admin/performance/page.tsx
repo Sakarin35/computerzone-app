@@ -34,7 +34,6 @@ export default function PerformancePage() {
 
   useEffect(() => {
     refreshStats()
-    loadHistoricalData()
   }, [])
 
   useEffect(() => {
@@ -43,11 +42,6 @@ export default function PerformancePage() {
       return () => clearInterval(interval)
     }
   }, [autoRefresh])
-
-  const handleSave = async () => {
-    await performanceTracker.saveToFirebase()
-    alert("성능 데이터가 Firebase에 저장되었습니다.")
-  }
 
   const handleReset = () => {
     if (confirm("현재 성능 데이터를 초기화하시겠습니까?")) {
@@ -113,10 +107,6 @@ export default function PerformancePage() {
               size="sm"
             >
               {autoRefresh ? "자동 새로고침 중지" : "자동 새로고침"}
-            </Button>
-            <Button onClick={handleSave} variant="outline" size="sm">
-              <Database className="h-4 w-4 mr-1" />
-              저장
             </Button>
             <Button onClick={handleExport} variant="outline" size="sm">
               <Download className="h-4 w-4 mr-1" />
@@ -195,7 +185,7 @@ export default function PerformancePage() {
 
               <Card className="bg-gray-900 border-gray-700">
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-sm text-gray-300">Firebase 쿼리</CardTitle>
+                  <CardTitle className="text-sm text-gray-300">L3 분류 요청 (문서 읽기 아님)</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="text-3xl font-bold text-orange-400">{currentStats.firebaseQueries}</div>
@@ -205,7 +195,7 @@ export default function PerformancePage() {
 
               <Card className="bg-gray-900 border-gray-700">
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-sm text-gray-300">DB 절감률</CardTitle>
+                  <CardTitle className="text-sm text-gray-300">L3 미사용 요청 비율</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="text-3xl font-bold text-purple-400">
@@ -279,7 +269,7 @@ export default function PerformancePage() {
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
                       <Database className="h-5 w-5 text-red-400" />
-                      <span className="font-semibold text-white">Level 3 - Firebase</span>
+                      <span className="font-semibold text-white">Level 3 - L3 분류 요청 (문서 읽기 아님)</span>
                     </div>
                     <div className="flex items-center gap-4">
                       <Badge variant="outline" className="text-red-400 border-red-400">
@@ -362,7 +352,7 @@ export default function PerformancePage() {
               </CardHeader>
               <CardContent>
                 {historicalStats.length === 0 ? (
-                  <div className="text-center py-8 text-gray-300">과거 데이터가 없습니다.</div>
+                  <div className="text-center py-8 text-gray-300">과거 데이터가 로드되지 않았거나 없습니다.</div>
                 ) : (
                   <div className="space-y-2">
                     {historicalStats.map((stat, index) => (
@@ -393,7 +383,7 @@ export default function PerformancePage() {
               <li>같은 카테고리를 여러 번 방문하여 캐시 효과를 확인하세요</li>
               <li>이 페이지에서 실시간 통계를 확인하세요</li>
               <li>자동 새로고침을 활성화하여 실시간 모니터링하세요</li>
-              <li>저장 버튼을 눌러 Firebase에 통계를 영구 보관하세요</li>
+              <li>내보내기 버튼으로 로컬 JSON을 보관하세요. 과거 DB 통계는 명시적으로 불러올 때만 조회합니다.</li>
             </ol>
           </CardContent>
         </Card>

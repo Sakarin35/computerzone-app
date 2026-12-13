@@ -1,6 +1,7 @@
 /** Browser-only validation/projection for the private E1/E2 result. Never authorizes writes. */
 import {BUILD_SLOTS,type BuildSlot} from './component-categories'
 import {encodeRecommendationPlan,parseRecommendationPlan,planPolicy,type RecommendationPlan} from './recommendation-plan'
+import {systemCalibration} from './recommendation-system-calibration'
 import {validateV2Build} from './recommendation-v2-client-contract'
 import type {runSystemRecommendation} from './recommendation-system-api'
 type ApiBody=Awaited<ReturnType<typeof runSystemRecommendation>>['body']
@@ -20,7 +21,7 @@ const bool=(x:unknown)=>typeof x==='boolean'
 const samePlan=(x:unknown,p:RecommendationPlan)=>{const parsed=parseRecommendationPlan(x);return parsed.ok&&encodeRecommendationPlan(parsed.value)===encodeRecommendationPlan(p)}
 const sources=new Set(['openbenchmarking.org','www.pugetsystems.com','pugetsystems.com','opendata.blender.org'])
 export function safeBenchmarkUrl(x:unknown):x is string{try{if(!text(x))return false;const u=new URL(x);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&sources.has(u.hostname)}catch{return false}}
-function checkMeta(m:unknown){return obj(m)&&m.policyVersion==='step7d9-system-calibration-v1'&&m.datasetVersion==='cz-local-research-v1-20261212'&&m.providerCalls===0&&['searchNodes','profileRuns','catalogCount','heldListings','addedValues','selectedReads'].every(k=>int(m[k]))&&bool(m.searchLimited)}
+function checkMeta(m:unknown,p:RecommendationPlan){return obj(m)&&m.policyVersion===systemCalibration(p).version&&m.datasetVersion==='cz-local-research-v1-20261212'&&m.providerCalls===0&&['searchNodes','profileRuns','catalogCount','heldListings','addedValues','selectedReads'].every(k=>int(m[k]))&&bool(m.searchLimited)}
 function checkRank(x:unknown,p:RecommendationPlan):x is SystemResult{
  if(!obj(x)||!validateV2Build(x.build,p)||!obj(x.build)||!Array.isArray(x.build.parts)||!obj(x.ram)||!obj(x.ssd)||!obj(x.utilityDimensions)||!obj(x.coreRatios)||!Array.isArray(x.coreEvidence)||!Array.isArray(x.supportQuality)||typeof x.utility!=='number'||!Number.isFinite(x.utility))return false
  const r=x.ram,s=x.ssd,parts=x.build.parts,mem=parts.find(t=>t.slot==='memory'),policy=planPolicy(p)
@@ -52,7 +53,7 @@ export function parseSystemClientResponse(
       ? raw as SystemClientResponse
       : null
 
-  if (!checkMeta(raw.meta)) return null
+  if (!checkMeta(raw.meta,p)) return null
 
   if (raw.kind === 'empty')
     return text(raw.status) && text(raw.message)
@@ -68,6 +69,8 @@ export function parseSystemClientResponse(
     !strings(raw.limitations)
   ) return null
 
+  if(raw.tickets!==undefined&&(!obj(raw.tickets)||!opaqueTicket(raw.tickets.base)||(raw.improved===null?raw.tickets.improved!==null:!opaqueTicket(raw.tickets.improved))))return null
+
   const base = raw.base
   const improved = raw.improved
 
@@ -81,7 +84,7 @@ export function parseSystemClientResponse(
   const c = raw.calibration
   if (
     !obj(c) ||
-    c.version !== 'step7d9-system-calibration-v1' ||
+    c.version !== systemCalibration(p).version ||
     !obj(c.retention) ||
     !text(c.basis)
   ) return null
@@ -113,4 +116,16 @@ export function compareSystemResults(a:SystemResult,b:SystemResult){
  const parts=SYSTEM_SLOT_ORDER.map(slot=>{const from=a.build.parts.find(p=>p.slot===slot),to=b.build.parts.find(p=>p.slot===slot);return {slot,from,to,changed:from?.name!==to?.name||from?.quantity!==to?.quantity||from?.price!==to?.price}})
  const benchmarks=a.coreEvidence.flatMap(from=>{const to=b.coreEvidence.find(e=>e.slot===from.slot&&e.seriesId===from.seriesId&&e.unit===from.unit&&e.supportProxy===from.supportProxy);return to?[{from,to}]:[]})
  return {priceDelta,parts,benchmarks,ramDelta:b.ram.totalCapacityGb-a.ram.totalCapacityGb,ssdDelta:b.ssd.capacityGb!-a.ssd.capacityGb!,utilityDelta:b.utility-a.utility}
+}
+
+const opaqueTicket=(v:unknown):v is string=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v)
+export type ReplacementResponse={kind:'error';code:string;message:string}|{kind:'replacement-options';slot:BuildSlot;options:{ticket:string;result:SystemResult}[]}|{kind:'replacement-applied';slot:BuildSlot;ticket:string;result:SystemResult;verifiedAt:string}
+export function parseReplacementResponse(raw:unknown,plan:RecommendationPlan,current:SystemResult,slot:BuildSlot):ReplacementResponse|null{
+ if(!obj(raw))return null
+ if(raw.kind==='error')return text(raw.code)&&text(raw.message)?raw as ReplacementResponse:null
+ if(raw.slot!==slot)return null
+ const locked=(value:unknown):value is SystemResult=>checkRank(value,plan)&&value.build.graphics===current.build.graphics&&BUILD_SLOTS.filter(s=>s!==slot).every(s=>{const a=current.build.parts.find(p=>p.slot===s),b=value.build.parts.find(p=>p.slot===s);return JSON.stringify(a)===JSON.stringify(b)})
+ if(raw.kind==='replacement-options'&&Array.isArray(raw.options)&&raw.options.length<=5&&raw.options.every(o=>obj(o)&&opaqueTicket(o.ticket)&&locked(o.result))&&new Set(raw.options.map(o=>o.ticket)).size===raw.options.length)return raw as ReplacementResponse
+ if(raw.kind==='replacement-applied'&&opaqueTicket(raw.ticket)&&locked(raw.result)&&text(raw.verifiedAt)&&Number.isFinite(Date.parse(raw.verifiedAt)))return raw as ReplacementResponse
+ return null
 }

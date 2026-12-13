@@ -36,10 +36,11 @@ export default function AdminPage() {
     try {
       const response = await fetch("/api/ai-scores/update-category", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(process.env.NODE_ENV==="development"&&process.env.NEXT_PUBLIC_COMPUTERZONE_SHARED_CATALOG==="true"?{Authorization:`Bearer ${await (await import("@/lib/firebase")).auth.currentUser?.getIdToken()}`}:{}) },
         body: JSON.stringify({ category: aiCategory }),
       })
       const result = await response.json()
+      if(process.env.NODE_ENV==="development"&&process.env.NEXT_PUBLIC_COMPUTERZONE_SHARED_CATALOG==="true")(await import("@/lib/shared-product-browser")).clearSharedBrowserProducts()
       setAiTrendResult(result)
       if (!result.success) alert("AI 트렌드 정렬 실패: " + result.message)
     } catch (error) {
@@ -88,11 +89,13 @@ export default function AdminPage() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          ...(process.env.NODE_ENV==="development"&&process.env.NEXT_PUBLIC_COMPUTERZONE_SHARED_CATALOG==="true"?{Authorization:`Bearer ${await (await import("@/lib/firebase")).auth.currentUser?.getIdToken()}`}:{}) ,
         },
         body: JSON.stringify({ action: "all" }),
       })
 
       const result = await response.json()
+      if(process.env.NODE_ENV==="development"&&process.env.NEXT_PUBLIC_COMPUTERZONE_SHARED_CATALOG==="true")(await import("@/lib/shared-product-browser")).clearSharedBrowserProducts()
       setPriorityResult(result)
 
       if (result.success) {

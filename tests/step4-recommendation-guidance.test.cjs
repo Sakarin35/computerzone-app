@@ -65,7 +65,7 @@ test('구형 검증 응답에 미확인 원문만 있어도 빠뜨리지 않음'
  assert.match(out.steps[0].action,/케이스/)
 })
 test('추천·견적서 UI에 동일한 구매 전 안내 컴포넌트 연결, 기존 DB 변경 로직/검증 엔진 건드리지 않음',()=>{
- const rec=fs.readFileSync(path.join(root,'app/recommend-result/page.tsx'),'utf8')
+ const rec=fs.readFileSync(path.join(root,'legacy/recommendation/recommend-result-page.tsx'),'utf8')
  const quo=fs.readFileSync(path.join(root,'app/quote/page.tsx'),'utf8')
  const ui=fs.readFileSync(path.join(root,'components/verification-next-steps.tsx'),'utf8')
  assert.match(rec,/<VerificationNextSteps verification=\{verification\} view="recommend"/)
@@ -76,7 +76,7 @@ test('추천·견적서 UI에 동일한 구매 전 안내 컴포넌트 연결, �
  assert.doesNotMatch(rec,/일부 규격 확인 필요 \(추천은 참고 가능\)/)
 })
 test('모든 변경된 TS·TSX 구문 파싱 통과',()=>{
- for(const rel of ['lib/build-verification-guidance.ts','components/verification-next-steps.tsx','app/recommend-result/page.tsx','app/quote/page.tsx']){
+ for(const rel of ['lib/build-verification-guidance.ts','components/verification-next-steps.tsx','legacy/recommendation/recommend-result-page.tsx','app/quote/page.tsx']){
   const s=fs.readFileSync(path.join(root,rel),'utf8')
   const diagnostics=ts.transpileModule(s,{fileName:rel,reportDiagnostics:true,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).diagnostics||[]
   assert.deepEqual(diagnostics.filter(d=>d.category===ts.DiagnosticCategory.Error).map(d=>d.messageText),[],rel)

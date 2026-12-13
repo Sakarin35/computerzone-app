@@ -109,7 +109,7 @@ test('호환성 API는 미확인을 pass로 변경하지 않고 표시',async()=
  assert.equal(response.data.info.length,1)
 })
 test('추천 화면/AI 경로는 미확인만으로 중단하지 않고 확정 fail 차단',()=>{
- const ui=fs.readFileSync(path.join(base,'app/recommend-result/page.tsx'),'utf8')
+ const ui=fs.readFileSync(path.join(base,'legacy/recommendation/recommend-result-page.tsx'),'utf8')
  const ai=fs.readFileSync(path.join(base,'app/api/ai-recommend-with-tools/route.ts'),'utf8')
  assert.match(ui,/data\.status === "fail"/);assert.doesNotMatch(ui,/if \(data\.status !== "pass"\)/)
  assert.match(ui,/window\.confirm/);assert.match(ui,/논문 실험용 검증 기록 JSON 저장/)
@@ -118,7 +118,7 @@ test('추천 화면/AI 경로는 미확인만으로 중단하지 않고 확정 f
 test('수정 TS와 TSX 파일은 transpile 오류 없음',()=>{
  const targets=['lib/build-verification-presentation.ts','lib/build-experiment-export.ts',
   'app/api/compatibility-check/route.ts','app/api/analyze-quote/route.ts','app/api/ai-recommend-with-tools/route.ts',
-  'app/recommend-result/page.tsx','app/quote/page.tsx']
+  'legacy/recommendation/recommend-result-page.tsx','app/quote/page.tsx']
  for(const file of targets){
   const txt=fs.readFileSync(path.join(base,file),'utf8')
   const diagnostics=ts.transpileModule(txt,{fileName:file,reportDiagnostics:true,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,jsx:ts.JsxEmit.ReactJSX}}).diagnostics||[]

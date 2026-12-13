@@ -1,4 +1,5 @@
 import {
+  sharedBrowserCatalogEnabled,
   fetchComponents as originalFetchComponents,
   fetchComponentsByCategory as originalFetchComponentsByCategory,
   type FirebaseComponentData,
@@ -147,6 +148,7 @@ const cache = EnhancedComponentCache.getInstance()
 
 // 🚀 향상된 fetchComponents (성능 측정 + 강화된 캐시)
 export async function fetchComponentsWithEnhancedCache(): Promise<Record<string, FirebaseComponentData[]>> {
+  if(sharedBrowserCatalogEnabled())return originalFetchComponents()
   const cacheKey = "step4_full_catalog_v1_all_components"
   console.log(`[v0] fetchComponentsWithEnhancedCache 호출: ${cacheKey}`)
 
@@ -185,6 +187,9 @@ export async function fetchComponentsWithEnhancedCache(): Promise<Record<string,
 
 // 🚀 향상된 fetchComponentsByCategory
 export async function fetchComponentsByCategoryWithEnhancedCache(category: string): Promise<FirebaseComponentData[]> {
+  if(sharedBrowserCatalogEnabled())return originalFetchComponentsByCategory(category)
+  const all=cache.get("step4_full_catalog_v1_all_components").data
+  if(all&&Array.isArray(all[category]))return structuredClone(all[category])
   const cacheKey = `step4_full_catalog_v1_category_${category}`
   console.log(`[v0] fetchComponentsByCategoryWithEnhancedCache 호출: ${cacheKey}`)
 

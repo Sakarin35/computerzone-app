@@ -439,6 +439,13 @@ CPU를 먼저 선택한 후, 해당 CPU 소켓에 맞는 메인보드를 검색�
 }
 
 export async function POST(request: NextRequest) {
+  if(process.env.NODE_ENV==='development'&&process.env.COMPUTERZONE_SHARED_CATALOG==='true'){
+    try{const {openV2AdminReader}=await import('@/lib/recommendation-v2-admin-reader');const {withSharedProductRequest}=await import('@/lib/shared-product-request.server');return await withSharedProductRequest(await openV2AdminReader(request),()=>handleRequest(request))}
+    catch(e){const {v2AccessFailure}=await import('@/lib/recommendation-v2-service');const result=v2AccessFailure(e);return NextResponse.json(result.body,{status:result.status})}
+  }
+  return handleRequest(request)
+}
+async function handleRequest(request: NextRequest) {
   try {
     if (!process.env.OPENAI_API_KEY) {
       return NextResponse.json({ error: "OpenAI API 키가 설정되지 않았습니다." }, { status: 500 })

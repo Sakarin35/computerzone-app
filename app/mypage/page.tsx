@@ -1,5 +1,6 @@
 "use client"
 
+import {PremiumLoading} from "@/components/premium-loading"
 import type React from "react"
 
 import { useState, useEffect } from "react"
@@ -277,11 +278,7 @@ export default function MyPage() {
   }
 
   if (loading || userLoading) {
-    return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-white"></div>
-      </div>
-    )
+    return <PremiumLoading message="사용자 정보 확인 중…"/>
   }
 
   if (!user) {

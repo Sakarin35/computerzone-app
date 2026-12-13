@@ -1,7 +1,9 @@
 "use client"
 
 import { useState, useEffect, useMemo, useCallback, useRef } from "react"
-import Image from "next/image"
+import { PremiumLoading } from "@/components/premium-loading"
+import { ProductImage } from "@/components/product-image"
+import { customProductPage } from "@/lib/custom-product-page"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
@@ -104,7 +106,6 @@ function saveQuoteProgress(components: SelectedComponents, currentStep: Componen
     // localStorage의 pc_config에도 저장
     localStorage.setItem(pcConfigKey, JSON.stringify(components))
 
-    console.log(`💾 견적 진행상황 저장됨 [${userId || "guest"}]:`, progressData)
 
     // 커스텀 이벤트 발생으로 다른 컴포넌트에 알림
     window.dispatchEvent(
@@ -165,7 +166,6 @@ function convertFirebaseToCustomFormat(
   Object.entries(firebaseData).forEach(([firebaseCategory, components]) => {
     const customCategory = categoryMapping[firebaseCategory]
     if (customCategory && components) {
-      console.log(`🔄 [${customCategory}] 전체 제품 목록 구성 시작 (${components.length}개 제품)`)
       // 추천순 정렬 - 전체 데이터 사용
       const sortedComponents = selectCatalogItems(components)
         .filter((comp) => comp.name && comp.price)
@@ -191,93 +191,10 @@ function convertFirebaseToCustomFormat(
         rank: index + 1,
         reviewRequired: comp.catalogScreening?.status === "unverified",
       }))
-      console.log(`✅ [${customCategory}] 최종 ${customData[customCategory].length}개 제품 구성 완료`)
     }
   })
 
   return customData
-}
-
-// 제네시스 스타일 로딩 컴포넌트
-function PremiumLoading({ progress }: { progress: number }) {
-  return (
-    <div className="fixed inset-0 z-50 bg-black flex items-center justify-center">
-      <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-black to-gray-900" />
-      <div className="relative z-10 flex flex-col items-center justify-center w-full max-w-2xl px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-          className="text-center mb-16"
-        >
-          <h1 className="text-4xl md:text-6xl font-light text-white tracking-[0.2em] mb-4">COMPUTERZONE</h1>
-          <p className="text-sm md:text-base text-gray-400 tracking-[0.1em] font-light">CUSTOM PC CONFIGURATOR</p>
-        </motion.div>
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.5 }}
-          className="w-full max-w-md"
-        >
-          <div className="relative mb-8">
-            <div className="w-full h-[2px] bg-gray-800 rounded-full overflow-hidden">
-              <motion.div
-                className="h-full bg-gradient-to-r from-blue-500 to-white rounded-full"
-                initial={{ width: "0%" }}
-                animate={{ width: `${progress}%` }}
-                transition={{ duration: 0.3, ease: "easeOut" }}
-              />
-            </div>
-            <motion.div
-              className="absolute top-0 h-[2px] bg-white rounded-full blur-sm opacity-60"
-              initial={{ width: "0%" }}
-              animate={{ width: `${progress}%` }}
-              transition={{ duration: 0.3, ease: "easeOut" }}
-            />
-          </div>
-          <div className="flex justify-between items-center">
-            <motion.span
-              key={Math.floor(progress)}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="text-2xl md:text-3xl font-light text-white tracking-wider"
-            >
-              {Math.floor(progress)}%
-            </motion.span>
-            <span className="text-sm text-gray-500 tracking-wider">LOADING</span>
-          </div>
-        </motion.div>
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.8, delay: 1 }}
-          className="mt-12 text-center"
-        >
-          <div className="flex items-center justify-center space-x-1">
-            {["전", "체", " ", "제", "품", " ", "로", "딩", " ", "중"].map((char, index) => (
-              <motion.span
-                key={index}
-                initial={{ opacity: 0.3 }}
-                animate={{ opacity: [0.3, 1, 0.3] }}
-                transition={{
-                  duration: 1.5,
-                  repeat: Number.POSITIVE_INFINITY,
-                  delay: index * 0.1,
-                }}
-                className="text-gray-400 text-sm tracking-wider"
-              >
-                {char === " " ? "\u00A0" : char}
-              </motion.span>
-            ))}
-          </div>
-        </motion.div>
-      </div>
-      <div className="absolute top-8 left-8 w-12 h-12 border-l-2 border-t-2 border-gray-700" />
-      <div className="absolute top-8 right-8 w-12 h-12 border-r-2 border-t-2 border-gray-700" />
-      <div className="absolute bottom-8 left-8 w-12 h-12 border-l-2 border-b-2 border-gray-700" />
-      <div className="absolute bottom-8 right-8 w-12 h-12 border-r-2 border-b-2 border-gray-700" />
-    </div>
-  )
 }
 
 // 성능 최적화된 애니메이션
@@ -310,8 +227,8 @@ export default function CustomBuild() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const [user, authLoading, authError] = useAuthState(auth)
-  const [loading, setLoading] = useState(true)
-  const [loadingProgress, setLoadingProgress] = useState(0)
+  const [productSearch, setProductSearch] = useState("")
+  const [productPage, setProductPage] = useState(1)
   const [currentComponent, setCurrentComponent] = useState<ComponentType>("vga")
   const [selectedComponents, setSelectedComponents] = useState<SelectedComponents>({})
   const [componentOptions, setComponentOptions] = useState<Record<ComponentType, ComponentOption[]>>({
@@ -329,48 +246,16 @@ export default function CustomBuild() {
   const [dataLoaded, setDataLoaded] = useState(false)
   const [catalogLoadError, setCatalogLoadError] = useState<string | null>(null)
   const [urlProcessed, setUrlProcessed] = useState(false)
-  const startTimeRef = useRef<number>(Date.now())
-  const intervalRef = useRef<NodeJS.Timeout | null>(null)
   const prevUserRef = useRef<string | null>(null)
 
-  // 로딩 진행률 애니메이션
-  useEffect(() => {
-    const targetTime = 2000
-    startTimeRef.current = Date.now()
-    const updateProgress = () => {
-      const elapsed = Date.now() - startTimeRef.current
-      if (!dataLoaded) {
-        const progress = Math.min((elapsed / targetTime) * 70, 70)
-        setLoadingProgress(progress)
-      } else {
-        setLoadingProgress((prev) => {
-          const newProgress = Math.min(prev + 4, 100)
-          if (newProgress >= 100) {
-            if (intervalRef.current) {
-              clearInterval(intervalRef.current)
-              intervalRef.current = null
-            }
-            setTimeout(() => setLoading(false), 500)
-          }
-          return newProgress
-        })
-      }
-    }
-    updateProgress()
-    intervalRef.current = setInterval(updateProgress, 50)
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current)
-        intervalRef.current = null
-      }
-    }
-  }, [dataLoaded])
+  const loading = authLoading || !dataLoaded
 
   // Firestore 보안 규칙이 인증 사용자를 요구하므로 Auth 초기화가 끝난 뒤 읽는다.
   // 부품 DB 화면과 같은 완전조회 캐시를 사용하여 5천여 개 문서 중복 요청을 줄인다.
   useEffect(() => {
     if (authLoading) return
     let cancelled = false
+    setDataLoaded(false)
 
     const loadFirebaseData = async () => {
       try {
@@ -382,6 +267,7 @@ export default function CustomBuild() {
         }
         console.log('🚀 [커스텀] 인증 확인 후 전체 제품 데이터 로딩 시작...')
         const firebaseData = selectCatalogByCategory(await fetchComponents())
+        if (cancelled) return
         const convertedData = convertFirebaseToCustomFormat(firebaseData, {})
         const missingCategories = componentOrder.filter(category => convertedData[category].length === 0)
         if (missingCategories.length) {
@@ -391,9 +277,7 @@ export default function CustomBuild() {
         setCatalogLoadError(null)
         setComponentOptions(convertedData)
         setSelectedComponents(previous => reconcileSelectedCatalog(previous, convertedData))
-        Object.entries(convertedData).forEach(([category, items]) => {
-          console.log(`📦 [커스텀] ${category}: ${items.length}개 선택 가능 제품`)
-        })
+        console.info("[custom catalog] prepared", Object.values(convertedData).reduce((n, items) => n + items.length, 0))
       } catch (error) {
         // 숨기지 않고 Firebase 오류 코드를 표시하여 Rules/네트워크/색인을 구분한다.
         if (cancelled) return
@@ -684,15 +568,13 @@ export default function CustomBuild() {
     router.push("/")
   }, [router, selectedComponents, currentComponent, user?.uid])
 
-  // 현재 카테고리의 전체 제품 목록
-  const currentCategoryProducts = useMemo(() => {
-    const products = componentOptions[currentComponent] || []
-    console.log(`🎯 [${currentComponent}] 전체 제품 목록 표시: ${products.length}개`)
-    return products
-  }, [componentOptions, currentComponent])
+  // Keep all candidates for reconciliation, but mount at most 24 rows per page.
+  const currentCategoryProducts = componentOptions[currentComponent] || []
+  useEffect(() => { setProductSearch(""); setProductPage(1) }, [currentComponent])
+  const visibleProducts = useMemo(() => customProductPage(currentCategoryProducts, productSearch, productPage), [currentCategoryProducts, productSearch, productPage])
 
   if (loading) {
-    return <PremiumLoading progress={loadingProgress} />
+    return <PremiumLoading message="부품 데이터 확인 중…"/>
   }
 
   if (catalogLoadError) {
@@ -846,14 +728,12 @@ export default function CustomBuild() {
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.8 }}
                       transition={{ duration: 0.3 }}
-                      className="w-full h-full"
+                      className="relative w-full h-full"
                     >
-                      <Image
+                      <ProductImage
                         src={selectedComponents[currentComponent]?.image || "/placeholder.svg"}
                         alt={selectedComponents[currentComponent]?.name || ""}
-                        fill
-                        className="object-contain p-6"
-                        priority
+                        className="w-full h-full object-contain p-6"
                       />
                     </motion.div>
                   ) : (
@@ -950,18 +830,17 @@ export default function CustomBuild() {
                 </h2>
                 <div className="text-sm text-gray-400">전체 {currentCategoryProducts.length}개</div>
               </div>
-              <div className="text-sm text-blue-400 mb-4 flex items-center">🔍 전체 제품 목록</div>
-              <AnimatePresence>
-                {currentCategoryProducts.map((option, index) => (
-                  <motion.div
+              <input aria-label="현재 부품 검색" value={productSearch} onChange={e => { setProductSearch(e.target.value); setProductPage(1) }} placeholder="제품명 검색" className="w-full rounded bg-gray-900 border border-gray-700 px-3 py-2 text-white" />
+              <div className="text-sm text-gray-400">검색 결과 {visibleProducts.total}개 · {visibleProducts.page}/{visibleProducts.pages} 페이지</div>
+              <div className="flex gap-2 items-center">
+                <Button variant="outline" disabled={visibleProducts.page <= 1} onClick={() => setProductPage(visibleProducts.page - 1)}>이전</Button>
+                <Button variant="outline" disabled={visibleProducts.page >= visibleProducts.pages} onClick={() => setProductPage(visibleProducts.page + 1)}>다음</Button>
+              </div>
+              <div className="space-y-2">
+                {visibleProducts.items.map((option) => (
+                  <button type="button"
                     key={option.id}
-                    initial={{ opacity: 0, x: 30 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -30 }}
-                    transition={{ duration: 0.3, delay: index * 0.01 }}
-                    whileHover={{ scale: 1.02, x: -5 }}
-                    whileTap={{ scale: 0.98 }}
-                    className={`p-4 rounded-lg cursor-pointer transition-all duration-300 ${
+                    className={`block w-full text-left p-4 rounded-lg cursor-pointer ${
                       selectedComponents[currentComponent]?.id === option.id
                         ? "bg-blue-900/30 border border-blue-500"
                         : "bg-gray-900 hover:bg-gray-800 border border-transparent"
@@ -979,15 +858,15 @@ export default function CustomBuild() {
                         {selectedComponents[currentComponent]?.id === option.id ? (
                           <div className="text-xs bg-blue-600 text-white px-2 py-1 rounded">선택됨</div>
                         ) : (
-                          <div className="text-xs bg-gray-600 text-white px-2 py-1 rounded">#{index + 1}</div>
+                          <div className="text-xs bg-gray-600 text-white px-2 py-1 rounded">#{option.rank}</div>
                         )}
                       </div>
                     </div>
-                  </motion.div>
+                  </button>
                 ))}
-              </AnimatePresence>
-              {currentCategoryProducts.length === 0 && (
-                <div className="text-center text-gray-400 py-8">이 카테고리에는 아직 제품이 없습니다</div>
+              </div>
+              {visibleProducts.total === 0 && (
+                <div className="text-center text-gray-400 py-8">검색 조건에 맞는 제품이 없습니다</div>
               )}
               <div className="text-center py-4">
                 <Button

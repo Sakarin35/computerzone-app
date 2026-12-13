@@ -406,3 +406,6 @@ reports/step1-firestore-audit.json
 /reports/step3/
 # Archived source ZIP belongs outside the repository.
 /computerzone-app.zip
+
+# Private generated catalog cache (never publish)
+/.computerzone-cache/

@@ -11,7 +11,7 @@ export function NavLinks() {
 
   const linkClasses = (path: string) =>
     `px-3 py-2 transition-colors duration-200 ${
-      pathname === path
+      (pathname === path || (path === "/recommend-survey" && (pathname === "/recommend-result" || pathname.startsWith("/recommend-survey/"))))
         ? "text-white border-b-2 border-blue-500"
         : "text-gray-300 hover:text-white hover:border-b-2 hover:border-gray-500"
     }`

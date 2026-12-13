@@ -228,3 +228,17 @@
 .drag-hint {
   animation: dragHint 2s ease-in-out 1;
 }
+
+/* The portal is a direct body child; hide navigation/content while a real full-screen loader is mounted. */
+body:has(> .cz-fullscreen-loading) { overflow: hidden; }
+body:has(> .cz-fullscreen-loading) #cz-app-shell { visibility: hidden; }
+
+/* Visual activity only; 20s ~55%, 40s ~75%, 60s ~86%. No numeric progress. */
+.cz-loader-fill { position: relative; overflow: hidden; width: 4%; animation: cz-loader-advance 120s linear forwards; box-shadow: 0 0 6px rgba(219,234,254,.6); }
+@keyframes cz-loader-advance {
+  0% { width: 4%; } 5% { width: 25%; } 16.667% { width: 55%; }
+  33.333% { width: 75%; } 50% { width: 86%; } 75% { width: 93%; } 100% { width: 97%; }
+}
+.cz-loader-shimmer { position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.8), transparent); width: 30%; animation: cz-loader-shine 2s linear infinite; }
+@keyframes cz-loader-shine { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+@media (prefers-reduced-motion: reduce) { .cz-loader-fill { animation: none; width: 40%; } .cz-loader-shimmer { animation: none; } }
