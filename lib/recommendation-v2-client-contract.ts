@@ -83,3 +83,6 @@ export function parseReplacementResponse(raw:unknown,current:HandoffResponse,slo
  }
  return raw as ReplacementResponse
 }
+
+// Reuse the existing read-only budget, required-slot and physical-check contract.
+export {build as validateV2Build}
