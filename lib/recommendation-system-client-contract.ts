@@ -24,7 +24,7 @@ const sources=new Set(['openbenchmarking.org','www.pugetsystems.com','pugetsyste
 export function safeBenchmarkUrl(x:unknown):x is string{try{if(!text(x))return false;const u=new URL(x);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&sources.has(u.hostname)}catch{return false}}
 function validSelectionMeta(m:Record<string,unknown>){
  if(m.hybridPolicy===undefined)return m.providerCalls===0&&m.selection===undefined
- if(m.hybridPolicy!=='step7-hybrid-portfolio-v1'||m.promptVersion!=='step7-hybrid-selection-v4'||!int(m.candidateCount)||m.candidateCount>12)return false
+ if(m.hybridPolicy!=='step7-hybrid-portfolio-v1'||m.promptVersion!=='step7-hybrid-selection-v5'||!int(m.candidateCount)||m.candidateCount>12)return false
  if(m.selection===undefined)return m.providerCalls===0&&m.candidateCount===0
  const s=m.selection;if(!obj(s)||!['rule-only','ai-selected','ai-fallback','single-candidate'].includes(String(s.status))||!text(s.selectedBuildId)||!strings(s.reasonCodes)||!strings(s.evidenceIds)||s.providerCalls!==m.providerCalls)return false
  const called=s.status==='ai-selected'||s.status==='ai-fallback';if(m.providerCalls!==(called?1:0))return false

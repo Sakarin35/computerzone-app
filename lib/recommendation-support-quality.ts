@@ -63,7 +63,7 @@ export function createSupportQualityChecker(){
    }
   }
   if(parts.power){const p=psuInfo(parts.power)
-   add('d6-psu-12v-consistency',['power'],p.conflict?'reject':p.rail===null?'unverified':'meets-policy',`+12V 명시/계산 출력 ${p.rail??'미확인'}W; 정격과 가용률 상충 시 제외`)
+   add('d6-psu-12v-consistency',['power'],p.conflict?'reject':p.rail===null?'unverified':'meets-policy',p.conflict?'+12V 출력 관련 표기 또는 구조화 규격에 상충·잘못된 값이 있어 추천 정책상 제외; 실제 출력 부족을 확정한 것은 아님':p.rail===null?'+12V 출력 근거 미확인; 실제 출력 부족 여부는 판단 보류':`+12V 명시/계산 출력 ${p.rail}W; 표기 일관성 검사 충족`)
    if(complete&&c){const w=c.power.watts,gpu=branch==='integrated'?0:g?.watts??null,need=w===null||gpu===null?null:(w+gpu)*(1+POWER_POLICY.margin)
     add('d6-psu-12v-core-floor',['cpu','power',...(branch==='discrete'?['vga' as const]:[])],p.rail!==null&&need!==null&&p.rail<need?'reject':'unverified',`CPU/GPU 참고 전력 ×1.25 ${need??'미확인'}W / +12V ${p.rail??'미확인'}W; 기타 12V 부하·순간 피크 미확인`)
    }

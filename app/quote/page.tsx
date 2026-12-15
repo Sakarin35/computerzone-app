@@ -78,6 +78,8 @@ interface QuoteVerification {
 }
 
 interface QuoteAnalysis {
+  analysisMode?: "ai-evidence-selected" | "rule-evidence-fallback"
+  analysisPolicy?: string
   researchEvidence?:{core:{slot:string;seriesId:string;metric:string;unit:string;score:number;samples:number;direction:string}[];support:{id:string;status:string;detail:string}[];datasetVersion:string|null;limitation:string}
   powerEstimate?: {recommendedPsu:number|null;calculation:string;issues:string[];selectionStatus:string}
   verification?: QuoteVerification
@@ -1234,6 +1236,7 @@ function QuotePageContent() {
                     {/* 총평 */}
                     <div>
                       <h3 className="text-lg font-semibold mb-2">총평</h3>
+                      {analysis.analysisMode && <p className="text-xs text-gray-400 mb-2">{analysis.analysisMode === "ai-evidence-selected" ? "AI가 검토할 주요 근거를 선정했습니다." : "AI 응답을 검증하지 못해 시스템 근거로 분석합니다."}</p>}
                       <p className="text-gray-300 leading-relaxed">{analysis.summary}</p>
                     </div>
 
@@ -1304,7 +1307,7 @@ function QuotePageContent() {
                     {analysis.performance_analysis && (
                       <div>
                         <h3 className="text-lg font-semibold mb-2">🚀 성능 분석</h3>
-                        <p className="text-gray-300 leading-relaxed">{analysis.performance_analysis}</p>
+                        <p className="text-gray-300 leading-relaxed whitespace-pre-line">{analysis.performance_analysis}</p>
                       </div>
                     )}
 
